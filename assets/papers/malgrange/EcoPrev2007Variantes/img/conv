@@ -1,0 +1,27 @@
+#!/bin/sh
+convert PosteriorDensity_e_g.eps PosteriorDensity_e_g.bmp                  
+convert PosteriorDensity_e_pi.eps PosteriorDensity_e_pi.bmp	
+convert PosteriorDensity_e_taylor.eps PosteriorDensity_e_taylor.bmp	
+convert PosteriorDensity_gammap.eps PosteriorDensity_gammap.bmp
+convert PosteriorDensity_gammaw.eps PosteriorDensity_gammaw.bmp 	
+convert PosteriorDensity_h.eps PosteriorDensity_h.bmp
+convert PosteriorDensity_iphi.eps PosteriorDensity_iphi.bmp	
+convert PosteriorDensity_n_a.eps PosteriorDensity_n_a.bmp	
+convert PosteriorDensity_n_b.eps PosteriorDensity_n_b.bmp	
+convert PosteriorDensity_n_i.eps PosteriorDensity_n_i.bmp	
+convert PosteriorDensity_n_l.eps PosteriorDensity_n_l.bmp	
+convert PosteriorDensity_rdeltapi.eps PosteriorDensity_rdeltapi.bmp	
+convert PosteriorDensity_rdeltay.eps PosteriorDensity_rdeltay.bmp
+convert PosteriorDensity_rho.eps PosteriorDensity_rho.bmp
+convert PosteriorDensity_rhog.eps PosteriorDensity_rhog.bmp	
+convert PosteriorDensity_rhopi.eps PosteriorDensity_rhopi.bmp	
+convert PosteriorDensity_rpi.eps PosteriorDensity_rpi.bmp
+convert PosteriorDensity_ry.eps PosteriorDensity_ry.bmp
+convert PosteriorDensity_sigmac.eps PosteriorDensity_sigmac.bmp
+convert PosteriorDensity_sigmal.eps PosteriorDensity_sigmal.bmp	
+convert PosteriorDensity_xip.eps PosteriorDensity_xip.bmp
+convert PosteriorDensity_xiw.eps PosteriorDensity_xiw.bmp	
+convert PosteriorDensity_zetaa.eps PosteriorDensity_zetaa.bmp	
+convert PosteriorDensity_zetab1.eps PosteriorDensity_zetab1.bmp	
+convert PosteriorDensity_zetal.eps PosteriorDensity_zetal.bmp
+convert wage_density.eps wage_density.bmp

@@ -1,0 +1,10 @@
+#!/bin/sh
+convert C_mat.eps C_mat.bmp	 
+convert I_mat.eps I_mat.bmp	 
+convert Ktil_mat.eps Ktil_mat.bmp	 
+convert L_mat.eps L_mat.bmp 
+convert OutputGap.eps OutputGap.bmp
+convert R_mat.eps R_mat.bmp
+convert Y_mat.eps Y_mat.bmp	 
+convert pi_mat.eps pi_mat.bmp	 
+convert w_mat.eps w_mat.bmp     

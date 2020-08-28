@@ -1,0 +1,140 @@
+﻿Adjemian, S., et M. Darracq-Pariès (2007). «Assessing the International Spillovers Between the US and Euro Area : Evidence from a two country DSGE-VAR», miméo, CEPREMAP.
+
+An, S., et F. Schorfheide (2007). «Bayesian Analysis of DSGE Models», Econometric Reviews, forthcoming.
+
+Andrieu, C., A. Doucet, et P. Robert (2004). «Computational Advances for and from Bayesian Analysis», Statistical Science, 19(1), 118–127.
+
+Andrieu, C., D. Doucet, S. Singh, et V. Tadi´ (2004). «Particle Methods for Change Detection, System Identicaﬁcation, and Control», IEEE Transactions on Signal Processing, 92(3), 423–438.
+
+Arulampalam, S., T. Clapp, N. Gordon, et S. Maskell (2002). «Tutorial on Particle Filters», IEEE Transactions on Signal Processing, 50(2), 174–188.
+
+Bernanke, B. (1986). «Alternative Explanations of the Money-Income Correlation», Carnegie Rochester Conference Series on Public Policy, 25(10), 49–99.
+
+Bierens, H. J. (2007). «Econometric Analysis of Linearized Singular Dynamic Stochastic General Equilibrium Models», Journal of Econometrics, 136(2), 595–627.
+
+Blanchard, O., et D. Quah (1986). «The Dynamic Effects of Aggregate Demand and Supply Disturbances», The American Economic Review, 79, 655–673.
+
+Brooks, S., et G. Roberts (1998). «Assessing Convergence of Markov Chain Monte Carlo Algorithms», Statistics and Computing, 8, 319–335.
+
+Campbell, J. Y. (1994). «Inspecting the Mechanism : An analytical approach to the stochastic growth model», Journal of Monetary Economics, 33, 463–508.
+
+Canova, F. (1994). «Statistical Inference in Calibrated Models», Journal of Applied Econometrics, 9, 123–144.
+
+Carlin, B., et T. Louis (2000). Bayes and Empirical Bayes Methods for Data Analysis. Chapman & Hill.
+ 
+Casella, G., et C. Robert (2004). Monte Carlo Statistical Methods. Springer.
+
+Chopin, N., et F. Pelgrin (2004). «Bayesian Inference and State Number Determination for Hidden Markov Models : An Application to the Information Content of the Yield Curve about Inflation», Journal of Econometrics, 123(2), 327–344.
+
+Christiano, L., M. Eichenbaum, et C. Evans (2003). «Nominal Rigidities and the Dynamic Effects of a Schock to Monetary Policy», Journal of Political Economy, 113, 1–45.
+
+Cowles, M., et B. Carlin (1996). «Markov Chain Monte Carlo Convergence Diagnostics : A Comparative Study», Journal of the American Statistical Association, 91, 883–904.
+
+Dejong, D., B. F. Ingram, et C. H. Whiteman (1996). «A Bayesian Approach to Calibration», Journal of Business and Economic Statistics, 14(1), 1–9.
+
+______ (2000). «A Bayesian Approach to Dynamic Macroeconomics», Journal of Econometrics, 98(21), 203–223.
+
+Del Negro, M., et F. Schorfheide (2004). «Priors from General Equilibrium Models for VARs», International Economic Review, 45(2), 643–673.
+
+Del Negro, M., F. Schorfheide, F. Smets, et R. Wouters (2007). «On the Fit and Forecasting Performance of New Keynesian Models», Journal of Business and Economic Statistics, forthcoming.
+
+Dridi, R., A. Guay, et E. Renault (2007). «Indirect Inference and Calibration of Dynamic Stochastic General Equilibrium Models», Journal of Econometrics, 136(2), 397–430.
+
+Fernández-Villaverde, J., et J. F. Rubio-Ramírez (2005). «Estimating Dynamic Equilibrium Economies : Linear versus NonLinear Likelihood», Journal of Applied Econometrics, 20(7), 891–910.
+
+Fernández-Villaverde, J., et J. F. Rubio-Ramírez (2001). «Comparing Dynamic Equilibrium Economies to Data», Working Paper 2001-23, Federal Reserve Bank of Atlanta.
+
+Gelfand, A., et A. Smith (1990). «Sampling Based Approaches to Calculating Marginal Densities», Journal of the American Statistical Association, 85, 398–409.
+
+Gelman, A., et D. B. Rubin (1992). «Inference from Iterative Simulations Using Multiple Sequences», Statistical Science, 7(4), 457–472.
+
+Geweke, J. (1992). «Evaluating the Accuracy of Sampling-based Approaches to the Calculation of Posterior Moments», dans , édité par , Oxford University Press, pp. 169–193.
+
+____ (1999). «Using Simulation Methods for Bayesian Econometric Models : Inference, Development and Communication», Econometric Reviews, 18(1), 1–126.
+
+Gordon, N., D. Salmond, et A. Smith (1993). «Novel Approach to NonLinear and Non-Gaussian Bayesian State Estimation», IEEE Transactions on Signal Processing, 40(2), 107–113.
+
+Gouriéroux, C., et A. Monfort (1989). Statistique et Modèles Économétriques, vol. 1 - Notions générales, Estimation, Prévisions, Algorithmes. Economica.
+
+____  (1996). Simulation Based Econometric Methods. Oxford University Press.
+
+Harvey, A. C. (1989). Forecasting, structural time series models and the Kalman filter. Cambridge University Press.
+
+Ingram, B. F., et C. H. Whiteman (1994). «Supplanting the Minnesota Prior. Forecasting Macroeconomic time series using real business cycle model.», Journal of Monetary Economics, 34, 497–510.
+
+Jeffrey, H. (1961). The Theory of Probability. Clarendon Press.
+
+Judd, K. L. (1998). Numerical Methods in Economics. MIT.
+
+Judge, G. G., W. Griffiths, R. C. Hill, H. Lütkpohl, et T.-C. Lee (1985). The Theory and Practice of Econometrics. John Wiley & Sons.
+
+Kadiyala, K. R., et S. Karlsson (1997). «Numerical Methods for Estimation and Inference in Bayesian VAR Models», Journal of Applied Econometrics, 12(2), 99–132.
+
+Kim, J.-Y. (1998). «Large Sample Properties of Posterior Densities, Bayesian Information Criterion and the Likelihood Principle in Nonstationary Time Series Models», Econometrica, 66(2), 359–380.
+
+Kitagawa, G. (1996). «Monte Carlo Filter and Smoother for Non-Gaussian NonLinear State Space Models», Journal of Computational and Graphical Statistics, 5(1), 1–25.
+
+Koop, G. (2003). Bayesian Econometrics. John Wiley & Sons.
+
+Kydland, F., et E. Prescott (1982). «Time to Build and Aggregate Fluctuations», Econometrica, 50, 1345–1370.
+
+Litterman, R. B. (1986). «Forecasting with Bayesian Vector Autoregressions – five years of experience», Journal of Business & Economic Statistics, 4(1), 25–38.
+
+Liu, C., J. Liu, et D. B. Rubin (1992). «A Varational Control Variable for Assessing the Convergence of the Gibbs Sampler», Proceedings of the American Statistical Association, pp. 74–78.
+
+Phillips, P. C. (1991a). «Bayesian Routes and Unit Roots : De rebus prioribus semper est disputandum», Journal of Applied Econometrics, 6(4), 435–73.
+
+____ (1991b). «To Criticize the Critics : An Objective Bayesian Analysis of Stochastic Trends», Journal of Applied Econometrics, 6(4), 333–64.
+
+Phillips, P. C. B. (1996). «Econometric Model Determination», Econometrica, 64(4), 763–812.
+
+Poirier, D. (1995). Intermediate Statistics and Econometrics : A Comparative Approach. Cambridge, The MIT Press.
+
+Rabanal, P., et J. F. Rubio Ramirez (2005). «Comparing New Keynesian Models of the Business Cycle : a bayesian approach», Journal of Monetary Economics, 6, 1151–1166.
+
+Raftery, A., et S. Lewis (1992a). «How Many Iterations in the Gibbs Sampler ?», dans Bayesian Statistics, édité par J.M. Bernando, J.O. Berger, A.P. David et A.F.M. Smith, Oxford University Press, pp. 763–773.
+
+____ (1992b). «The Number of Iterations, Convergence Diagnostics and Generic Metropolis Algorithms», Document de Travail, Department of Statistics, University of Washington.
+
+____  (1996). «Implementing MCMC», dans Markov Chain Monte Carlo in Practice, édité par W.R. Gilks, S.T. Richardson et D.J. Spiegelhalter, Chapman & Hall, pp. 115–130.
+
+Robert, C. (2006). Le Choix Bayésien. Springer.
+
+Roberts, G. (1992). «Convergence Diagnostics of the Gibbs Sampler», dans Bayesian Statistics, édité par J.M. Bernando, J.O. Berger, A.P. David et A.F.M. Smith, Oxford University Press, pp. 775–782.
+
+Rotemberg, J., et M. Woodford (1997). «An Optimization-Based Econometric Framework for the Evaluation of Monetary Policy», NBER Macroeconomics Annual, 12, 297–346.
+
+Schmeiser, B. (1989). «Simulation Experiments», Working Paper SMS 89-23, Purdue University.
+
+Sims, C. (1980). «Macroeconomics and Reality», Econometrica, 48(1), 1–48.
+
+____ (1986). «Are Forecasting Models Usable for Policy Analysis», Federal Reserve Bank of Minneapolis Quar-
+  terly Review, 10(1), 2–16.
+
+____ (1991). «Comment on ’To Criticize the Critics,’ by Peter C.B. Phillips», Journal of Applied Econometrics,
+  6(4), 423–34.
+
+____  (2003). «Probability Models for Monetary Policy Decisions», miméo, Princeton University.
+
+Sims, C., et H. Uhlig (1991). «Understanding Unit Rooters : a Helicopter Tour», Econometrica, 59(6), 1591–
+  99.
+
+Smets, F., et R. Wouters (2002). «An Estimated Stochastic Dynamic General Equilibrium Model of the Euro Area», Working Paper Series 171, European Central Bank.
+
+Smith, A. (1993). «Estimating NonLinear Time-Series Models Using Simulated Vector Autoregressions», Journal of Applied Econometrics, 8, 63–84.
+
+Theil, H. (1971). Principles of Econometrics. John Wiley & Sons.
+
+Theil, H., et A. S. Golberger (1961). «On Pure and Mixed Statistical Estimation in Economics», International Economic Review, 2(1), 65–78.
+
+Tiao, G. C., et A. Zellner (1964). «Bayes Theorem and the Use of Prior Knowledge in Regression Analysis», Biometrika, 51(162), 219–230.
+
+Tierney, L. (1994). «Markov Chains for Exploring Posterior Distributions», The Annals of Statistics, 22(4), 1701–1762.
+
+Tierney, L., et J. B. Kadane (1986). «Accurate Approximations for Posterior Moments and Marginal Density», Journal of the American Statistical Association, 81(393), 82–86.
+
+Tierney, L., R. Kass, et J. Kadane (1989). «Fully Exponential Laplace Approximations to Expectations and Variances of NonPositive Functions», Journal of the American Statistical Association, 84, 710–716.
+
+Yu, B., et P. Mykland (1998). «Looking at Markov Samplers Through Cusum Path Plots : A Simple Diagnostic Idea», Statistics and Computing, 8(3), 275–286.
+
+Zellner, A. (1971). An Introduction to Bayesian Inference in Econometrics. John Wiley & Sons.

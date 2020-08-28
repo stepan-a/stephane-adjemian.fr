@@ -1,0 +1,31 @@
+#+TITLE:
+#+AUTHOR:    Stéphane Adjemian
+#+EMAIL:     stepan@adjemian.eu
+#+LANGUAGE:  en
+#+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
+#+HTML_HEAD: <title>Stéphane Adjemian</title>
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet.css">
+
+#+BEGIN_EXPORT html
+<h1 style="text-align:center"> Calcul économique</h1>
+<ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
+  {<li style="display: inline;"><a href="../../">Home</a></li>,
+  <li style="display: inline;"><a href="../"><span style="text-decoration: underline;">Enseignement</span></a></li>, 
+  <li style="display: inline;"><a href="../../research">Research</a></li>, 
+  <li style="display: inline;"><a href="../../posts">Posts</a></li>}
+</ul>
+#+END_EXPORT
+
+\\
+\\
+\\
+
+* Bibliographie
+  - /Mathématiques de base pour économistes/, Yadolah Dodge, Springer, 2007.
+  - /Mathématiques pour économistes/, Carl Simon et Lawrence Blume, De Boeck Université, 1997.
+  - /Cours de mathématiques pour économistes/, Philippe Michel, Economica, 1989.
+* Travaux dirigés
+  - Fiche de TD n°1 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/1/td.pdf][{pdf}]]
+  - Fiche de TD n°2 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/2/td.pdf][{pdf}]]
+  - Fiche de TD n°3 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/3/td.pdf][{pdf}]]
+  - Fiche de TD n°4 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/4/td.pdf][{pdf}]]
