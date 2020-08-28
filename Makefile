@@ -22,6 +22,7 @@ assets:
 	@rsync --recursive -avz assets/thesis output
 	@rsync --recursive -avz assets/oldies output
 	@rsync assets/stepan.gpg-pub.asc output
+	@rsync assets/favicon.ico output
 
 push: publish assets
 	@rsync --recursive -avz --progress output/* odysseus:/home/www/stephane-adjemian.fr
