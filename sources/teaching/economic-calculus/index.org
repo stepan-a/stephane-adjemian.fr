@@ -22,7 +22,7 @@
 \\
 
 * Bibliographie
-  - /Mathématiques de base pour économistes/, Yadolah Dodge, Springer, 2007.
+  - /Mathématiques de base pour économistes/, Yadolah Dodge, Springer, 2007 [[https://b-ok.org/book/989672/0de614][>]]
   - /Mathématiques pour économistes/, Carl Simon et Lawrence Blume, De Boeck Université, 1997.
   - /Cours de mathématiques pour économistes/, Philippe Michel, Economica, 1989.
 * Travaux dirigés
