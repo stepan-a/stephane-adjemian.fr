@@ -30,3 +30,11 @@
   - Fiche de TD n°2 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/2/td.pdf][{pdf}]]
   - Fiche de TD n°3 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/3/td.pdf][{pdf}]]
   - Fiche de TD n°4 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/4/td.pdf][{pdf}]]
+* Sujets d'examen
+  | Année | Sujet | Correction |
+  |-------+-------+------------|
+  |  2014 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2014-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2014-a/economic-calculus-correction.pdf][{pdf}]]    |
+  |  2015 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2015-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2015-a/economic-calculus-correction.pdf][{pdf}]]    |
+  |  2016 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2016-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2016-a/economic-calculus-correction.pdf][{pdf}]]    |
+  |  2017 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2017-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2017-a/economic-calculus-correction.pdf][{pdf}]]    |
+  |  2018 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2018-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2018-a/economic-calculus-correction.pdf][{pdf}]]    |
