@@ -22,9 +22,9 @@
 \\
 
 * Bibliographie
-  - /Mathématiques de base pour économistes/, Yadolah Dodge, Springer, 2007 [[https://b-ok.org/book/989672/0de614][>]]
-  - /Mathématiques pour économistes/, Carl Simon et Lawrence Blume, De Boeck Université, 1997.
-  - /Cours de mathématiques pour économistes/, Philippe Michel, Economica, 1989.
+  - /Mathématiques de base pour économistes/, Y. Dodge, Springer 2007[[https://b-ok.org/book/989672/0de614][>]]
+  - /Mathématiques pour économistes/, C. Simon et L. Blume, De Boeck Université, 1997.
+  - /Cours de mathématiques pour économistes/, P. Michel, Economica, 1989.
 * Travaux dirigés
   - Fiche de TD n°1 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/1/td.pdf][{pdf}]]
   - Fiche de TD n°2 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/2/td.pdf][{pdf}]]
