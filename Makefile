@@ -1,6 +1,6 @@
-.PHONY: publish assets
+.PHONY: all publish push assets
 
-all: publish assets
+all: push
 
 publish:
 	@emacs --batch --no-init --load publish.el --funcall org-publish-all
