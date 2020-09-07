@@ -10,8 +10,8 @@
 #+BEGIN_EXPORT html
 <ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
   {<li style="display: inline;"><a href="../../">Home</a></li>,
-  <li style="display: inline;"><a href="../"><span style="text-decoration: underline;">Enseignement</span></a></li>, 
-  <li style="display: inline;"><a href="../../research">Research</a></li>, 
+  <li style="display: inline;"><a href="../"><span style="text-decoration: underline;">Enseignement</span></a></li>,
+  <li style="display: inline;"><a href="../../research">Research</a></li>,
   <li style="display: inline;"><a href="../../posts">Posts</a></li>}
 </ul>
 #+END_EXPORT
@@ -19,3 +19,28 @@
 \\
 \\
 \\
+
+* Bibliographie
+  - /Economic Growth/, R. Barro et X. Sala-i-Martin,  McGraw-Hill  2003[[https://b-ok.cc/book/648133/77fac9][>]]
+  - /Introduction to Economic Growth/, C. I. Jones et D. Vollrath, Norton 2013[[https://b-ok.cc/book/2924625/5e0f6f][>]]
+* Cours
+**  *1. Introduction* [[https://le-mans.adjemian.eu/croissance/cours/introduction.pdf][{pdf}]]
+*** Prolongements
+    - Sur les faits stylisés de Kaldor aujourd'hui lire [[https://growthecon.com/blog/Kaldor-Update][Revisiting the Kaldor Facts]].
+    - Lire le premier chapitre du livre de Barro et Sala-i-Martin.
+*** Données
+    Pour ce chapitre j'ai utilisé les bases de données suivantes :
+     - [[https://www.rug.nl/ggdc/productivity/pwt/?lang=en][Penn World Tables 9.1]], fournit des données sur la période d'après seconde guerre mondiale pour une large coupe de nations. Dans les slides j'utilise les données sur la population (=pop=) et le PIB réel (=rgdpo=).
+     - [[https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2018][Maddison Project Database 2018]], fournit des données pour un nombre plus limité de pays mais sur une période plus large (par exemple, des données sur le PIB et la population en France depuis le XIII$^e$ siècle).
+    Ces données sont disponibles dans des fichiers =.xlsx=. Pour les télécharger et les convertir en fichiers (=.csv=, c'est plus simple) vous pouvez utiliser ce script [[https://git.adjemian.eu/University/growth/-/blob/master/data/build.jl][Julia]].
+** *2. Le modèle de Solow* ……
+* Travaux dirigés
+  - Fiche de TD n°1 [[https://le-mans.adjemian.eu/croissance/td/1/td1.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/1/correction-td1.pdf][{pdf}]].
+  - Fiche de TD n°2 [[https://le-mans.adjemian.eu/croissance/td/2/td2.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/2/correction-td2.pdf][{pdf}]].
+  - Fiche de TD n°3 [[https://le-mans.adjemian.eu/croissance/td/3/td3.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/3/correction-td3.pdf][{pdf}]].
+* Sujets d'examen
+  | Année | Sujet | Correction |
+  |-------+-------+------------|
+  |  2013 | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2013.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2013.pdf][{pdf}]]      |
+  |  2014 | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2014.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2014.pdf][{pdf}]]      |
+  |  2018 | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2018.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2018.pdf][{pdf}]]      |

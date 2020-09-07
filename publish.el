@@ -7,12 +7,15 @@
 (add-to-list 'package-archives '("melpa" . "http://melpa.org/packages/"))
 (package-initialize)
 
+(require 'htmlize)
+
 (use-package ox-publish
   :init
   (setq sa-blog-header-file "~/website/stephane-adjemian.fr/assets/partials/header.html"
         sa-blog-footer-file "~/website/stephane-adjemian.fr/assets/partials/footer.html"
         org-html-validation-link nil
-        make-backup-files nil)
+        make-backup-files nil
+        org-src-fontify-natively t)
 
   (defun sa-blog-header (arg)
     (with-temp-buffer
