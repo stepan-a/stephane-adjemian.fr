@@ -11,8 +11,8 @@
 <h1 style="text-align:center"> Calcul économique</h1>
 <ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
   {<li style="display: inline;"><a href="../../">Home</a></li>,
-  <li style="display: inline;"><a href="../"><span style="text-decoration: underline;">Enseignement</span></a></li>, 
-  <li style="display: inline;"><a href="../../research">Research</a></li>, 
+  <li style="display: inline;"><a href="../"><span style="text-decoration: underline;">Enseignement</span></a></li>,
+  <li style="display: inline;"><a href="../../research">Research</a></li>,
   <li style="display: inline;"><a href="../../posts">Posts</a></li>}
 </ul>
 #+END_EXPORT
@@ -28,6 +28,7 @@
 * Cours
   1. [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/cours/prologue.pdf][Prologue]]
   2. [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/cours/chapitre-2.pdf][Fonctions]]
+  3. [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/cours/chapitre-3.pdf][Suites, limites et continuité]]
 * Travaux dirigés
   - Fiche de TD n°1 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/1/td.pdf][{pdf}]]
   - Fiche de TD n°2 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/2/td.pdf][{pdf}]]
