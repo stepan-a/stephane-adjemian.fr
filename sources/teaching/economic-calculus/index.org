@@ -29,6 +29,7 @@
   1. [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/cours/prologue.pdf][Prologue]]
   2. [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/cours/chapitre-2.pdf][Fonctions]]
   3. [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/cours/chapitre-3.pdf][Suites, limites et continuité]]
+  4. [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/cours/chapitre-4.pdf][Dérivées]]
 * Travaux dirigés
   - Fiche de TD n°1 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/1/td.pdf][{pdf}]]
     + Éléments de correction pour l'exercice 12 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/1/Exo-12-td-1.pdf][{pdf}]]
