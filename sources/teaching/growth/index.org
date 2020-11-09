@@ -45,6 +45,7 @@
 * Tableaux (TD)
   - Lundi 2 novembre 2020, 09h00-11h00 [[https://le-mans.adjemian.eu/croissance/gribouille/td-croissance-groupe-saf-1.pdf][{pdf}]].
   - Mardi 3 nomvembre 2020, 10h00-12h00 [[https://le-mans.adjemian.eu/croissance/gribouille/td-croissance-groupe-cupge-banque-finance-1.pdf][{pdf}]].
+  - Lundi 9 novembre 2020, 09h00-11h00 [[https://le-mans.adjemian.eu/croissance/gribouille/td-croissance-groupe-saf-2.pdf][{pdf}]].
 * Sujets d'examen
   | Année | Sujet | Correction |
   |-------+-------+------------|
