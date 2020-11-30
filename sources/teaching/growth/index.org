@@ -24,7 +24,7 @@
   - /Economic Growth/, R. Barro et X. Sala-i-Martin,  McGraw-Hill  2003[[https://b-ok.cc/book/648133/77fac9][>]]
   - /Introduction to Economic Growth/, C. I. Jones et D. Vollrath, Norton 2013[[https://b-ok.cc/book/2924625/5e0f6f][>]]
 * Cours
-**  *1. Introduction* [[https://le-mans.adjemian.eu/croissance/cours/introduction.pdf][{pdf}]]
+** *1. Introduction* [[https://le-mans.adjemian.eu/croissance/cours/introduction.pdf][{pdf}]]
 *** Prolongements
     - Lire la première section de l'article de [[https://le-mans.adjemian.eu/croissance/papers/kaldor-EJ-1957.pdf][Kaldor (Economic Journal, 1957)]].
     - Sur les faits stylisés de Kaldor aujourd'hui lire [[https://growthecon.com/blog/Kaldor-Update][Revisiting the Kaldor Facts]].
@@ -38,6 +38,10 @@
 ** *2. Le modèle de Solow* [[https://le-mans.adjemian.eu/croissance/cours/chapitre-1-solow.pdf][{pdf}]]
 *** Prolongements
     - L'article de [[https://le-mans.adjemian.eu/croissance/papers/solow-QJE-1956.pdf][Solow (Quaterly Journal of Economics, 1956)]].
+** *3. Tester le modèle de Solow*
+*** Tableaux [[https://le-mans.adjemian.eu/croissance/gribouille/chapitre-3.pdf][{pdf}]]
+*** Référence
+    - L'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
 * Travaux dirigés
   - Fiche de TD n°1 [[https://le-mans.adjemian.eu/croissance/td/1/td1.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/1/correction-td1.pdf][{pdf}]].
   - Fiche de TD n°2 [[https://le-mans.adjemian.eu/croissance/td/2/td2.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/2/correction-td2.pdf][{pdf}]].
