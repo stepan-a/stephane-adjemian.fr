@@ -39,7 +39,7 @@
 *** Prolongements
     - L'article de [[https://le-mans.adjemian.eu/croissance/papers/solow-QJE-1956.pdf][Solow (Quaterly Journal of Economics, 1956)]].
 ** *3. Tester le modèle de Solow*
-*** Tableaux [[https://le-mans.adjemian.eu/croissance/gribouille/chapitre-3.pdf][{pdf}]]
+*** Tableaux [[https://le-mans.adjemian.eu/croissance/gribouille/chapitre-3.pdf][{pdf}]] avec le [[https://peertube.adjemian.eu/videos/watch/eee74db5-5a8f-4bd1-b59e-328dd7781c01][_son_]]
 *** Référence
     - L'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
 * Travaux dirigés
