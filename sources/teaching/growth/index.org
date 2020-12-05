@@ -42,6 +42,10 @@
 *** Tableaux [[https://le-mans.adjemian.eu/croissance/gribouille/chapitre-3.pdf][{pdf}]] avec le [[https://peertube.adjemian.eu/videos/watch/eee74db5-5a8f-4bd1-b59e-328dd7781c01][_son_]]
 *** Référence
     - L'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
+** *4. Modèle de Solow avec capital humain*
+*** Tableaux [[https://le-mans.adjemian.eu/croissance/gribouille/chapitre-4.pdf][{pdf}]] (il manque quelques pages qui apparaissent dans la vidéo) avec le son [[https://peertube.adjemian.eu/videos/watch/fb02747c-2215-403a-9f3d-7b89f4602f2f][_1_]] et [[https://peertube.adjemian.eu/videos/watch/28185b8a-1be0-44ef-97b3-0e478f9ed9ef][_2_]] 
+*** Référence
+    - L'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
 * Travaux dirigés
   - Fiche de TD n°1 [[https://le-mans.adjemian.eu/croissance/td/1/td1.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/1/correction-td1.pdf][{pdf}]].
   - Fiche de TD n°2 [[https://le-mans.adjemian.eu/croissance/td/2/td2.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/2/correction-td2.pdf][{pdf}]].
