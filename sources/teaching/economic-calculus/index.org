@@ -39,6 +39,7 @@
 * Tableaux (TD)
   - Lundi 2 novembre 2020, 16h00-18h00 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/gribouille/td-calcul-eco-1.pdf][{pdf}]].
   - Lundi 9 novembre 2020, 16h00-18h00 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/gribouille/td-calcul-eco-2.pdf][{pdf}]].
+  - Lundi 16 novembre 2020, 16h00-18h00 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/gribouille/td-calcul-eco-3.pdf][{pdf}]].
 * Sujets d'examen
   | Année | Sujet | Correction |
   |-------+-------+------------|
