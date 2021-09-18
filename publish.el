@@ -7,7 +7,8 @@
 (add-to-list 'package-archives '("melpa" . "http://melpa.org/packages/"))
 (package-initialize)
 
-(require 'htmlize)
+(use-package htmlize
+  :ensure t)
 
 (use-package ox-publish
   :init
