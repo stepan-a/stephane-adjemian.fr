@@ -13,8 +13,8 @@
 (use-package ox-publish
   :ensure t
   :init
-  (setq sa-blog-header-file "assets/partials/header.html"
-        sa-blog-footer-file "assets/partials/footer.html"
+  (setq sa-blog-header-file (concat (getenv "WEBSITE_ROOT_FOLDER") "/assets/partials/header.html")
+        sa-blog-footer-file (concat (getenv "WEBSITE_ROOT_FOLDER") "/assets/partials/footer.html")
         org-html-validation-link nil
         make-backup-files nil
         org-src-fontify-natively t)
