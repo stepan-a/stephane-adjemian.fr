@@ -1,0 +1,13 @@
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+  TERM: linux
+  GIT_STRATEGY: fetch
+
+website:
+  stage: build
+  only:
+    - master@stepan/stephane-adjemian.fr
+  script:
+    - make all
+  tags:
+    - restricted
