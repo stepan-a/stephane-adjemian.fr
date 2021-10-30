@@ -8,6 +8,9 @@ website:
   only:
     - master@stepan/stephane-adjemian.fr
   script:
-    - make all
+    - export WEBSITE_ROOT_FOLDER=`pwd`
+    - make publish
+    - make assets
+    - rsync -avz output/* /home/www/stephane-adjemian.fr/*
   tags:
     - restricted
