@@ -11,6 +11,7 @@
   :ensure t)
 
 (use-package ox-publish
+  :ensure t
   :init
   (setq sa-blog-header-file "assets/partials/header.html"
         sa-blog-footer-file "assets/partials/footer.html"
