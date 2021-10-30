@@ -11,6 +11,6 @@ website:
     - export WEBSITE_ROOT_FOLDER=`pwd`
     - make publish
     - make assets
-    - rsync -avz output/* /home/www/stephane-adjemian.fr
+    - scp -r output/* /home/www/stephane-adjemian.fr
   tags:
     - restricted
