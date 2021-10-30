@@ -11,7 +11,6 @@ publish:
 	sed -i '/<title>&lrm;<\/title>/d' ./output/teaching/economic-calculus/index.html
 	sed -i '/<title>&lrm;<\/title>/d' ./output/teaching/growth/index.html
 	sed -i '/<title>&lrm;<\/title>/d' ./output/teaching/time-series/index.html
-	sed -i '/<title>&lrm;<\/title>/d' ./output/teaching/macro-dynamique/index.html
 
 assets:
 	@rsync --recursive -avz assets/fonts output
