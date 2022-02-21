@@ -21,6 +21,8 @@
 
 - [[./representation-ma-du-processus-ar2][Représentation MA($\infty$) d'un processus AR(2) à racines réelles]]
 
+- [[./simulation-du-modele-de-solow][Simulation du modèle de Solow]]
+  
 \\
 \\
 \\

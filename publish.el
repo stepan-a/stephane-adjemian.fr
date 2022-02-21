@@ -7,8 +7,6 @@
 (add-to-list 'package-archives '("melpa" . "http://melpa.org/packages/"))
 (package-initialize)
 
-(use-package htmlize
-  :ensure t)
 
 (use-package ox-publish
   :init
@@ -116,3 +114,29 @@
 
   (add-to-list 'org-export-filter-link-functions 'sa-filter-local-links)
   )
+
+                                        ;(use-package htmlize
+                                        ;  :ensure t);
+                                        ;
+                                        ;(setq org-export-htmlize-output-type 'css);
+
+
+(org-babel-do-load-languages
+ 'org-babel-load-languages
+ '(
+   (emacs-lisp . t)
+   (org . t)
+   (shell . t)
+   (python . t)
+   (gnuplot . t)
+   (matlab . t)
+   (R . t)
+   (lilypond . t)
+   ))
+
+(setq org-confirm-babel-evaluate nil)
+;(setq org-src-fontify-natively t)
+(setq org-src-tab-acts-natively t)
+(setq org-babel-python-command "python3")
+(setq org-html-htmlize-output-type 'css)
+(setq org-html-head-include-default-style nil)

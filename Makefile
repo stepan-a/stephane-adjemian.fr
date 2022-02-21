@@ -22,6 +22,7 @@ assets:
 	@rsync --recursive -avz assets/oldies output
 	@rsync assets/stepan.gpg-pub.asc output
 	@rsync assets/favicon.ico output
+	@scp -r blog/simulation-du-modele-de-solow/img output/posts/simulation-du-modele-de-solow
 
 clean:
 	@rm -rf output/posts/representation-ma-du-processus-ar2/ltximg
