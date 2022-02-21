@@ -1,6 +1,6 @@
-.PHONY: all publish push assets
+.PHONY: all publish push assets clean
 
-all: publish assets
+all: publish assets clean
 
 publish:
 	@emacs --batch --no-init --load publish.el --funcall org-publish-all
@@ -23,5 +23,8 @@ assets:
 	@rsync assets/stepan.gpg-pub.asc output
 	@rsync assets/favicon.ico output
 
-push: publish assets
+clean:
+	@rm -rf output/posts/representation-ma-du-processus-ar2/ltximg
+
+push: publish assets clean
 	@rsync --recursive -avz --progress output/* odysseus:/home/www/stephane-adjemian.fr
