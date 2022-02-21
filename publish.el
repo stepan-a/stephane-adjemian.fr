@@ -11,7 +11,6 @@
   :ensure t)
 
 (use-package ox-publish
-  :ensure t
   :init
   (setq  org-html-validation-link nil
          make-backup-files nil
