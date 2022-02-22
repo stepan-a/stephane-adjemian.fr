@@ -8,7 +8,6 @@ website:
   only:
     - master@stepan/stephane-adjemian.fr
   script:
-    - export WEBSITE_ROOT_FOLDER=`pwd`
     - make publish
     - make assets
     - scp -r output/* /home/www/stephane-adjemian.fr
