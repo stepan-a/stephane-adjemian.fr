@@ -16,6 +16,7 @@ assets:
 	@rsync --recursive -avz assets/fonts output
 	@rsync --recursive -avz assets/fontawesome output
 	@rsync --recursive -avz assets/css output
+	@rsync --recursive -avz assets/highlight output
 	@rsync --recursive -avz assets/dynare output
 	@rsync --recursive -avz assets/papers output
 	@rsync --recursive -avz assets/thesis output
