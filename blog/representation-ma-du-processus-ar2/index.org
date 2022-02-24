@@ -168,8 +168,8 @@ est bien sûr possible de retrouver un terme général pour $\theta_k$ à partir
 l'équation récurrente pour le coefficient moyenne mobile, afin de comparer cette
 expression récursive avec le résultat que nous avions obtenu plus haut. On sait
 que les racines du polynôme caractéristiques $\chi(z) = z^2-(\rho_1+\rho_2)z +
-\rho_1\rho_2$ sont $\rho_1$ et $\rho_2$. La solution générale[fn:3: Voir « Cours
-de mathématiques pour économistes » de Philippe Michel, édité chez Economica
+\rho_1\rho_2$ sont $\rho_1$ et $\rho_2$. La solution générale[fn:3: Voir le chapitre 18 dans « /Cours
+de mathématiques pour économistes/ » de Philippe Michel, édité chez Economica
 (1989).], on suppose que les deux racines sont différentes[fn:4: Que devient la
 solution si $\rho_1=\rho_2$ ?], est donc de la forme :
 
