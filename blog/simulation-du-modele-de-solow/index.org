@@ -621,7 +621,7 @@ rouge).
 [[./img/k-speed-2.svg]]
 
 Quand la dotation initiale de l'économie est inférieure à l'état stationnaire,
-on observe que la vitesse de convergence exacte est supérieure à $\beta^{\star$ pour
+on observe que la vitesse de convergence exacte est supérieure à $\beta^{\star}$ pour
 tout $t$ et décroît de façon monotone. Les écarts à $\beta^{\star}$ sont plus importants
 quand l'économie est sous l'état stationnaire. En effet, quand l'économie est au
 dessus de l'état stationnaire la vitesse de convergence est bornée par 0 (elle
