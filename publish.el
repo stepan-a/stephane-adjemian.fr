@@ -60,7 +60,7 @@
            :html-preamble "<h1 class=\"title\">%t</h1>
 <ul style=\"text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;\">
 {<li style=\"display: inline;\"><a href=\"../\"><span style='font-size:25px;'>&#9757;</span></a></li>,
-<li style=\"display: inline;\"><a href=\"./index.org\" target="_blank"><span style='font-size:25px;'>&#9760;</span></a></li>}
+<li style=\"display: inline;\"><a href=\"./index.org\" target=\"_blank\"><span style='font-size:25px;'>&#9760;</span></a></li>}
 </ul>
 <br/>
 <br/>
@@ -80,7 +80,7 @@
     </ul>
     <div class=\"source\">
     <ul style=\"text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;\">
-      Org source for this post is available <a href=\"./index.org\" target="_blank">here</a>
+      Org source for this post is available <a href=\"./index.org\" target=\"_blank\">here</a>
     </ul>
     </div>
     <div class=\"cc-badge\">
