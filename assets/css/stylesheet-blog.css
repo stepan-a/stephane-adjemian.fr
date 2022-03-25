@@ -10,7 +10,6 @@
     src: url(../fonts/Quicksand/Quicksand-Regular.ttf);
     font-weight: normal;
 }
-
 @font-face {
     font-display: swap;
     font-family: Quicksand;
@@ -305,6 +304,13 @@ body {
     max-width: 1065px;
     padding: 1em;
     text-align: justify;
+    counter-reset: theorem;
+    counter-reset: definition;
+    counter-reset: lemma;
+    counter-reset: corollary;
+    counter-reset: proposition;
+    counter-reset: property;
+    counter-reset: assumption;
 }
 code {
     background-color: #fdf6e3;
@@ -373,9 +379,9 @@ h1, h2, h3, h4, h5, h6, ul  {
 }
 
 p {
-    margin-top: 0px;
-    margin-bottom: 0px;
-    -moz-hyphens: auto;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  -moz-hyphens: auto;
 }
 
 .figure {
