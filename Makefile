@@ -32,4 +32,4 @@ clean:
 	@rm -rf output/posts/simulation-du-modele-de-solow/ltximg
 
 push: publish assets clean
-	@rsync --recursive -avz --progress output/* odysseus:/home/www/stephane-adjemian.fr
+	@rsync --recursive -avz --progress output/* ulysses:/home/www/stephane-adjemian.fr
