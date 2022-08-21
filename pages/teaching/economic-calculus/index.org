@@ -32,8 +32,7 @@
   4. [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/cours/chapitre-4.pdf][Dérivées]]
 * Travaux dirigés
   - Fiche de TD n°1 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/1/td.pdf][{pdf}]]
-    + Éléments de correction pour l'exercice 12 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/1/Exo-12-td-1.pdf][{pdf}]]
-    + Éléments de correction pour le reste sauf l'exercice 11 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/1/correction.pdf][{pdf}]]
+    + Éléments de correction [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/1/correction.pdf][{pdf}]]
   - Fiche de TD n°2 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/2/td.pdf][{pdf}]]
     + Éléments de correction [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/2/ctd-2.pdf][{pdf}]]
   - Fiche de TD n°3 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/3/td.pdf][{pdf}]]
