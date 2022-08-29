@@ -103,7 +103,7 @@
   counter-increment: definition;
 }
 .definition:before {
-  content: "Définition " counter(definion) ".";
+  content: "Définition " counter(definition) ".";
   font-weight: bold;
   font-style: normal;
 }
