@@ -22,7 +22,11 @@
 - [[./representation-ma-du-processus-ar2][Représentation MA($\infty$) d'un processus AR(2) à racines réelles]]
 
 - [[./simulation-du-modele-de-solow][Simulation du modèle de Solow]]
-  
+
+- [[./modele-de-solow][Le modèle de Solow]]
+
+- [[./representer-graphiquement-une-serie-temporelle-du-pib][Représenter graphiquement une série temporelle du PIB]]
+
 \\
 \\
 \\
