@@ -35,6 +35,7 @@ clean:
 	@rm -rf output/posts/representation-ma-du-processus-ar2/.ltx
 	@rm -rf output/posts/simulation-du-modele-de-solow/.ltx
 	@rm -rf output/posts/modele-de-solow/.ltx
+	@rm -rf output/posts/fonction-de-production-ces/.ltx
 
 push: publish assets clean
 	@rsync --recursive -avz --progress output/* ulysses:/home/www/stephane-adjemian.fr

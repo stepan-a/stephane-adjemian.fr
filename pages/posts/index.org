@@ -9,8 +9,8 @@
 #+BEGIN_EXPORT html
 <ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
   {<li style="display: inline;"><a href="../">Home</a></li>,
-  <li style="display: inline;"><a href="../teaching">Enseignement</a></li>, 
-  <li style="display: inline;"><a href="../research">Research</a></li>, 
+  <li style="display: inline;"><a href="../teaching">Enseignement</a></li>,
+  <li style="display: inline;"><a href="../research">Research</a></li>,
   <li style="display: inline;"><a href="./"><span style="text-decoration: underline;">Posts</span></a></li>}
 </ul>
 #+END_EXPORT
@@ -26,6 +26,8 @@
 - [[./modele-de-solow][Le modèle de Solow]]
 
 - [[./representer-graphiquement-une-serie-temporelle-du-pib][Représenter graphiquement une série temporelle du PIB]]
+
+- [[./fonction-de-production-ces][Propriétés de la fonction de production CES]]
 
 \\
 \\
