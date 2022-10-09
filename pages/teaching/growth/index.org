@@ -38,7 +38,7 @@
 ** *2. Le modèle de Solow* [[https://le-mans.adjemian.eu/croissance/cours/chapitre-1-solow.pdf][{pdf}]]
 *** Prolongements
     - L'article de [[https://le-mans.adjemian.eu/croissance/papers/solow-QJE-1956.pdf][Solow (Quaterly Journal of Economics, 1956)]].
-** *3. Tester le modèle de Solow*
+** *3. Convergence et test du modèle de Solow* [[https://le-mans.adjemian.eu/croissance/cours/chapitre-2-convergence.pdf][{pdf}]]
 *** Référence
     - L'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
 ** *4. Modèle de Solow avec capital humain*
