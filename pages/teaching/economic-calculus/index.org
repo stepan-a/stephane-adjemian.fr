@@ -38,6 +38,7 @@
   - Fiche de TD n°3 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/3/td.pdf][{pdf}]]
     + Éléments de correction [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/3/correction.pdf][{pdf}]]
   - Fiche de TD n°4 [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/4/td.pdf][{pdf}]]
+    + Éléments de correction [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/td/4/correction.pdf][{pdf}]]
 * Sujets d'examen
   | Année | Sujet | Correction |
   |-------+-------+------------|
