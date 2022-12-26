@@ -24,6 +24,8 @@ publish:
 	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/modele-de-solow/index.html
 	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
 	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
+	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/donnees-mankiw-romer-weil-1992/index.html
+	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/donnees-mankiw-romer-weil-1992/index.html
 
 assets:
 	@rsync --recursive -avz assets/fonts output
@@ -43,6 +45,7 @@ clean:
 	@rm -rf output/posts/simulation-du-modele-de-solow/.ltx
 	@rm -rf output/posts/modele-de-solow/.ltx
 	@rm -rf output/posts/fonction-de-production-ces/.ltx
+	@rm -rf output/posts/donnees-mankiw-romer-weil-1992/.ltx
 
 push: publish assets clean
 	@rsync --recursive -avz --progress output/* ulysses:/home/www/stephane-adjemian.fr

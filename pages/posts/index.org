@@ -28,6 +28,8 @@
 
 - [[./fonction-de-production-ces][Propriétés de la fonction de production CES]]
 
+- [[./donnees-mankiw-romer-weil-1992][Données pour reproduire l'estimation de MRW (QJE, 1992)]]
+
 \\
 \\
 \\

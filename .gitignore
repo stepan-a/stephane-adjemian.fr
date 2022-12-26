@@ -16,3 +16,6 @@ blog/representer-graphiquement-une-serie-temporelle-du-pib/gdppc-fr.py
 blog/representer-graphiquement-une-serie-temporelle-du-pib/img/*.svg
 blog/representer-graphiquement-une-serie-temporelle-du-pib/mpd2020.csv
 blog/representer-graphiquement-une-serie-temporelle-du-pib/mpd2020.xlsx
+
+blog/donnees-mankiw-romer-weil-1992/.ltx/*
+blog/donnees-mankiw-romer-weil-1992/mrw-1992.pdf
