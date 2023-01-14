@@ -18,19 +18,12 @@ endif
 
 publish:
 	@EMACS --batch --no-init --load publish.el --funcall org-publish-all
-	sed -i '/<title>&lrm;<\/title>/d' ./output/index.html
-	sed -i '/<title>&lrm;<\/title>/d' ./output/research/index.html
-	sed -i '/<title>&lrm;<\/title>/d' ./output/posts/index.html
-	sed -i '/<title>&lrm;<\/title>/d' ./output/teaching/index.html
-	sed -i '/<title>&lrm;<\/title>/d' ./output/teaching/economic-calculus/index.html
-	sed -i '/<title>&lrm;<\/title>/d' ./output/teaching/growth/index.html
-	sed -i '/<title>&lrm;<\/title>/d' ./output/teaching/time-series/index.html
-	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/simulation-du-modele-de-solow/index.html
-	sed -i 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/simulation-du-modele-de-solow/index.html
-	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/modele-de-solow/index.html
-	sed -i 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/modele-de-solow/index.html
-	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
-	sed -i 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
+	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/simulation-du-modele-de-solow/index.html
+	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/simulation-du-modele-de-solow/index.html
+	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/modele-de-solow/index.html
+	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/modele-de-solow/index.html
+	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
+	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
 
 assets:
 	@rsync --recursive -avz assets/fonts output
