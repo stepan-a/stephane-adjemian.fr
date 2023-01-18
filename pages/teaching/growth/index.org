@@ -40,9 +40,9 @@
 ** *3. Convergence et test du modèle de Solow* [[https://le-mans.adjemian.eu/croissance/cours/chapitre-2-convergence.pdf][{pdf}]]
 *** Référence
     - L'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
-** *4. Modèle de Solow avec capital humain*
-*** Référence
-    - L'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
+** *4. Modèle de Solow avec capital humain** [[https://le-mans.adjemian.eu/croissance/cours/chapitre-3-education.pdf][{pdf}]]
+*** référence
+    - l'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
 * Travaux dirigés
   - Fiche de TD n°1 [[https://le-mans.adjemian.eu/croissance/td/1/td1.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/1/correction-td1.pdf][{pdf}]].
   - Fiche de TD n°2 [[https://le-mans.adjemian.eu/croissance/td/2/td2.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/2/correction-td2.pdf][{pdf}]].
