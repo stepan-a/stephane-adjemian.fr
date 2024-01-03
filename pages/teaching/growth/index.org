@@ -1,4 +1,4 @@
-#+TITLE: Stéphane Adjemian
+#+TITLE: Croissance
 #+AUTHOR:    Stéphane Adjemian
 #+EMAIL:     stepan@adjemian.eu
 #+LANGUAGE:  en

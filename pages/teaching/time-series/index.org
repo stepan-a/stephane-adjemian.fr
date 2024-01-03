@@ -1,4 +1,4 @@
-#+TITLE: Stéphane Adjemian
+#+TITLE: Séries temporelles
 #+AUTHOR:    Stéphane Adjemian
 #+EMAIL:     stepan@adjemian.eu
 #+LANGUAGE:  en
