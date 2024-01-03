@@ -1,4 +1,4 @@
-#+TITLE: Stéphane Adjemian
+#+TITLE: Économétrie approfondie
 #+AUTHOR:    Stéphane Adjemian
 #+EMAIL:     stepan@adjemian.eu
 #+LANGUAGE:  en
@@ -19,4 +19,12 @@
 \\
 \\
 
-[[https://le-mans.adjemian.eu/econometrics/fiche-exercices.pdf][Exercices]]
+* Travaux dirigés
+
+ - [[https://le-mans.adjemian.eu/econometrics/fiche-exercices.pdf][Exercices]]
+
+* Sujets d'examen
+
+  | Année | Sujet | Correction |
+  |-------+-------+------------|
+  |  2023 | [[https://le-mans.adjemian.eu/econometrics/partiel-2023.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/econometrics/correction-2023.pdf][{pdf}]]      |
