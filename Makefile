@@ -48,7 +48,7 @@ clean:
 	@rm -rf output/posts/donnees-mankiw-romer-weil-1992/.ltx
 
 push: publish assets clean
-	@rsync --recursive -avz --progress output/* ryuk:/home/www/stephane-adjemian.fr
+	@rsync --recursive -avz --progress output/* puck:/home/www/stephane-adjemian.fr
 
 serve: publish assets clean
 	@cd output; python3 -m http.server
