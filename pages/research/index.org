@@ -15,16 +15,6 @@
 </ul>
 #+END_EXPORT
 
-* Personal git repositories
-  My personal [[http://git-scm.com/][Git]] repositories are available here:
-
-  - [[https://git.adjemian.eu/stepan][git.adjemian.eu]]
-  - [[https://github.com/stepan-a][github.com]]
-
-  Most of my work (slides, codes, music, this website, …) is versioned under Git. Some repositories are public. For instance, if you have [[http://git-scm.com/][Git]] installed on your computer, you can obtain the sources for this website as follows:
-  #+BEGIN_SRC bash
-  ~$ git clone https://git.adjemian.eu/stepan/stephane-adjemian.fr.git
-  #+END_SRC
 
 * Dynare
 ** Slides
