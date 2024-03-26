@@ -377,6 +377,10 @@ p {
     -moz-hyphens: auto;
 }
 
+li {
+    margin-bottom: 15px;
+}
+
 .figure {
     max-width: 765px;
     margin: 0 auto;
