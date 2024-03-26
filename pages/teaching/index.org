@@ -30,7 +30,7 @@ Vous pouvez me contacter à l'adresse : [[mailto:stephane.adjemian@univ-lemans.
 * Vieilleries en vrac
 - [[../oldies/sedl.pdf][Systèmes d'équations différentielles linéaires]]
 - [[../oldies/ed1.pdf][Équations différentielles d'ordre 1]]
-- [[../oldies/edl.pdf][Équations différentielles linéaires]]
+- [[../oldies/edl.pdf][Équations différengtielles linéaires]]
 - [[../oldies/kernel.pdf][Estimation non paramétrique de densités]]
 - [[../oldies/arma11.pdf][Moments du processus ARMA(1,1)]]
 - [[../oldies/arma12.pdf][Moments du processus ARMA(1,2)]]
@@ -39,3 +39,4 @@ Vous pouvez me contacter à l'adresse : [[mailto:stephane.adjemian@univ-lemans.
 - [[../oldies/note02.pdf][Les moindres carrés ordinaires (II)]]
 - [[../oldies/note03.pdf][Le processus AR(1)]]
 - [[../oldies/note04.pdf][Le processus AR(p)]]
+- [[../oldies/var-stationnaire.pdf][Modèles VAR stationnaires]]
