@@ -21,15 +21,15 @@ publish:
 	./org-babel.sh blog/modele-de-solow/index.org
 	./org-babel.sh blog/representer-graphiquement-une-serie-temporelle-du-pib/index.org
 	./org-babel.sh blog/donnees-mankiw-romer-weil-1992/index.org
-	@EMACS --batch --no-init --load publish.el --funcall org-publish-all
-	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/simulation-du-modele-de-solow/index.html
-	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/simulation-du-modele-de-solow/index.html
-	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/modele-de-solow/index.html
-	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/modele-de-solow/index.html
-	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
-	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
-	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/donnees-mankiw-romer-weil-1992/index.html
-	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/donnees-mankiw-romer-weil-1992/index.html
+	@$(EMACS) --batch --no-init --load publish.el --funcall org-publish-all
+	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' output/posts/simulation-du-modele-de-solow/index.html
+	sed -i 's/<\/pre>/<\/code><\/pre>/g' output/posts/simulation-du-modele-de-solow/index.html
+	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' output/posts/modele-de-solow/index.html
+	sed -i 's/<\/pre>/<\/code><\/pre>/g' output/posts/modele-de-solow/index.html
+	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
+	sed -i 's/<\/pre>/<\/code><\/pre>/g' output/posts/representer-graphiquement-une-serie-temporelle-du-pib/index.html
+	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' output/posts/donnees-mankiw-romer-weil-1992/index.html
+	sed -i 's/<\/pre>/<\/code><\/pre>/g' output/posts/donnees-mankiw-romer-weil-1992/index.html
 
 assets:
 	@rsync --recursive -avz assets/fonts output
