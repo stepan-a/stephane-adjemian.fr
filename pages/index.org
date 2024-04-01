@@ -25,11 +25,16 @@
 
 #+BEGIN_EXPORT html
 <div class="org-center">
-   <img src="https://www.gravatar.com/avatar/1fc4b120db28c055f1a17e40f924f82d?s=200/" alt="Avatar" style="border-radius: 50%;width:200px"> 
+   <a href="https://stephane-adjemian.fr/vitae/vitae.pdf"><img src="https://www.gravatar.com/avatar/1fc4b120db28c055f1a17e40f924f82d?s=200/" alt="Avatar" style="border-radius: 50%;width:200px"></a>
 </div>
 #+END_EXPORT
 
 \\
+
+#+BEGIN_CENTER
+[[./vitae/vitae.pdf][{vitae}]]\\
+#+END_CENTER
+
 \\
 
 #+BEGIN_CENTER
