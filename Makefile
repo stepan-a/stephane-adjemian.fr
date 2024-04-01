@@ -6,7 +6,7 @@ OS := $(shell uname -s)
 ARCH := $(shell uname -p)
 
 ifeq ($(OS), Linux)
-	EMACS=emacs
+	EMACS=/usr/local/bin/emacs
 endif
 ifeq ($(OS),Darwin)
 	ifeq ($(ARCH), arm)
@@ -17,6 +17,10 @@ ifeq ($(OS),Darwin)
 endif
 
 publish:
+	./org-babel.sh blog/simulation-du-modele-de-solow/index.org
+	./org-babel.sh blog/modele-de-solow/index.org
+	./org-babel.sh blog/representer-graphiquement-une-serie-temporelle-du-pib/index.org
+	./org-babel.sh blog/donnees-mankiw-romer-weil-1992/index.org
 	@EMACS --batch --no-init --load publish.el --funcall org-publish-all
 	sed -i '' -e 's/<pre class="src src-python">/<pre><code class="language-python">/g' ./output/posts/simulation-du-modele-de-solow/index.html
 	sed -i '' -e 's/<\/pre>/<\/code><\/pre>/g' ./output/posts/simulation-du-modele-de-solow/index.html
