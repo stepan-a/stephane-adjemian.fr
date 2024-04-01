@@ -67,7 +67,7 @@
 
   - /Stochastic Extended Path Simulation Method/, joint with Michel Juillard, [[../papers/sep-2013.pdf][{PDF}]], 2013
 
-  - /Assessing long run risk in a DSGE model under ZLB with the stochastic extended path approach/, joint with Michel Juillard, {[[./papers/sep-2014.pdf][PDF]]}, 2014
+  - /Assessing long run risk in a DSGE model under ZLB with the stochastic extended path approach/, joint with Michel Juillard, {[[../papers/sep-2014.pdf][PDF]]}, 2014
 
   - /Nonlinearities and Workers' Heterogeneity in Unemployment Dynamics/, joint with Frédéric Karamé and François Langot, {[[https://docs.iza.org/dp14822.pdf][IZA Discussion Paper]]}, 2021
 
