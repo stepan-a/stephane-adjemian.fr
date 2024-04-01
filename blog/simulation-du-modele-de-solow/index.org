@@ -91,6 +91,17 @@ numériquement l'équation différentielle. Nous devons d'abord définir le prob
 à résoudre. La fonction suivante retourne la variation du stock de capital par
 tête efficace associée à un niveau de capital par tête efficace :
 
+#+BEGIN_SRC bash :results silent :exports none :async t
+python3 -m venv /tmp/blog-solow-simulation
+source /tmp/blog-solow-simulation/bin/activate
+pip install numpy scipy matplotlib
+#+END_SRC
+
+#+BEGIN_SRC elisp :results none :exports none
+(setq org-babel-python-command "/tmp/blog-solow-simulation/bin/python")
+#+END_SRC
+
+
 #+begin_src python :session  :exports code
   def dotk(k, t, alpha, s, n, x, delta):
       return s*k**alpha-(n+x+delta)*k
@@ -155,7 +166,7 @@ stationnaire.
   plt.figure(1)
   plt.plot(t, kpath0, 'b')
   plt.plot(t, kpath1, 'r')
-  plt.savefig("img/k-transition-1.svg", transparent=True)
+  plt.savefig("k-transition-1.svg", transparent=True)
 #+end_src
 
 #+RESULTS:
@@ -163,7 +174,7 @@ stationnaire.
 
 #+CAPTION: *Trajectoires du capital physique par tête efficace.*
 #+LABEL: fig:k-transition-1
-[[file:img/k-transition-1.svg]]
+[[file:k-transition-1.svg]]
 
 Une autre façon de représenter la dynamique est d'illustrer la relation entre le
 taux de croissance (sur l'axe des ordonnées) et le niveau (sur l'axe des
@@ -210,7 +221,7 @@ $-(n+x+\delta)$).
   plt.plot(kpath1, dotk(kpath1, t, alpha, s, n, x, delta)/kpath1, 'b')
   plt.axvline(x=kstar(alpha, s, n, x, delta), c='r', linewidth=1, linestyle='--')
   plt.axhline(y=0, c='r', linewidth=1, linestyle='--')
-  plt.savefig("img/k-growth-1.svg", transparent=True)
+  plt.savefig("k-growth-1.svg", transparent=True)
 #+end_src
 
 #+RESULTS:
@@ -218,7 +229,7 @@ $-(n+x+\delta)$).
 
 #+CAPTION: *Taux de croissance du stock de capital physique par tête efficace.*
 #+LABEL: fig:k-growth-1
-[[file:img/k-growth-1.svg]]
+[[file:k-growth-1.svg]]
 
 
 Au total ces simulations numériques sont conformes à ce que nous attendions. Il
@@ -342,7 +353,7 @@ la routine =odeint=.
   plt.figure(3)
   plt.plot(kpath0, np.transpose(aerror0), 'b')
   plt.plot(kpath1, np.transpose(aerror1), 'b')
-  plt.savefig("img/k-error-1.svg", transparent=True)
+  plt.savefig("k-error-1.svg", transparent=True)
 #+end_src
 
 #+RESULTS:
@@ -350,7 +361,7 @@ la routine =odeint=.
 
 #+CAPTION: *Erreurs de la solution numérique*
 #+LABEL: fig:accuracy-errors-1
-[[file:img/k-error-1.svg]]
+[[file:k-error-1.svg]]
 
 
 La conclusion est donc que la routine =odeint= fait ici un très bon travail. On
@@ -403,7 +414,7 @@ courbe bleue par sa tangente en $\hat k^{\star}$ (la droite verte dans la figure
   plt.axhline(y=0, c='r', linewidth=1, linestyle='--')
   plt.plot(kpath0, tangente(kpath0, alpha, s, n, x, delta), 'g')
   plt.plot(kpath1, tangente(kpath1, alpha, s, n, x, delta), 'g')
-  plt.savefig("img/k-growth-2.svg", transparent=True)
+  plt.savefig("k-growth-2.svg", transparent=True)
 #+end_src
 
 #+RESULTS:
@@ -411,7 +422,7 @@ courbe bleue par sa tangente en $\hat k^{\star}$ (la droite verte dans la figure
 
 #+CAPTION: *Taux de croissance approximé du stock de capital physique par tête efficace.*
 #+LABEL: fig:k-growth-2
-[[file:img/k-growth-2.svg]]
+[[file:k-growth-2.svg]]
 
 On devine sur ce graphique que les erreurs d'approximation (la différence entre
 la courbe bleue et la droite verte) sont ici beaucoup plus importantes que les
@@ -517,7 +528,7 @@ plus importante.
   plt.plot(t, apath0, 'b', linestyle='--')
   plt.plot(t, kpath1, 'r')
   plt.plot(t, apath1, 'r', linestyle='--')
-  plt.savefig("img/k-approx-1.svg", transparent=True)
+  plt.savefig("k-approx-1.svg", transparent=True)
 #+end_src
 
 #+RESULTS:
@@ -525,7 +536,7 @@ plus importante.
 
 #+CAPTION: *Approximation de la transition*
 #+LABEL: fig:k-approx-1
-[[file:img/k-approx-1.svg]]
+[[file:k-approx-1.svg]]
 
 On remarque que la transition approximée, dans le cas où la condition initiale
 est proche de zéro, n'a pas la même courbure que la transition exacte. Elle
@@ -594,11 +605,11 @@ l'état stationnaire).
   speed1 = -(n+x+delta)*(zeta1**(alpha-1)-1)/(zeta1-1)
   plt.plot(kpath0, speed0, 'b')
   plt.plot(kpath1, speed1, 'r')
-  plt.savefig("img/k-speed-1.svg", transparent=True)
+  plt.savefig("k-speed-1.svg", transparent=True)
   plt.figure(7)
   plt.plot(t, speed0, 'b')
   plt.plot(t, speed1, 'r')
-  plt.savefig("img/k-speed-2.svg", transparent=True)
+  plt.savefig("k-speed-2.svg", transparent=True)
 #+end_src
 
 #+RESULTS:
@@ -606,7 +617,7 @@ l'état stationnaire).
 
 #+CAPTION: *Transition de la vitesse de convergence*
 #+LABEL: fig:k-speed-1
-[[./img/k-speed-1.svg]]
+[[./k-speed-1.svg]]
 
 On observe que la vitesse de convergence exacte s'écarte plus de la vitesse de
 convergence constante $\beta^{\star}$, obtenue en approximant le modèle dans un
@@ -618,7 +629,7 @@ rouge).
 
 #+CAPTION: *Transition de la vitesse de convergence*
 #+LABEL: fig:k-speed-2
-[[./img/k-speed-2.svg]]
+[[./k-speed-2.svg]]
 
 Quand la dotation initiale de l'économie est inférieure à l'état stationnaire,
 on observe que la vitesse de convergence exacte est supérieure à $\beta^{\star}$ pour

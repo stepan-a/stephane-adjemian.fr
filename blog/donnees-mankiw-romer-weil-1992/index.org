@@ -32,6 +32,17 @@ tableau à la fin de l'article (pages 434 à 436) à l'aide d'un petit code en P
 Nous utilisons deux librairies, qu'il faut éventuellement installer avec la
 commande =pip=, [[https://pypi.org/project/tabula-py/][tabula-py]] qui permet d'extraire des tables de documents PDF et [[https://pypi.org/project/pandas/][Pandas]].
 
+#+BEGIN_SRC bash :results silent :exports none :async t
+  python3 -m venv /tmp/blog-mrw-data
+  source /tmp/blog-mrw-data/bin/activate
+  pip install numpy matplotlib tabula-py pandas requests tabulate
+#+END_SRC
+
+#+BEGIN_SRC elisp :results none :exports none
+(setq org-babel-python-command "/tmp/blog-mrw-data/bin/python")
+#+END_SRC
+
+
 #+begin_src python :session :exports code :results none :mkdirp yes :tangle codes/mrw-data.py
   import tabula
   import pandas as pd

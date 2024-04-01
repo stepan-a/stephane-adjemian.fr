@@ -21,6 +21,17 @@ plus d'un siècle, que pour un nombre limité de pays]. Pour télécharger les
 données, qui sont disponibles sous la forme d'un fichier excel, j'utilise un
 petit code python~:
 
+#+BEGIN_SRC bash :results silent :exports none :async t
+  python3 -m venv /tmp/blog-plt-ts
+  source /tmp/blog-plt-ts/bin/activate
+  pip install pandas openpyxl matplotlib
+#+END_SRC
+
+#+BEGIN_SRC elisp :results none :exports none
+(setq org-babel-python-command "/tmp/blog-plt-ts/bin/python")
+#+END_SRC
+
+
 #+begin_src python :session :exports code :tangle gdppc-fr.py
   import urllib.request as url
   MADDISON = 'mpd2020'
@@ -76,8 +87,26 @@ correspondent à la France de la façon suivante :
   data[data["countrycode"]=="FRA"]
 #+end_src
 
+#+RESULTS:
+#+begin_example
+     countrycode country  year       gdppc          pop
+5788         FRA  France     1         956         5000
+5789         FRA  France  1000         NaN         6500
+5790         FRA  France  1280        1321          NaN
+5791         FRA  France  1281        1288          NaN
+5792         FRA  France  1282        1253          NaN
+...          ...     ...   ...         ...          ...
+6494         FRA  France  2014       36527  66374.29027
+6495         FRA  France  2015       36827  66610.71741
+6496         FRA  France  2016       37124   66786.7139
+6497         FRA  France  2017  37895.0004  66927.12053
+6498         FRA  France  2018  38515.9193   67028.7493
+
+[711 rows x 5 columns]
+#+end_example
+
 On constate que l'extrait contient src_python[:session :results
-raw]{data[data["countrycode"]=="FRA"].shape[0]} observations et que le PIB par
+raw]{data[data["countrycode"]=="FRA"].shape[0]} 711 711 711 observations et que le PIB par
 tête est observé annuellement à partir de 1280 (c'est-à-dire depuis l'époque de
 Phillipe III dit le Hardi, fils de Saint Louis). La population n'est observée
 annuellement qu'à partir de 1820. Pour représenter graphiquement cette série
@@ -94,7 +123,7 @@ temporelle, on utilise la librairie =matplotlib= (il existe d'autres librairies 
   # Représentation graphique
   plt.figure(1)
   DATA.plot(x="year",y="gdppc")
-  plt.savefig("img/gdppc-fr.svg", transparent=True)
+  plt.savefig("gdppc-fr.svg", transparent=True)
 #+end_src
 
 #+RESULTS:
@@ -102,7 +131,7 @@ temporelle, on utilise la librairie =matplotlib= (il existe d'autres librairies 
 
 #+CAPTION: *PIB par tête en France depuis 1280.*
 #+LABEL: fig:gdppcfr
-[[file:img/gdppc-fr.svg]]
+[[file:gdppc-fr.svg]]
 
 On observe que jusqu'au début du XIX siècle il ne se passe pas grand chose. Ici
 le graphique montre le niveau de la variable de PIB par tête, il serait plus

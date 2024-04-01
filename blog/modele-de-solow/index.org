@@ -709,6 +709,16 @@ facteurs est une fonction convexe[fn:4: En effet, on a :
 $\mathcal F''(r) = -\left(f'^{-1}(r)\right)'=-\frac{1}{f''\left(f'^{-1}(r)\right)}>0$ puisque $f''(k)<0$.]
 et que $\lim_{r\rightarrow 0}\mathcal F(r) = \infty$ et $\lim_{r\rightarrow\infty}\mathcal F(r) = 0$.
 
+#+BEGIN_SRC bash :results silent :exports none :async t
+python3 -m venv /tmp/blog-solow-model
+source /tmp/blog-solow-model/bin/activate
+pip install numpy matplotlib
+#+END_SRC
+
+#+BEGIN_SRC elisp :results none :exports none
+(setq org-babel-python-command "/tmp/blog-solow-model/bin/python")
+#+END_SRC
+
 #+begin_src python :session :exports none
   def production(k, alpha, sigma, A):
       """ Retourne la production par tête associée au niveau de capital physique par travailleur k, dans le cas
@@ -767,7 +777,7 @@ plt.plot(r, w, 'r', label=r'$\sigma=1$')
 plt.legend()
 plt.xlabel("Taux d'intérêt réel (r)")
 plt.ylabel("Taux de salaire réel (w)")
-plt.savefig("img/fpf.svg", transparent=True)
+plt.savefig("fpf.svg", transparent=True)
 #+end_src
 
 #+RESULTS:
@@ -787,7 +797,7 @@ de substitution est importante.
 
 #+CAPTION: *Frontière des prix des facteurs avec une fonction CES.*
 #+LABEL: fig:fpf
-[[file:img/fpf.svg]]
+[[file:fpf.svg]]
 
 On remarque que les conditions d'optimalité de la firme $e$ déterminent le ratio
 des facteurs de production, mais pas la « taille » de la firme (les niveaux de
@@ -1052,7 +1062,7 @@ par montrer l'existence, l'unicité et la stabilité de l'état stationnaire.
 
   kdotatkbar = s*production(kbar, alpha, sigma, A)-(n+delta)*kbar
 
-  with open('img/solow-transition.tex', 'w') as f:
+  with open('solow-transition.tex', 'w') as f:
       f.write("\\documentclass[10pt,tikz]{standalone}\n")
       f.write("\\usepackage{tikz,pgfplots}\n")
       f.write("\\usetikzlibrary{patterns, intersections, arrows, decorations.pathreplacing, decorations.markings, calc}\n")
@@ -1073,17 +1083,15 @@ par montrer l'existence, l'unicité et la stabilité de l'état stationnaire.
 #+RESULTS:
 
 #+BEGIN_SRC shell :exports none :results none
-  cd img
   pdflatex solow-transition
   pdf2svg solow-transition.pdf solow-transition.svg
   rm solow-transition.aux solow-transition.log solow-transition.pdf solow-transition.tex
-  cd ..
 #+END_SRC
 
 #+CAPTION: *Variations du stock de capital par tête.*
 #+LABEL: fig:solow
 #+ATTR_HTML: :width 500px
-[[file:img/solow-transition.svg]]
+[[file:solow-transition.svg]]
 
 
 
@@ -1333,7 +1341,7 @@ monotone du stock de capital par tête...
   ax1.set_ylabel('β(k)', color='g')
   ax2.set_ylabel('\varepsilon (k)', color='b')
   fig.show()
-  # fig.savefig("img/speed.svg", transparent=True)
+  # fig.savefig("speed.svg", transparent=True)
   #+END_SRC
 
 * Footnotes
