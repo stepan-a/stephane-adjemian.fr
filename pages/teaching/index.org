@@ -26,6 +26,7 @@ Vous pouvez me contacter à l'adresse : [[mailto:stephane.adjemian@univ-lemans.
 - [[./growth][Croissance]], Licence II, Le Mans.
 - [[./time-series][Séries temporelles]], Licence III, Le Mans.
 - [[./econometrics][Économétrie approfondie]], Licence III, Le Mans.
+- [[./micro-l2][Microéconomie]], Licence II, Le Mans.
 
 * Vieilleries en vrac
 - [[../oldies/sedl.pdf][Systèmes d'équations différentielles linéaires]]
