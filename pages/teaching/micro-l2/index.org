@@ -26,6 +26,10 @@
  - Analyse microéconomique, Hal R. Varian, , de Boeck Supérieur.
  - Concurrence imparfaite, Jean Tirole, Economica
 
+* Notes
+
+ - [[https://le-mans.adjemian.eu/miro-l2/Notes/01.pdf][Fonctions de demandes dans le cas de préférences quadratiques (deux biens)]]
+
 * Travaux dirigés
 
  - [[https://le-mans.adjemian.eu/micro-l2/fiche-exercices.pdf][Exercices]]
