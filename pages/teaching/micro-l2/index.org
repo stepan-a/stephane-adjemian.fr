@@ -29,6 +29,7 @@
 * Notes
 
  - [[https://le-mans.adjemian.eu/micro-l2/Notes/01.pdf][Fonctions de demandes dans le cas de préférences quadratiques (deux biens)]]
+ - [[https://le-mans.adjemian.eu/micro-l2/Notes/02.pdf][Élasticité prix de la demande]]
 
 * Travaux dirigés
 
