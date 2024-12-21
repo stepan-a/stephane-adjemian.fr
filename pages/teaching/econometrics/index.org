@@ -28,3 +28,4 @@
   | Année | Sujet | Correction |
   |-------+-------+------------|
   |  2023 | [[https://le-mans.adjemian.eu/econometrics/partiel-2023.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/econometrics/correction-2023.pdf][{pdf}]]      |
+  |  2024 | [[https://le-mans.adjemian.eu/econometrics/partiel-2024.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/econometrics/correction-2024.pdf][{pdf}]]      |
