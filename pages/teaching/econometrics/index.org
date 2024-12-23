@@ -14,7 +14,7 @@
 <li style="display: inline;"><a href="../../research">Research</a></li>,
 <li style="display: inline;"><a href="../../posts">Posts</a></li>}
 </ul>
-</br>
+<br/>
 <p style="text-align:center"><a href="https://github.com/stepan-a/econometrics" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a></p>
 #+END_EXPORT
 
