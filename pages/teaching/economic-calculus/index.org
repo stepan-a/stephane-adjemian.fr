@@ -12,6 +12,8 @@
   <li style="display: inline;"><a href="../"><span style="text-decoration: underline;">Enseignement</span></a></li>,
   <li style="display: inline;"><a href="../../research">Research</a></li>,
   <li style="display: inline;"><a href="../../posts">Posts</a></li>}
+  </br>
+  <p style="text-align:center"><a href="https://github.com/stepan-a/economic-calculus" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a></p>
 </ul>
 #+END_EXPORT
 
@@ -40,8 +42,9 @@
 * Sujets d'examen
   | Année | Sujet | Correction |
   |-------+-------+------------|
-  |  2014 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2014-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2014-a/economic-calculus-correction.pdf][{pdf}]]    |
-  |  2015 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2015-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2015-a/economic-calculus-correction.pdf][{pdf}]]    |
-  |  2016 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2016-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2016-a/economic-calculus-correction.pdf][{pdf}]]    |
-  |  2017 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2017-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2017-a/economic-calculus-correction.pdf][{pdf}]]    |
-  |  2018 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2018-a/economic-calculus.pdf][{pdf}]] |   [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2018-a/economic-calculus-correction.pdf][{pdf}]]    |
+  |  2014 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2014-a/economic-calculus.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2014-a/economic-calculus-correction.pdf][{pdf}]]      |
+  |  2015 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2015-a/economic-calculus.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2015-a/economic-calculus-correction.pdf][{pdf}]]      |
+  |  2016 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2016-a/economic-calculus.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2016-a/economic-calculus-correction.pdf][{pdf}]]      |
+  |  2017 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2017-a/economic-calculus.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2017-a/economic-calculus-correction.pdf][{pdf}]]      |
+  |  2018 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2018-a/economic-calculus.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2018-a/economic-calculus-correction.pdf][{pdf}]]      |
+  |  2024 | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2024-a/economic-calculus.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/calcul-%C3%A9conomique/exam/2024-a/economic-calculus-correction.pdf][{pdf}]]      |
