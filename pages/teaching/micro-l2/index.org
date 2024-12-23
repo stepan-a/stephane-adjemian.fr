@@ -5,6 +5,7 @@
 #+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
 #+HTML_HEAD: <link rel="shortcut icon" href="../../favicon.ico" type="image/x-icon">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../fontawesome/css/all.css" />
 
 #+BEGIN_EXPORT html
 <ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
@@ -13,6 +14,8 @@
   <li style="display: inline;"><a href="../../research">Research</a></li>, 
   <li style="display: inline;"><a href="../../posts">Posts</a></li>}
 </ul>
+<br/>
+<p style="text-align:center"><a href="https://github.com/stepan-a/micro-l2" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a></p>
 #+END_EXPORT
 
 \\
@@ -34,3 +37,8 @@
 * Travaux dirigés
 
  - [[https://le-mans.adjemian.eu/micro-l2/fiche-exercices.pdf][Exercices]]
+
+* Examens
+  | Année | Sujet | Correction |
+  |-------+-------+------------|
+  |  2024 | [[https://le-mans.adjemian.eu/micro-l2/examen-2024-2025-a.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/micro-l2/correction-2024-2025-a.pdf][{pdf}]]      |
