@@ -65,13 +65,13 @@
 
   - /Évaluation de la politique monétaire dans un modèle DSGE pour la zone euro/, joint with Antoine Devulder, [[../papers/rfe-2011-a.pdf][{PDF}]] and [[../papers/rfe-2011.tar.bz2][{tar.bz2 archive}]] containing the files needed to get the results reported in the paper
 
-  - /Stochastic Extended Path Simulation Method/, joint with Michel Juillard, [[../papers/sep-2013.pdf][{PDF}]], 2013
-
   - /Assessing long run risk in a DSGE model under ZLB with the stochastic extended path approach/, joint with Michel Juillard, {[[../papers/sep-2014.pdf][PDF]]}, 2014
 
   - /Nonlinearities and Workers' Heterogeneity in Unemployment Dynamics/, joint with Frédéric Karamé and François Langot, {[[https://docs.iza.org/dp14822.pdf][IZA Discussion Paper]]}, 2021
 
-  - ECB-(RE)BASE: Heterogeneity in expectation formation and macroeconomic dynamics, joint with N. Bokan,  M. Darracq Pariès,  G. Muller and Srecko Zimic.  [[https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2965~44698f6a53.en.pdf][ECB Working Paper version]], 2024.
+  - ECB-(RE)BASE: Heterogeneity in expectation formation and macroeconomic dynamics, joint with N. Bokan,  M. Darracq Pariès,  G. Muller and Srecko Zimic.  [[https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2965~44698f6a53.en.pdf][ECB Working Paper version]], 2024
+
+  - /Stochastic Extended Path/, joint with Michel Juillard, [[../papers/sep-2025.pdf][{PDF}]], [[https://github.com/stepan-a/ep-mj-30-years][{Codes}]], 2025
 
 * Thesis (fr)
   [[../thesis/thesis.pdf][{pdf}]], [[../thesis/thesis.ps][{ps}]], sources [[../thesis/thesis.tar.bz2][{tar.bz2}]].
