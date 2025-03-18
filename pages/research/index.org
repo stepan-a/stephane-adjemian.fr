@@ -21,7 +21,7 @@
    - [[../dynare/slides/perfect-foresight-models.pdf][Perfect foresight models]]
    - [[../dynare/slides/dsge-perturbation-method.pdf][Perturbation methods for DSGE models]]
    - [[../dynare/slides/bayesian-econometrics-primer.pdf][Bayesian econometrics primer]]
-   - [[../dynare/slides/sep.pdf][Stochastic Extended Path Approach]], joint with Michel Juillard
+   - [[../dynare/slides/sep-2025.pdf][Stochastic Extended Path]], joint with Michel Juillard
    - [[../dynare/slides/BayesianEstimation.pdf][Bayesian Estimation of DSGE models]]
    - [[../dynare/slides/BvarUndDsge.pdf][BVAR and DSGE models]]
 ** Codes
