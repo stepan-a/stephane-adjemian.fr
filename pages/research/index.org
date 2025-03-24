@@ -69,7 +69,7 @@
 
   - /Nonlinearities and Workers' Heterogeneity in Unemployment Dynamics/, joint with Frédéric Karamé and François Langot, {[[https://docs.iza.org/dp14822.pdf][IZA Discussion Paper]]}, 2021
 
-  - ECB-(RE)BASE: Heterogeneity in expectation formation and macroeconomic dynamics, joint with N. Bokan,  M. Darracq Pariès,  G. Muller and Srecko Zimic.  [[https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2965~44698f6a53.en.pdf][ECB Working Paper version]], 2024
+  - ECB-(RE)BASE: Heterogeneity in expectation formation and macroeconomic dynamics, joint with N. Bokan,  M. Darracq Pariès,  G. Muller and Srecko Zimic.  [[https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2965~44698f6a53.en.pdf][ECB Working Paper version]], 2024 [[../papers/adjemian-bokan-darracq-paries-muller-zimic-2025.pdf][{rev-feb-2025}]]
 
   - /Stochastic Extended Path/, joint with Michel Juillard, [[../papers/sep-2025.pdf][{PDF}]], [[https://github.com/stepan-a/ep-mj-30-years][{Codes}]], 2025
 
