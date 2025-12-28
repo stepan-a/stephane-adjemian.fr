@@ -6,10 +6,10 @@ variables:
 website:
   stage: build
   only:
-    - master@stephane/stephane-adjemian.fr
+    - master@stepan/stephane-adjemian.fr
   script:
     - make publish
     - make assets
-    - scp -r output/* /home/www/stephane-adjemian.fr
+    - scp -r output/* /puck/www/stephane-adjemian.fr
   tags:
     - stepan@puck
