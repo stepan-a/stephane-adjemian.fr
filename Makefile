@@ -6,7 +6,7 @@ OS := $(shell uname -s)
 ARCH := $(shell uname -p)
 
 ifeq ($(OS), Linux)
-	EMACS=/usr/local/bin/emacs
+	EMACS=/usr/bin/emacs
 endif
 ifeq ($(OS),Darwin)
 	ifeq ($(ARCH), arm)
