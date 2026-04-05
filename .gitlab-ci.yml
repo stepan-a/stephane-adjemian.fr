@@ -8,6 +8,7 @@ website:
   only:
     - master@stepan/stephane-adjemian.fr
   script:
+    - git lfs pull
     - make publish
     - make assets
     - scp -r output/* /puck/www/stephane-adjemian.fr
