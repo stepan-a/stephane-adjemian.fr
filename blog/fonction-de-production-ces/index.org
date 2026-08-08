@@ -32,7 +32,7 @@ F(K, L) = \left(a K^{\gamma}+(1-a)L^{\gamma}\right)^{\frac{1}{\gamma}}
 \]
 
 avec $0<a<1$, $\gamma<1$ et $\gamma\neq 0$. On peut montrer, voir plus bas, que le paramètre $\gamma$
-détermine l'élasticité de substitution entre les facteurs~: \[ \sigma =
+détermine l'élasticité de substitution entre les facteurs\nbsp{}: \[ \sigma =
 \frac{1}{1-\gamma} \] qui est constante (d'où le nom de la fonction de
 production). Cette élasticité peut donc prendre, selon la valeur du paramètre
 $\gamma$, des valeurs entre $0$ (les facteurs sont parfaitement complémentaires)
