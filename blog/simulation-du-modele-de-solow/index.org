@@ -552,18 +552,28 @@ générale, comme le taux de décroissance de la distance à l'état stationnair
 Sans recourir à des approximations, comme dans la section précédente, on posera :
 
 \[
-\beta(t) = - \frac{\frac{\mathrm d}{\mathrm dt}\frac{\hat k(t)-\hat k^{\star}}{\hat k^{\star}} }{\frac{\hat k(t)-\hat k^{\star}}{\hat k^{\star}}}
+\beta(t) = - \frac{\frac{\mathrm d}{\mathrm dt}\log\frac{\hat k(t)}{\hat k^{\star}}}{\log\frac{\hat k(t)}{\hat k^{\star}}}
 \]
+
+où la distance à l'état stationnaire est mesurée par $\log \hat k(t)/\hat
+k^{\star}$ [fn:1: On mesure ici la distance en logarithme, et non en niveau par
+$(\hat k(t)-\hat k^{\star})/\hat k^{\star}$, afin que $\beta(t)$ soit
+directement comparable à $\beta^{\star}$ : la section précédente définit en effet
+$\beta^{\star}$ comme le taux de décroissance de la distance /logarithmique/ à
+l'état stationnaire. Les deux mesures coïncident au voisinage de l'état
+stationnaire, puisque $\log \zeta \sim \zeta-1$ quand $\zeta$ tend vers 1, mais
+elles s'écartent — et conduisent même à des conclusions opposées — loin de
+celui-ci.].
 
 En substituant la loi d'évolution du stock de capital physique, on obtient
 facilement l'expression suivante pour la vitesse de convergence :
 
 \[
-\beta (t) = -(n+x+\delta) \frac{\zeta(t)^{\alpha-1}-1}{\zeta(t)-1}
+\beta (t) = -(n+x+\delta) \frac{\zeta(t)^{\alpha-1}-1}{\log \zeta(t)}
 \]
 
 avec $\zeta(t) = \hat k(t) / \hat k^{\star}$. On sait que le long de la
-transition $\zeta(t)$ va se rapprocher de 1 de façon monotone [fn:1: Si
+transition $\zeta(t)$ va se rapprocher de 1 de façon monotone [fn:2: Si
 l'économie est initialement au dessus de l'état stationnaire, $\zeta(t)\geq 1$
 pour tout $t$ et décroît de façon monotone pour converger vers 1. Si l'économie
 est initialement sous l'état stationnaire, $\zeta(t)\leq 1$ pour tout $t$ et
@@ -581,7 +591,7 @@ que :
 la vitesse de convergence (constante) que nous obtenons lorsque nous considérons
 l'approximation log-linéaire dans un voisinage de l'état stationnaire (voir la
 section précédente). En substituant la solution exacte dans l'expression de la
-vitesse de convergence (exacte)[fn:2: On sait que \[ \zeta(t) = \left(1 +
+vitesse de convergence (exacte)[fn:3: On sait que \[ \zeta(t) = \left(1 +
 \left(\left(\frac{\hat k(0)}{\hat k^{\star}}\right)^{1-\alpha}-1\right)
 e^{-(1-\alpha)(n+x+\delta)t}\right)^{\frac{1}{1-\alpha}} \]] on peut calculer la
 vitesse de convergence à chaque instant. La figure [[fig:k-speed-1]] représente la
@@ -601,8 +611,8 @@ l'état stationnaire).
   zeta0 = kpath0/kstar(alpha, s, n, x, delta)
   zeta1 = kpath1/kstar(alpha, s, n, x, delta)
   # Transitions de la vitesse de convergence
-  speed0 = -(n+x+delta)*(zeta0**(alpha-1)-1)/(zeta0-1)
-  speed1 = -(n+x+delta)*(zeta1**(alpha-1)-1)/(zeta1-1)
+  speed0 = -(n+x+delta)*(zeta0**(alpha-1)-1)/np.log(zeta0)
+  speed1 = -(n+x+delta)*(zeta1**(alpha-1)-1)/np.log(zeta1)
   plt.plot(kpath0, speed0, 'b')
   plt.plot(kpath1, speed1, 'r')
   plt.savefig("k-speed-1.svg", transparent=True)
