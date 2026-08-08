@@ -719,7 +719,7 @@ pip install numpy matplotlib
 (setq org-babel-python-command "/tmp/blog-solow-model/bin/python")
 #+END_SRC
 
-#+begin_src python :session :exports none
+#+begin_src python :session :exports none :results none
   def production(k, alpha, sigma, A):
       """ Retourne la production par tête associée au niveau de capital physique par travailleur k, dans le cas
       d'une fonction de production CES.
@@ -752,8 +752,6 @@ pip install numpy matplotlib
           return production(k, alpha, sigma, A) - k*marginalproductivity(k, alpha, sigma, A)
 #+end_src
 
-#+RESULTS:
-
 La figure [[fig:fpf][1]] montre la frontière des prix des facteurs dans le cas d'une
 fonction de production de type CES (qui généralement n'est pas une fonction de
 production néoclassique) pour différentes valeurs de l'élasticité de
@@ -763,7 +761,7 @@ substituables que dans le cas Cobb-Douglas ($\sigma=1,2$), la courbe bleue à un
 CES avec des facteurs moins substituables que dans le cas Cobb-Douglas
 ($\sigma=0,8$).
 
-#+begin_src python :session :exports none
+#+begin_src python :session :exports none :results none
 import numpy as np
 import matplotlib.pyplot as plt
 plt.figure(1)
@@ -779,9 +777,6 @@ plt.xlabel("Taux d'intérêt réel (r)")
 plt.ylabel("Taux de salaire réel (w)")
 plt.savefig("fpf.svg", transparent=True)
 #+end_src
-
-#+RESULTS:
-: None
 
 Chaque point $(r,w)$ le long d'une frontière est associé à un ratio capital
 travail $X$ (la valeur absolue de la pente), et à une répartition du revenu
@@ -1028,7 +1023,7 @@ globalement stable puisque $G>0$ si et seulement si $k < k^{\star}$. Dans la sui
 nous allons caractériser la dynamique du stock de capital par tête en commençant
 par montrer l'existence, l'unicité et la stabilité de l'état stationnaire.
 
-#+begin_src python :session :exports none
+#+begin_src python :session :exports none :results none
   def getkstar(alpha, sigma, A, s, n, delta):
       """ Retourne l'état stationnaire du stock de capital par tête, dans le cas d'une fonction de production CES.
       """
@@ -1079,8 +1074,6 @@ par montrer l'existence, l'unicité et la stabilité de l'état stationnaire.
       f.write("\\end{document}\n")
 
 #+end_src
-
-#+RESULTS:
 
 #+BEGIN_SRC shell :exports none :results none
   pdflatex solow-transition

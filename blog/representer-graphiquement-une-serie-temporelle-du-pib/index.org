@@ -32,7 +32,7 @@ petit code python~:
 #+END_SRC
 
 
-#+begin_src python :session :exports code :tangle gdppc-fr.py
+#+begin_src python :session :exports code :tangle gdppc-fr.py :results none
   import urllib.request as url
   MADDISON = 'mpd2020'
   MADDISON_PATH = 'https://www.rug.nl/ggdc/historicaldevelopment/maddison/data/'+MADDISON+'.xlsx'
@@ -42,21 +42,16 @@ petit code python~:
       f.write(data)
 #+end_src
 
-#+RESULTS:
-
 Ce code télécharge un fichier excel depuis le site du [[https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2020][Maddison Project Database]]
 et l'enregistre localement sur mon disque. Comme je n'aime pas les fichiers
 excel, je convertis le fichier =mdp2020.xlsx= en un fichier texte =csv= (Comma
 Separated Values) :
 
-#+begin_src python :session :exports code :tangle gdppc-fr.py
+#+begin_src python :session :exports code :tangle gdppc-fr.py :results none
   import pandas as pd
   data = pd.read_excel(MADDISON+'.xlsx', 'Full data', dtype=str, index_col=None)
   data.to_csv(MADDISON+'.csv', encoding='utf-8', index=False)
 #+end_src
-
-#+RESULTS:
-: None
 
 Le fichier fichier =mdp2020.csv= est sauvé sur le disque. Il s'agit d'un fichier
 texte (que vous pouvez donc lire avec n'importe quel éditeur de texte ou traiter
@@ -113,7 +108,7 @@ annuellement qu'à partir de 1820. Pour représenter graphiquement cette série
 temporelle, on utilise la librairie =matplotlib= (il existe d'autres librairies graphiques qui pourraient
 éventuellement vous permettre d'obtenir des graphiques plus à votre goût) :
 
-#+begin_src python :session :exports code :tangle gdppc-fr.py
+#+begin_src python :session :exports code :tangle gdppc-fr.py :results none
   import matplotlib.pyplot as plt
   # Sélection des données pour la France à partir de 1280
   DATA = data[(data["countrycode"]=="FRA") & (data["year"].astype(int)>=1280)][["year","gdppc"]]
@@ -125,9 +120,6 @@ temporelle, on utilise la librairie =matplotlib= (il existe d'autres librairies 
   DATA.plot(x="year",y="gdppc")
   plt.savefig("gdppc-fr.svg", transparent=True)
 #+end_src
-
-#+RESULTS:
-: None
 
 #+CAPTION: *PIB par tête en France depuis 1280.*
 #+LABEL: fig:gdppcfr
