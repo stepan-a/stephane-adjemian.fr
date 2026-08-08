@@ -18,8 +18,9 @@ X_t = \rho_1 X_{t-1} + \varepsilon_t
 
 avec l'innovation $\varepsilon_t$ un bruit blanc centré de variance
 $\sigma_{\varepsilon}^2$ et $|\rho_1|<1$. De façon équivalente, en inversant le
-polynôme retard[fn:1: On peut inverser ce polynome retard car le coefficient
-autorégressif est différent de 1.], on a :
+polynôme retard[fn:1: On peut inverser ce polynôme retard car le coefficient
+autorégressif est strictement inférieur à un en valeur absolue : la racine
+$1/\rho_1$ est à l'extérieur du disque unité.], on a :
 
 \[
 X_t = (1-\rho_1L)^{-1}\varepsilon_t
@@ -53,11 +54,11 @@ En multipliant par $1-\rho_1 L$, il vient :
 \]
 
 \[
-\Leftrightarrow\left((1-(\rho_1+\rho_2) L+\rho_1\rho_2 L^2\right) Y_t = \varepsilon_t
+\Leftrightarrow\left(1-(\rho_1+\rho_2) L+\rho_1\rho_2 L^2\right) Y_t = \varepsilon_t
 \]
 
 \[
-\Leftrightarrow Y_t = (\rho_1+\rho_2)Y_{t-1} - \rho_1\rho_2 Y_{t-2} \varepsilon_t
+\Leftrightarrow Y_t = (\rho_1+\rho_2)Y_{t-1} - \rho_1\rho_2 Y_{t-2} + \varepsilon_t
 \]
 
 Il s'agit bien d'un AR(2) et les racines du polynôme retard ($1/\rho_1$ et
@@ -65,6 +66,7 @@ $1/\rho_2$) sont bien plus grandes que 1 en valeur absolue. Notons qu'il n'est p
 toujours possible d'écrire un AR(2) comme la composition de deux AR(1) réels,
 tout simplement parce que les racines du polynôme retard ne sont pas toujours
 réelles et il faudrait donc composer des AR(1) complexes.
+
 * 1ère approche de la représentation MA($\infty$)
 
 On peut obtenir la représentation MA($\infty$) en inversant les polynômes retard
@@ -92,27 +94,32 @@ L'intérêt de cette écriture est que l'on voit clairement comment les coeffici
 \theta_k = \sum_{i=0}^{k} \rho_1^i\rho_2^{k-i}
 \]
 
-dépendent de (l'inverse) des racines du polynôme retard, c'est à dire des
+dépendent de (l'inverse) des racines du polynôme retard, c'est-à-dire des
 racines du polynôme caractéristique associé à l'AR(2). Ces paramètres tendent
 vers 0 quand $k$ tend vers l'infini. On peut montrer que la suite
-$(\theta_k)_{k\in\mathbb N}$ est absolument sommable. En effet :
+$(\theta_k)_{k\in\mathbb N}$ est absolument sommable. En effet, en supposant les
+deux racines distinctes (si $\rho_1=\rho_2=\rho$, la somme géométrique se
+simplifie en $\theta_k=(k+1)\rho^k$ et la conclusion est inchangée) :
 
 
-\begin{eqnarray*}
-\sum_{k=0}^{\infty} |\theta_k| &=& \sum_{k=0}^{\infty} \left|\sum_{i=0}^{k} \rho_1^i\rho_2^{k-i}\right|\\
-&=& \sum_{k=0}^{\infty} \left|\rho_2^k\frac{1-\left(\frac{\rho_1}{\rho_2}\right)^{k+1}}{1-\frac{\rho_1}{\rho_2}}\right|\\
-&=& \sum_{k=0}^{\infty} \left|\frac{\rho_2^k-\frac{\rho_1}{\rho_2}\rho_1^k}{1-\frac{\rho_1}{\rho_2}}\right|\\
-&=& \left|\frac{\rho_2}{\rho_2-\rho_1}\right|\sum_{k=0}^{\infty} \left|\rho_2^k-\frac{\rho_1}{\rho_2}\rho_1^k\right|\\
-&\leq& \left|\frac{\rho_2}{\rho_2-\rho_1}\right|\sum_{k=0}^{\infty} \left(\left|\rho_2\right|^k+\left|\frac{\rho_1}{\rho_2}\right|\left|\rho_1\right|^k\right)<\infty
-\end{eqnarray*}
+\begin{equation*}
+\begin{split}
+\sum_{k=0}^{\infty} |\theta_k| &= \sum_{k=0}^{\infty} \left|\sum_{i=0}^{k} \rho_1^i\rho_2^{k-i}\right|\\
+&= \sum_{k=0}^{\infty} \left|\rho_2^k\frac{1-\left(\frac{\rho_1}{\rho_2}\right)^{k+1}}{1-\frac{\rho_1}{\rho_2}}\right|\\
+&= \sum_{k=0}^{\infty} \left|\frac{\rho_2^k-\frac{\rho_1}{\rho_2}\rho_1^k}{1-\frac{\rho_1}{\rho_2}}\right|\\
+&= \left|\frac{\rho_2}{\rho_2-\rho_1}\right|\sum_{k=0}^{\infty} \left|\rho_2^k-\frac{\rho_1}{\rho_2}\rho_1^k\right|\\
+&\leq \left|\frac{\rho_2}{\rho_2-\rho_1}\right|\sum_{k=0}^{\infty} \left(\left|\rho_2\right|^k+\left|\frac{\rho_1}{\rho_2}\right|\left|\rho_1\right|^k\right)<\infty
+\end{split}
+\end{equation*}
 
 
 puisque les coefficients autorégressifs $\rho_1$ et $\rho_2$ sont strictement
 inférieurs à un en valeur absolue.
-* 2nd approche de la représentation MA($\infty$)
+
+* 2nde approche de la représentation MA($\infty$)
 
 En pratique, on n'utilise pas cette définition des coefficients moyenne mobile
-$(\theta_k)_{k\in\mathbb N}$ mais une définiton récursive. Pour cela on inverse
+$(\theta_k)_{k\in\mathbb N}$ mais une définition récursive. Pour cela on inverse
 directement le polynôme retard $\Phi(L) = 1-(\rho_1+\rho_2)L + \rho_1\rho_2L^2$.
 Son inverse est un polynôme retard de la forme $\Theta(L) =
 \sum_{i=0}^{\infty}\theta_iL^i$ tel que :
@@ -163,21 +170,22 @@ et donc :
 \end{cases}
 
 On note que la définition récursive du coefficient moyenne mobile ressemble
-beaucoup à la définiton récursive de la fonction d'autocovariance de l'AR(2). Il
+beaucoup à la définition récursive de la fonction d'autocovariance de l'AR(2). Il
 est bien sûr possible de retrouver un terme général pour $\theta_k$ à partir de
 l'équation récurrente pour le coefficient moyenne mobile, afin de comparer cette
 expression récursive avec le résultat que nous avions obtenu plus haut. On sait
-que les racines du polynôme caractéristiques $\chi(z) = z^2-(\rho_1+\rho_2)z +
-\rho_1\rho_2$ sont $\rho_1$ et $\rho_2$. La solution générale[fn:3: Voir le chapitre 18 dans « /Cours
-de mathématiques pour économistes/ » de Philippe Michel, édité chez Economica
-(1989).], on suppose que les deux racines sont différentes[fn:4: Que devient la
-solution si $\rho_1=\rho_2$ ?], est donc de la forme :
+que les racines du polynôme caractéristique $\chi(z) = z^2-(\rho_1+\rho_2)z +
+\rho_1\rho_2$ sont $\rho_1$ et $\rho_2$. La solution générale[fn:3: Voir le
+chapitre 18 dans « /Cours de mathématiques pour économistes/ » de Philippe
+Michel, édité chez Economica (1989).], en supposant les deux racines
+différentes[fn:4: Que devient la solution si $\rho_1=\rho_2$ ?], est donc de la
+forme :
 
 \[
 \theta_k = \alpha \rho_1^k + \beta \rho_2^k
 \]
 
-Nous pouvons alors identifier les constantes $\alpha$ et $\beta$ à l'aide des conditions initiales de la récurrence, que $\theta_0=1$ et $\theta_1=\rho_1+\rho_2$. Nous devons donc avoir :
+Nous pouvons alors identifier les constantes $\alpha$ et $\beta$ à l'aide des conditions initiales de la récurrence, à savoir $\theta_0=1$ et $\theta_1=\rho_1+\rho_2$. Nous devons donc avoir :
 
 \begin{cases}
 \alpha+\beta &= 1\\
@@ -212,14 +220,16 @@ Finalement, on obtient :
 
 On vérifie que cela correspond bien à l'expression donnée plus haut :
 
-\begin{eqnarray*}
-\theta_k &=& \sum_{i=0}^{k} \rho_1^i\rho_2^{k-i}\\
-&=& \rho_2^k \sum_{i=0}^{k} \left(\frac{\rho_1}{\rho_2}\right)^i\\
-&=& \rho_2^k \frac{1-\left(\frac{\rho_1}{\rho_2}\right)^{k+1}}{1-\frac{\rho_1}{\rho_2}}\\
-&=& \frac{\rho_2}{\rho_2-\rho_1}\left(\rho_2^k - \frac{\rho_1}{\rho_2}\rho_1^k\right)\\
-&=& \frac{\rho_2}{\rho_1-\rho_2}\left(\frac{\rho_1}{\rho_2}\rho_1^k - \rho_2^k\right)\\
-&=& \frac{\rho_1}{\rho_1-\rho_2} \rho_1^k - \frac{\rho_2}{\rho_1-\rho_2} \rho_2^k
-\end{eqnarray*}
+\begin{equation*}
+\begin{split}
+\theta_k &= \sum_{i=0}^{k} \rho_1^i\rho_2^{k-i}\\
+&= \rho_2^k \sum_{i=0}^{k} \left(\frac{\rho_1}{\rho_2}\right)^i\\
+&= \rho_2^k \frac{1-\left(\frac{\rho_1}{\rho_2}\right)^{k+1}}{1-\frac{\rho_1}{\rho_2}}\\
+&= \frac{\rho_2}{\rho_2-\rho_1}\left(\rho_2^k - \frac{\rho_1}{\rho_2}\rho_1^k\right)\\
+&= \frac{\rho_2}{\rho_1-\rho_2}\left(\frac{\rho_1}{\rho_2}\rho_1^k - \rho_2^k\right)\\
+&= \frac{\rho_1}{\rho_1-\rho_2} \rho_1^k - \frac{\rho_2}{\rho_1-\rho_2} \rho_2^k
+\end{split}
+\end{equation*}
 
 \\
 \\
