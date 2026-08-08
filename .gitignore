@@ -19,3 +19,17 @@ blog/representer-graphiquement-une-serie-temporelle-du-pib/mpd2020.xlsx
 
 blog/donnees-mankiw-romer-weil-1992/.ltx/*
 blog/donnees-mankiw-romer-weil-1992/mrw-1992.pdf
+
+# Artefacts produits à l'export org-babel : figures (savefig, pdf2svg), données
+# téléchargées (Maddison, MRW), intermédiaires LaTeX. Sous blog/ seuls les
+# index.org et codes/ sont suivis. Motifs génériques : la session babel écrit
+# ces fichiers dans son répertoire courant, qui n'est pas toujours celui de la
+# note qui les produit. Pour suivre malgré tout un de ces fichiers : git add -f
+blog/*/.ltx/
+blog/*/*.svg
+blog/*/*.pdf
+blog/*/*.csv
+blog/*/*.xlsx
+blog/*/*.aux
+blog/*/*.log
+blog/*/solow-transition.tex
