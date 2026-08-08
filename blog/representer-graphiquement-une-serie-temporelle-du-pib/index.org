@@ -16,10 +16,10 @@ Pour représenter une série temporelle du PIB (comme dans les transparents du
 chapitre introductif du cours [[https://le-mans.adjemian.eu/croissance/cours/introduction.pdf][ici]]) il faut d'abord trouver et télécharger des
 données. Comme dans le cours, j'utilise le [[https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2020][Maddison Project Database]] qui propose
 des données sur (très) longues périodes du PIB et de la population pour plus de
-160 pays[fn:1: Les données de sont disponibles sur de très longues périodes,
+160 pays[fn:1: Les données ne sont disponibles sur de très longues périodes,
 plus d'un siècle, que pour un nombre limité de pays]. Pour télécharger les
 données, qui sont disponibles sous la forme d'un fichier excel, j'utilise un
-petit code python~:
+petit code python\nbsp{}:
 
 #+BEGIN_SRC bash :results silent :exports none :async t
   python3 -m venv /tmp/blog-plt-ts
@@ -44,7 +44,7 @@ petit code python~:
 
 Ce code télécharge un fichier excel depuis le site du [[https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2020][Maddison Project Database]]
 et l'enregistre localement sur mon disque. Comme je n'aime pas les fichiers
-excel, je convertis le fichier =mdp2020.xlsx= en un fichier texte =csv= (Comma
+excel, je convertis le fichier =mpd2020.xlsx= en un fichier texte =csv= (Comma
 Separated Values) :
 
 #+begin_src python :session :exports code :tangle gdppc-fr.py :results none
@@ -53,12 +53,12 @@ Separated Values) :
   data.to_csv(MADDISON+'.csv', encoding='utf-8', index=False)
 #+end_src
 
-Le fichier fichier =mdp2020.csv= est sauvé sur le disque. Il s'agit d'un fichier
+Le fichier =mpd2020.csv= est sauvé sur le disque. Il s'agit d'un fichier
 texte (que vous pouvez donc lire avec n'importe quel éditeur de texte ou traiter
 programmatiquement, par exemple pour construire des graphiques). Le fichier
 contient un tableau. La première colonne fournit un code pays (en trois
 lettres), la deuxième colonne donne le nom du pays, la troisième colonne précise
-l'année, la quatrième colonne donne le PIB par tete (en $ 2011) et la cinquième
+l'année, la quatrième colonne donne le PIB par tête (en $ 2011) et la cinquième
 colonne la population en milliers. Par exemple, entre les lignes 2 et 73 nous
 avons des observations pour l'Afghanistan de 1820 à 2018. Notez que les années
 ne sont pas nécessairement consécutives (cela dépend des pays et des périodes)
@@ -100,11 +100,16 @@ correspondent à la France de la façon suivante :
 [711 rows x 5 columns]
 #+end_example
 
-On constate que l'extrait contient src_python[:session :results
-raw]{data[data["countrycode"]=="FRA"].shape[0]} 711 711 711 observations et que le PIB par
-tête est observé annuellement à partir de 1280 (c'est-à-dire depuis l'époque de
-Phillipe III dit le Hardi, fils de Saint Louis). La population n'est observée
-annuellement qu'à partir de 1820. Pour représenter graphiquement cette série
+On constate que l'extrait contient
+src_python[:session]{data[data["countrycode"]=="FRA"].shape[0]} observations et
+que le PIB par tête est observé annuellement de 1280 (c'est-à-dire depuis
+l'époque de Philippe III dit le Hardi, fils de Saint Louis) à 1789, puis de
+nouveau à partir de 1820. Le fichier ne contient aucune observation entre ces
+deux dates — trente années qui couvrent la Révolution, l'Empire et le début de
+la Restauration — et comme les lignes correspondantes sont absentes, et non
+renseignées à =NaN=, le graphique ci-dessous enjambe la période par un simple
+segment de droite. La population n'est observée annuellement qu'à partir de
+1820. Pour représenter graphiquement cette série
 temporelle, on utilise la librairie =matplotlib= (il existe d'autres librairies graphiques qui pourraient
 éventuellement vous permettre d'obtenir des graphiques plus à votre goût) :
 
@@ -112,11 +117,10 @@ temporelle, on utilise la librairie =matplotlib= (il existe d'autres librairies 
   import matplotlib.pyplot as plt
   # Sélection des données pour la France à partir de 1280
   DATA = data[(data["countrycode"]=="FRA") & (data["year"].astype(int)>=1280)][["year","gdppc"]]
-  # Conversion des données en valeurs numériques (pour l'instant il s'agit de chaînes de caractères) 
+  # Conversion des données en valeurs numériques (pour l'instant il s'agit de chaînes de caractères)
   DATA["year"] = pd.to_numeric(DATA["year"])
   DATA["gdppc"] = pd.to_numeric(DATA["gdppc"])
   # Représentation graphique
-  plt.figure(1)
   DATA.plot(x="year",y="gdppc")
   plt.savefig("gdppc-fr.svg", transparent=True)
 #+end_src
@@ -125,8 +129,8 @@ temporelle, on utilise la librairie =matplotlib= (il existe d'autres librairies 
 #+LABEL: fig:gdppcfr
 [[file:gdppc-fr.svg]]
 
-On observe que jusqu'au début du XIX siècle il ne se passe pas grand chose. Ici
+On observe que jusqu'au début du XIXe siècle il ne se passe pas grand-chose. Ici
 le graphique montre le niveau de la variable de PIB par tête, il serait plus
 approprié d'afficher le logarithme népérien du PIB par tête (pour gommer le
-caractère explosif de la variable à partir du milieu de XIX et éventuellement
+caractère explosif de la variable à partir du milieu du XIXe et éventuellement
 permettre de mieux observer les fluctuations du PIB avant 1820).
