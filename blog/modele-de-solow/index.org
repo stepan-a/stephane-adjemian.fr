@@ -509,7 +509,7 @@ que nous pouvons finalement exprimer en fonction de la technologie intensive (vo
 \sigma(k) = -\frac{f'(k)\left(f(k)-f'(k)k\right)}{k f(k) f''(k)}
 \]
 
-en notant que $\frac{\partial^2 F}{\partial K^2} = \frac{\partial f'\left(\frac{K}{L}\right)}{\partial K} = \frac{1}{L}f''(k)$. Clairement, les deux élasticités sont liées, on peut écrire de façon équivalente :
+en notant que $\frac{\partial^2 F}{\partial K\partial L} = \frac{\partial f'\left(\frac{K}{L}\right)}{\partial L} = -\frac{k}{L}f''(k)$ et que $Y = Lf(k)$. Clairement, les deux élasticités sont liées, on peut écrire de façon équivalente :
 
 \[
 \sigma(k) = -\frac{f'(k)(1-\alpha(k))}{k f''(k)}
@@ -622,8 +622,8 @@ programme de la firme $e$ admet une unique solution intérieure qui doit
 satisfaire :
 
 \begin{cases}
-F_K(K(t,e),L(t,e)) &= w(t)\\
-F_L(K(t,e),L(t,e)) &= r(t)
+F_K(K(t,e),L(t,e)) &= r(t)\\
+F_L(K(t,e),L(t,e)) &= w(t)
 \end{cases}
 
 À l'optimum de la firme $e$ les productivités marginales doivent être identiques
@@ -909,8 +909,8 @@ w(t) &= f(k(t)) - k(t)f'(k(t)) \triangleq w(k(t))
 On remarque que $r'(k) = f''(k)<0$ et $w'(k)=-f''(k)k>0$. Le taux d'intérêt réel
 est une fonction décroissante du stock de capital par tête, cela reflète
 l'hypothèse des rendements décroissants. Le salaire réel est une fonction
-croissante du stock de capital par tête. En notant que $w'(k)$ est aussi égal à
-la dérivée seconde croisée $F_{KL}(K,L)$, on comprend que la croissance du
+croissante du stock de capital par tête. En notant que $w'(k)$ est proportionnel
+à la dérivée seconde croisée, $F_{KL}(K,L) = w'(k)/L$, on comprend que la croissance du
 salaire par rapport à $k$, qui fait aussi écho à la décroissance de la frontière
 des prix des facteurs, traduit la complémentarité des facteurs (quand la
 quantité de capital augmente la productivité du travail augmente).
@@ -973,11 +973,13 @@ $G:\mathbb R_+\rightarrow\mathbb R$ est une fonction continue et dérivable sur
 $\mathbb R_+^\star$, elle passe par zéro, $G(0)=0$, elle est croissante puis
 décroissante (à partir de $\bar k$ tel que $G'(\bar k)=0$, le niveau de capital
 par tête tel que la productivité marginale du capital est égale à
-$\frac{n+\delta}{s}$). Comme la dérivée est bornée sur $\mathbb R_+$, on sait
-que la fonction $G$ est lipschitzienne, et donc par le théorème de
-Cauchy-Lipschitz l'équation différentielle admet une unique solution pour une
-condition initiale donnée. En français : étant donné une dotation initiale
-$k(0)$ il existe une unique trajectoire pour le stock de capital physique
+$\frac{n+\delta}{s}$). La dérivée $G'(k) = sf'(k)-(n+\delta)$ n'est pas bornée
+sur $\mathbb R_+$ — par la condition d'Inada [[color:red][(N4)]] elle tend vers l'infini quand
+$k$ tend vers zéro — mais $G$ est de classe $\mathcal C^1$, et donc localement
+lipschitzienne, sur $\mathbb R_+^{\star}$. Par le théorème de Cauchy-Lipschitz
+l'équation différentielle admet donc une unique solution pour toute condition
+initiale strictement positive. En français : étant donné une dotation initiale
+$k(0)>0$ il existe une unique trajectoire pour le stock de capital physique
 $\left(k(t)\right)_{t\in\mathbb R_+}$. Il existe donc aussi une unique
 trajectoire pour les autres agrégats (production, consommation et
 investissement) et pour les prix $w(t)$ et $r(t)$, qui sont des fonctions du
