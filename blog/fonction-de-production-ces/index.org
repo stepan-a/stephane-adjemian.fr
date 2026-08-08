@@ -31,7 +31,7 @@ définie par :
 F(K, L) = \left(a K^{\gamma}+(1-a)L^{\gamma}\right)^{\frac{1}{\gamma}}
 \]
 
-avec $0<\gamma<1$ et $\gamma<1$. On peut montrer, voir plus bas, que le paramètre $\gamma$
+avec $0<a<1$, $\gamma<1$ et $\gamma\neq 0$. On peut montrer, voir plus bas, que le paramètre $\gamma$
 détermine l'élasticité de substitution entre les facteurs~: \[ \sigma =
 \frac{1}{1-\gamma} \] qui est constante (d'où le nom de la fonction de
 production). Cette élasticité peut donc prendre, selon la valeur du paramètre
@@ -42,6 +42,14 @@ et $\infty$ (les facteurs sont parfaitement substituables).\\
 #+BEGIN_property
 La fonction $F$ est homogène de degré un.
 #+END_property
+
+#+BEGIN_proof
+Pour tout $\lambda>0$, nous avons :
+
+\[
+F(\lambda K,\lambda L) = \left(a \lambda^{\gamma}K^{\gamma}+(1-a)\lambda^{\gamma}L^{\gamma}\right)^{\frac{1}{\gamma}} = \lambda\left(a K^{\gamma}+(1-a)L^{\gamma}\right)^{\frac{1}{\gamma}} = \lambda F(K,L)
+\]
+#+END_proof
 
 La fonction de production CES, définie plus haut, est donc à rendements d'échelle constants. Il est donc possible de définir la fonction de
 production intensive en exprimant la production par tête comme une fonction du
@@ -64,10 +72,10 @@ F_K(K,L) &= \frac{1}{\gamma} a \gamma K^{\gamma-1}\left(a K^{\gamma}+(1-a)L^{\ga
 \end{split}
 \end{equation*}
 
-La productivité marginale du capital dépend du stock de capital par tête, la
-productivité marginale du capital est homogène de degré zéro puisque la fonction
-de production est homogène de degré un. De la même façon, pour la productivité
-marginale du travail, on montre que :
+La productivité marginale du capital ne dépend que du stock de capital par
+tête : elle est homogène de degré zéro, puisque la fonction de production est
+homogène de degré un. De la même façon, pour la productivité marginale du
+travail, on montre que :
 
 \[
 F_L(K,L) = (1-a)\left(ak^{\gamma}+1-a\right)^{\frac{1-\gamma}{\gamma}}\geq 0
@@ -79,11 +87,11 @@ Les productivités marginales sont décroissantes.
 #+END_property
 
 #+BEGIN_proof
-La productivité du capital est une fonction
+La productivité marginale du capital est une fonction
 décroissante du stock de capital par tête, $k$ :
 
 \[
-\frac{\mathrm d F_K}{\mathrm d k} = -a(1-a)(1-\gamma)k^{-\gamma-1}\left(ak^{\gamma}+1-a\right)^{\frac{1-\gamma}{\gamma}-1}<0
+\frac{\mathrm d F_K}{\mathrm d k} = -a(1-a)(1-\gamma)k^{-\gamma-1}\left(a+(1-a)k^{-\gamma}\right)^{\frac{1-\gamma}{\gamma}-1}<0
 \]
 
 pour toute valeur admissible de $\gamma<1$. De la même façon on montre que la
