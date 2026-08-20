@@ -98,10 +98,6 @@ source /tmp/blog-solow-simulation/bin/activate
 pip install numpy scipy matplotlib
 #+END_SRC
 
-#+BEGIN_SRC elisp :results none :exports none
-(setq org-babel-python-command "/tmp/blog-solow-simulation/bin/python")
-#+END_SRC
-
 
 #+begin_src python :session solow-simulation  :exports code :results none
   def dotk(k, t, alpha, s, n, x, delta):

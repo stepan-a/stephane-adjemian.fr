@@ -28,10 +28,6 @@ petit code python\nbsp{}:
   pip install pandas openpyxl matplotlib
 #+END_SRC
 
-#+BEGIN_SRC elisp :results none :exports none
-(setq org-babel-python-command "/tmp/blog-plt-ts/bin/python")
-#+END_SRC
-
 
 #+begin_src python :session plt-ts :exports code :tangle gdppc-fr.py :results none
   import urllib.request as url

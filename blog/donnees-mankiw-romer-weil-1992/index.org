@@ -43,10 +43,6 @@ réussira mais l'appel à =tabula.read_pdf()= échouera.
   pip install numpy matplotlib tabula-py pandas requests tabulate
 #+END_SRC
 
-#+BEGIN_SRC elisp :results none :exports none
-(setq org-babel-python-command "/tmp/blog-mrw-data/bin/python")
-#+END_SRC
-
 
 #+begin_src python :session mrw-data :exports code :results none :mkdirp yes :tangle codes/mrw-data.py
   import tabula

@@ -716,10 +716,6 @@ source /tmp/blog-solow-model/bin/activate
 pip install numpy matplotlib
 #+END_SRC
 
-#+BEGIN_SRC elisp :results none :exports none
-(setq org-babel-python-command "/tmp/blog-solow-model/bin/python")
-#+END_SRC
-
 #+begin_src python :session solow-model :exports none :results none
   def production(k, alpha, sigma, A):
       """ Retourne la production par tête associée au niveau de capital physique par travailleur k, dans le cas
