@@ -1074,7 +1074,7 @@ par montrer l'existence, l'unicité et la stabilité de l'état stationnaire.
 
 #+end_src
 
-#+BEGIN_SRC shell :exports none :results none
+#+BEGIN_SRC shell :session solow-sh :exports none :results none
   pdflatex solow-transition
   pdf2svg solow-transition.pdf solow-transition.svg
   rm solow-transition.aux solow-transition.log solow-transition.pdf solow-transition.tex
