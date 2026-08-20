@@ -102,7 +102,7 @@ pip install numpy scipy matplotlib
 #+END_SRC
 
 
-#+begin_src python :session  :exports code :results none
+#+begin_src python :session solow-simulation  :exports code :results none
   def dotk(k, t, alpha, s, n, x, delta):
       return s*k**alpha-(n+x+delta)*k
 #+end_src
@@ -111,7 +111,7 @@ Notons que le second argument est inutile dans notre cas, il permet de traiter
 les problèmes non autonome (notre problème est autonome puisque nous avons
 éliminés les deux sources exogènes de croissance). La fonction suivante retourne l'état stationnaire :
 
-#+begin_src python :session :exports code :results none
+#+begin_src python :session solow-simulation :exports code :results none
   def kstar(alpha, s, n, x, delta):
       return (s/(n+x+delta))**(1/(1-alpha))
 #+end_src
@@ -127,7 +127,7 @@ de capital par tête efficace).
 Finalement le bloc de code suivant utilise la fonction =odeint= de la librairie
 =scipy= pour résoudre l'équation différentielle :
 
-#+begin_src python :session :exports code :results none
+#+begin_src python :session solow-simulation :exports code :results none
   import numpy as np
   from scipy.integrate import odeint
   # Discrétisation du temps
@@ -155,7 +155,7 @@ croissante. Les deux trajectoires se rejoignent (on ne distingue plus la
 différence après 130), car elles convergent toutes les deux vers le même état
 stationnaire.
 
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-simulation :exports none :results none
   import matplotlib.pyplot as plt
   plt.figure(1)
   plt.plot(t, kpath0, 'b')
@@ -206,7 +206,7 @@ passe bien par 0 à l'état stationnaire (intersection des droites rouges) et,
 conformément à ce que nous pouvions voir plus haut, elle est monotone
 décroissante (on devine l'asymptote verticale en 0 et l'asymptote horizonale en
 $-(n+x+\delta)$).
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-simulation :exports none :results none
   plt.figure(2)
   plt.plot(kpath0, dotk(kpath0, t, alpha, s, n, x, delta)/kpath0, 'b')
   plt.plot(kpath1, dotk(kpath1, t, alpha, s, n, x, delta)/kpath1, 'b')
@@ -313,7 +313,7 @@ Nous souhaitons maintenant comparer cette solution, par construction exacte,
 avec la solution numérique. La fonction suivante permet de calculer $\hat k$ a
 un instant $t$ quelconque étant donnée une condition initiale $\hat k(0)$.
 
-#+begin_src python :session :exports code :results none
+#+begin_src python :session solow-simulation :exports code :results none
   def exact(t, k0, kinf, alpha, beta):
       from numpy import exp
       return kinf*(1+((k0/kinf)**(1-alpha)-1)*exp(-beta*t))**(1/(1-alpha))
@@ -326,7 +326,7 @@ l'ordre de $10^{-7}$ pour une variable prenant des valeurs entre 0 et 12). Nous
 pourrions probablement la rendre encore plus petite en changeant les défauts de
 la routine =odeint=.
 
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-simulation :exports none :results none
   vexact = np.vectorize(exact)
   # Condition initiale (50% de l'état stationnaire)
   kinit0 = 0.0001*kstar(alpha, s, n, x, delta)
@@ -374,14 +374,14 @@ g(\hat k) \approx  g'(\hat k^{\star})\left(\hat k - \hat k^{\star}\right)
 Graphiquement, cela revient à remplacer dans la figure [[fig:k-growth-1]] la
 courbe bleue par sa tangente en $\hat k^{\star}$ (la droite verte dans la figure [[fig:k-growth-2]]) :
 
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-simulation :exports none :results none
   def tangente(k, alpha, s, n, x, delta):
       kinf = kstar(alpha, s, n, x, delta)
       pente = -(1-alpha)*s*kinf**(alpha-2)
       return pente*(k-kinf)
 #+end_src
 
-#+begin_src python :session :results none :exports none
+#+begin_src python :session solow-simulation :results none :exports none
   plt.figure(4)
   # Condition initiale (50% de l'état stationnaire)
   kinit0 = 0.05*kstar(alpha, s, n, x, delta)
@@ -483,13 +483,13 @@ on considère une condition initiale inférieure à l'état stationnaire, car c'
 quand le stock de capital se rapproche de zéro que la courbure du modèle devient
 plus importante.
 
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-simulation :exports none :results none
   def kapprox(k0, t, kinf, beta):
       from numpy import exp
       return kinf**(1-exp(-beta*t))*k0**exp(-beta*t)
 #+end_src
 
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-simulation :exports none :results none
   plt.figure(5)
   # Conditions initiales
   kinit0 = 0.001*kstar(alpha, s, n, x, delta)
@@ -573,7 +573,7 @@ efficace. Afin que le graphique soit plus lisible on a réduit les écarts à
 l'état stationnaire (on considère des valeurs de $\hat k$ entre $50\%$ et $150\%$ de
 l'état stationnaire).
 
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-simulation :exports none :results none
   plt.figure(6)
   # Conditions initiales
   kinit0 = 0.5*kstar(alpha, s, n, x, delta)

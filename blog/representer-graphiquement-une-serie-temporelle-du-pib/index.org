@@ -32,7 +32,7 @@ petit code python\nbsp{}:
 #+END_SRC
 
 
-#+begin_src python :session :exports code :tangle gdppc-fr.py :results none
+#+begin_src python :session plt-ts :exports code :tangle gdppc-fr.py :results none
   import urllib.request as url
   MADDISON = 'mpd2020'
   MADDISON_PATH = 'https://www.rug.nl/ggdc/historicaldevelopment/maddison/data/'+MADDISON+'.xlsx'
@@ -47,7 +47,7 @@ et l'enregistre localement sur mon disque. Comme je n'aime pas les fichiers
 excel, je convertis le fichier =mpd2020.xlsx= en un fichier texte =csv= (Comma
 Separated Values) :
 
-#+begin_src python :session :exports code :tangle gdppc-fr.py :results none
+#+begin_src python :session plt-ts :exports code :tangle gdppc-fr.py :results none
   import pandas as pd
   data = pd.read_excel(MADDISON+'.xlsx', 'Full data', dtype=str, index_col=None)
   data.to_csv(MADDISON+'.csv', encoding='utf-8', index=False)
@@ -78,7 +78,7 @@ et contient toutes les données) les observations correspondant à la France. Vo
 pouvez afficher les observations pour la France en sélectionnant les lignes qui
 correspondent à la France de la façon suivante :
 
-#+begin_src python :session :exports code :tangle no
+#+begin_src python :session plt-ts :exports code :tangle no
   data[data["countrycode"]=="FRA"]
 #+end_src
 
@@ -101,7 +101,7 @@ correspondent à la France de la façon suivante :
 #+end_example
 
 On constate que l'extrait contient
-src_python[:session]{data[data["countrycode"]=="FRA"].shape[0]} observations et
+src_python[:session plt-ts]{data[data["countrycode"]=="FRA"].shape[0]} observations et
 que le PIB par tête est observé annuellement de 1280 (c'est-à-dire depuis
 l'époque de Philippe III dit le Hardi, fils de Saint Louis) à 1789, puis de
 nouveau à partir de 1820. Le fichier ne contient aucune observation entre ces
@@ -113,7 +113,7 @@ segment de droite. La population n'est observée annuellement qu'à partir de
 temporelle, on utilise la librairie =matplotlib= (il existe d'autres librairies graphiques qui pourraient
 éventuellement vous permettre d'obtenir des graphiques plus à votre goût) :
 
-#+begin_src python :session :exports code :tangle gdppc-fr.py :results none
+#+begin_src python :session plt-ts :exports code :tangle gdppc-fr.py :results none
   import matplotlib.pyplot as plt
   # Sélection des données pour la France à partir de 1280
   DATA = data[(data["countrycode"]=="FRA") & (data["year"].astype(int)>=1280)][["year","gdppc"]]

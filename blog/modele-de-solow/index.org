@@ -719,7 +719,7 @@ pip install numpy matplotlib
 (setq org-babel-python-command "/tmp/blog-solow-model/bin/python")
 #+END_SRC
 
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-model :exports none :results none
   def production(k, alpha, sigma, A):
       """ Retourne la production par tête associée au niveau de capital physique par travailleur k, dans le cas
       d'une fonction de production CES.
@@ -761,7 +761,7 @@ substituables que dans le cas Cobb-Douglas ($\sigma=1{,}2$), la courbe bleue à 
 CES avec des facteurs moins substituables que dans le cas Cobb-Douglas
 ($\sigma=0{,}8$).
 
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-model :exports none :results none
 import numpy as np
 import matplotlib.pyplot as plt
 plt.figure(1)
@@ -1025,7 +1025,7 @@ globalement stable puisque $G>0$ si et seulement si $k < k^{\star}$. Dans la sui
 nous allons caractériser la dynamique du stock de capital par tête en commençant
 par montrer l'existence, l'unicité et la stabilité de l'état stationnaire.
 
-#+begin_src python :session :exports none :results none
+#+begin_src python :session solow-model :exports none :results none
   def getkstar(alpha, sigma, A, s, n, delta):
       """ Retourne l'état stationnaire du stock de capital par tête, dans le cas d'une fonction de production CES.
       """
@@ -1291,7 +1291,7 @@ l'élasticité de la production par rapport au capital (courbe bleue, axe de
 droite) décroît vers zéro.
 
 
-#+BEGIN_SRC python :session :exports none :results none
+#+BEGIN_SRC python :session solow-model :exports none :results none
   def elasticity(k, alpha, sigma, A):
         """ Retourne l'élasticité de la production par rapport au capital en fonction du stock de capital par tête, pour une
         fonction de production CES.
@@ -1319,7 +1319,7 @@ droite) décroît vers zéro.
               return (n+delta)*(1-e)*(1+(1/sigma)*(y*kstar/(k*ystar)-1))
 #+end_src
 
-#+BEGIN_SRC python :session :exports none :results none
+#+BEGIN_SRC python :session solow-model :exports none :results none
   import numpy as np
   sigma = .2
   s = .2
