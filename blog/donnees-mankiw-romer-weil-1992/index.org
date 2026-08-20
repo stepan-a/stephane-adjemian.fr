@@ -23,7 +23,7 @@ données reproduites dans le pdf de l'article.
 \\
 \\
 
-Dans l'article « /A contribution to the Empirics of Economic Growth/ », Mankiw
+Dans l'article « /A Contribution to the Empirics of Economic Growth/ », Mankiw,
 Romer et Weil (1992) proposent plusieurs estimations du modèle de Solow et d'une
 version augmentée avec du capital humain. Dans cette note, je montre comment
 récupérer les données utilisées par ces trois auteurs et reproduites dans un
@@ -31,6 +31,10 @@ tableau à la fin de l'article (pages 434 à 436) à l'aide d'un petit code en P
 
 Nous utilisons deux librairies, qu'il faut éventuellement installer avec la
 commande =pip=, [[https://pypi.org/project/tabula-py/][tabula-py]] qui permet d'extraire des tables de documents PDF et [[https://pypi.org/project/pandas/][Pandas]].
+Notez que =tabula-py= n'est qu'une enveloppe autour d'une librairie Java : il
+faut donc aussi disposer d'un environnement d'exécution Java (version 8 ou
+supérieure) accessible depuis le =PATH=, faute de quoi l'installation par =pip=
+réussira mais l'appel à =tabula.read_pdf()= échouera.
 
 #+BEGIN_SRC bash :results silent :exports none :async t
   python3 -m venv /tmp/blog-mrw-data
@@ -59,7 +63,7 @@ Pour télécharger la version PDF de l'article nous utilisons le module =request
     f.write(response.content)
 #+end_src
 
-Sans même lire la documentation de la librairie =tabula-py= on récupère facilement
+Sans même lire la documentation de la librairie =tabula-py=, on récupère facilement
 le tableau sur les deux premières pages. Le seul problème est qu'il faut
 renommer les colonnes (de l'objet =DataFrame= retourné par la fonction
 =tabula.read_pdf()=).
@@ -81,19 +85,22 @@ séparateurs de colonnes (identifiées en éditant le fichier PDF sous [[https:/
 configurant les règles, en haut à gauche, avec des =points= comme unité de
 mesure). Même avec cette information supplémentaire, la fonction retourne des
 données incohérentes sur les premières et dernières lignes (à cause du format
-particulier de l'entête du tableau et des notes au bas du tableau). On élimine
+particulier de l'en-tête du tableau et des notes au bas du tableau). On élimine
 donc ces lignes.
 
 #+begin_src python :session :exports code :results none :mkdirp yes :tangle codes/mrw-data.py
   t3 = tabula.read_pdf('./mrw-1992.pdf',pages=30,silent=True, columns=[68, 150, 160, 170, 178, 205, 233, 251, 285, 306], guess=False)
   t3 = t3[0][6:43]
-  t3.rename(columns={'436':'Number', 'QUARTERL':'Country', 'Y':'N', 'JO':'I', 'U':'O', 'RNAL':'GDP_1960', 'OF ECO':'GDP_1985', 'NOM':'g(GDP)', 'ICS':'g(POP)','Unnamed: 0':'I/Y', 'Unnamed: 1':'SCHOOL'}, inplace=True)  
+  t3.rename(columns={'436':'Number', 'QUARTERL':'Country', 'Y':'N', 'JO':'I', 'U':'O', 'RNAL':'GDP_1960', 'OF ECO':'GDP_1985', 'NOM':'g(GDP)', 'ICS':'g(POP)','Unnamed: 0':'I/Y', 'Unnamed: 1':'SCHOOL'}, inplace=True)
 #+end_src
 
-Enfin, il ne reste plus qu'à concaténer les trois objets =DataFrame=  =t1=,  =t2= et  =t3= à l'aide de la fonction =concat= de Pandas :
+Enfin, il ne reste plus qu'à concaténer les trois objets =DataFrame= =t1=, =t2=
+et =t3= à l'aide de la fonction =concat= de Pandas, puis à enregistrer le
+résultat dans un fichier =csv= :
 
 #+begin_src python :session :exports code :results none :mkdirp yes :tangle codes/mrw-data.py
   mrwdata = pd.concat([t1,t2,t3], ignore_index=True)
+  mrwdata.to_csv('./mrw-1992.csv', index=False)
 #+end_src
 
 #+begin_src python :session :exports results :results value raw

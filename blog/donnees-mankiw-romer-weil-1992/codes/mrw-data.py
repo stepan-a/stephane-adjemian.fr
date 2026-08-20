@@ -21,3 +21,4 @@ t3 = t3[0][6:43]
 t3.rename(columns={'436':'Number', 'QUARTERL':'Country', 'Y':'N', 'JO':'I', 'U':'O', 'RNAL':'GDP_1960', 'OF ECO':'GDP_1985', 'NOM':'g(GDP)', 'ICS':'g(POP)','Unnamed: 0':'I/Y', 'Unnamed: 1':'SCHOOL'}, inplace=True)
 
 mrwdata = pd.concat([t1,t2,t3], ignore_index=True)
+mrwdata.to_csv('./mrw-1992.csv', index=False)
