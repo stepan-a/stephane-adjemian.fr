@@ -101,7 +101,7 @@ correspondent à la France de la façon suivante :
 #+end_example
 
 On constate que l'extrait contient
-src_python[:session plt-ts]{data[data["countrycode"]=="FRA"].shape[0]} observations et
+src_python[:session plt-ts]{data[data["countrycode"]=="FRA"].shape[0]} {{{results(=711=)}}} observations et
 que le PIB par tête est observé annuellement de 1280 (c'est-à-dire depuis
 l'époque de Philippe III dit le Hardi, fils de Saint Louis) à 1789, puis de
 nouveau à partir de 1820. Le fichier ne contient aucune observation entre ces
