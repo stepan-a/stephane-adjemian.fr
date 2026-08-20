@@ -11,6 +11,7 @@
 #+DATE: Septembre 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr
+#+PROPERTY: header-args:python :python /tmp/blog-plt-ts/bin/python
 
 Pour représenter une série temporelle du PIB (comme dans les transparents du
 chapitre introductif du cours [[https://le-mans.adjemian.eu/croissance/cours/introduction.pdf][ici]]) il faut d'abord trouver et télécharger des

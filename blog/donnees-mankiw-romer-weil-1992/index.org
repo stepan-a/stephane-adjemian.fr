@@ -12,6 +12,7 @@
 #+DATE: Janvier 2023
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr
+#+PROPERTY: header-args:python :python /tmp/blog-mrw-data/bin/python
 
 #+BEGIN_QUOTE
 Je montre ici comment construire une base de données pour reproduire les

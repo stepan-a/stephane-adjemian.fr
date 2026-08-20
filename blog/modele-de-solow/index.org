@@ -11,6 +11,7 @@
 #+DATE: Février 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr
+#+PROPERTY: header-args:python :python /tmp/blog-solow-model/bin/python
 
 #+BEGIN_QUOTE
 Cette note propose une présentation alternative du modèle de Solow. La

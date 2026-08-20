@@ -16,8 +16,7 @@
          org-src-fontify-natively nil
          org-confirm-babel-evaluate nil
          org-src-tab-acts-natively t
-         org-html-htmlize-output-type nil
-         org-babel-python-command "python3")
+         org-html-htmlize-output-type nil)
   :config
   (org-add-link-type
    "color"

@@ -9,6 +9,7 @@
 #+DATE: Février 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr
+#+PROPERTY: header-args:python :python /tmp/blog-solow-simulation/bin/python
 
 #+BEGIN_QUOTE
 Cette note montre comment simuler le modèle de Solow, à l'aide de Python,
