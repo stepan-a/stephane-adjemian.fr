@@ -105,9 +105,9 @@ nouveau à partir de 1820. Le fichier ne contient aucune observation entre ces
 deux dates — trente années qui couvrent la Révolution, l'Empire et le début de
 la Restauration — et comme les lignes correspondantes sont absentes, et non
 renseignées à =NaN=, le graphique ci-dessous enjambe la période par un simple
-segment de droite. La population n'est observée annuellement qu'à partir de
-1820. Pour représenter graphiquement cette série
-temporelle, on utilise la librairie =matplotlib= (il existe d'autres librairies graphiques qui pourraient
+segment de droite. La population n'est observée annuellement qu'à partir de 1820.
+Pour représenter graphiquement cette série temporelle, on utilise la librairie
+=matplotlib= (il existe d'autres librairies graphiques qui pourraient
 éventuellement vous permettre d'obtenir des graphiques plus à votre goût) :
 
 #+begin_src python :session plt-ts :exports code :tangle gdppc-fr.py :results none
