@@ -2,7 +2,7 @@
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet-blog.css">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../fontawesome/css/all.css" />
 #+LANGUAGE: fr
-#+TITLE: Représentation MA d'un AR(2) à racines réelles
+#+TITLE: Représentation MA d'un processus AR(2)
 #+DATE: Février 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr
@@ -178,7 +178,7 @@ que les racines du polynôme caractéristique $\chi(z) = z^2-(\rho_1+\rho_2)z +
 \rho_1\rho_2$ sont $\rho_1$ et $\rho_2$. La solution générale[fn:3: Voir le
 chapitre 18 dans « /Cours de mathématiques pour économistes/ » de Philippe
 Michel, édité chez Economica (1989).], en supposant les deux racines
-différentes[fn:4: Que devient la solution si $\rho_1=\rho_2$ ?], est donc de la
+différentes[fn:4: Que devient la solution si $\rho_1=\rho_2$ ? C'est l'objet de la section suivante.], est donc de la
 forme :
 
 \[
@@ -230,6 +230,169 @@ On vérifie que cela correspond bien à l'expression donnée plus haut :
 &= \frac{\rho_1}{\rho_1-\rho_2} \rho_1^k - \frac{\rho_2}{\rho_1-\rho_2} \rho_2^k
 \end{split}
 \end{equation*}
+
+* Le cas des racines confondues
+
+Les expressions obtenues dans les deux sections précédentes supposent
+$\rho_1\neq\rho_2$ : la somme géométrique de la première approche divise par
+$1-\frac{\rho_1}{\rho_2}$, et la solution générale de la seconde n'est valable
+que pour deux racines distinctes. Voyons donc ce que devient la représentation
+MA($\infty$) lorsque les deux racines sont confondues, $\rho_1=\rho_2=\rho$ avec
+$|\rho|<1$. Le processus s'écrit alors :
+
+\[
+(1-\rho L)^2 Y_t = \varepsilon_t
+\]
+
+\[
+\Leftrightarrow Y_t = 2\rho Y_{t-1} - \rho^2 Y_{t-2} + \varepsilon_t
+\]
+
+il s'agit de la composition de deux AR(1) /identiques/.
+
+La première approche se simplifie au lieu de se compliquer : les $k+1$ termes de
+la somme définissant $\theta_k$ sont tous égaux, il n'y a plus de somme
+géométrique à calculer.
+
+\[
+\theta_k = \sum_{i=0}^{k} \rho^i\rho^{k-i} = \sum_{i=0}^{k} \rho^k = (k+1)\rho^k
+\]
+
+La seconde approche conduit au même résultat. Le polynôme caractéristique
+$\chi(z) = z^2-2\rho z+\rho^2 = (z-\rho)^2$ admet une racine double, et la
+solution générale de l'équation récurrente prend alors la forme[fn:5: C'est le
+résultat classique pour une équation récurrente linéaire dont le polynôme
+caractéristique admet une racine multiple : à une racine de multiplicité $m$
+correspondent les $m$ solutions élémentaires $\rho^k$, $k\rho^k$, …,
+$k^{m-1}\rho^k$.] :
+
+\[
+\theta_k = (\alpha + \beta k)\rho^k
+\]
+
+Les conditions initiales $\theta_0=1$ et $\theta_1=2\rho$ donnent immédiatement
+$\alpha=1$, puis $(\alpha+\beta)\rho = 2\rho$ soit $\beta=1$. On retrouve bien
+$\theta_k = (k+1)\rho^k$.
+
+On peut enfin voir ce résultat comme un passage à la limite. En réécrivant
+l'expression obtenue pour deux racines distinctes sous forme compacte :
+
+\[
+\theta_k = \frac{\rho_1}{\rho_1-\rho_2} \rho_1^k - \frac{\rho_2}{\rho_1-\rho_2} \rho_2^k = \frac{\rho_1^{k+1}-\rho_2^{k+1}}{\rho_1-\rho_2}
+\]
+
+on reconnaît le taux d'accroissement de la fonction $z\mapsto z^{k+1}$ entre
+$\rho_2$ et $\rho_1$. Lorsque $\rho_2$ tend vers $\rho_1=\rho$, ce taux
+d'accroissement tend vers la dérivée, $(k+1)\rho^k$ : la représentation
+MA($\infty$) ne présente donc aucune discontinuité en $\rho_1=\rho_2$.
+
+La suite $(\theta_k)_{k\in\mathbb N}$ reste absolument sommable, avec cette fois
+une expression close pour la somme :
+
+\[
+\sum_{k=0}^{\infty} |\theta_k| = \sum_{k=0}^{\infty} (k+1)|\rho|^k = \frac{1}{\left(1-|\rho|\right)^2}
+\]
+
+Une remarque pour finir. Contrairement au cas d'un AR(1), où les coefficients
+moyenne mobile décroissent dès le premier retard, la suite $(|\theta_k|)$ peut
+ici commencer par croître. On a en effet $|\theta_{k+1}|>|\theta_k|$ si et
+seulement si $(k+2)|\rho|^{k+1}>(k+1)|\rho|^k$, c'est-à-dire si et seulement
+si :
+
+\[
+k < \frac{2|\rho|-1}{1-|\rho|}
+\]
+
+La réponse impulsionnelle est donc monotone décroissante lorsque
+$|\rho|\leq\frac{1}{2}$, mais présente une bosse lorsque
+$|\rho|>\frac{1}{2}$ : pour $\rho=0{,}8$ le maximum est atteint en $k=3$. Le
+choc met alors plusieurs périodes à produire son effet maximal, ce que la
+composition de deux AR(1) rend intuitif — l'effet doit d'abord se propager du
+premier processus au second.
+
+* Un AR(2) à racines complexes
+
+Nous avons construit l'AR(2) en composant deux AR(1) réels, ce qui en restreint
+la généralité : comme nous l'avons noté dès la première section, les racines du
+polynôme retard ne sont pas toujours réelles. Reprenons donc le problème par
+l'autre bout, en partant d'un AR(2) quelconque :
+
+\[
+Y_t = \varphi_1 Y_{t-1} + \varphi_2 Y_{t-2} + \varepsilon_t
+\]
+
+Le polynôme caractéristique associé est $\chi(z) = z^2-\varphi_1 z - \varphi_2$,
+dont les racines $\lambda_1$ et $\lambda_2$ vérifient :
+
+\begin{cases}
+\lambda_1+\lambda_2 &= \varphi_1\\
+\lambda_1\lambda_2 &= -\varphi_2
+\end{cases}
+
+Lorsqu'elles sont réelles, on retrouve les sections précédentes en posant
+$\lambda_1=\rho_1$ et $\lambda_2=\rho_2$. Elles sont complexes conjuguées si et
+seulement si le discriminant est négatif :
+
+\[
+\Delta = \varphi_1^2+4\varphi_2 < 0
+\]
+
+Écrivons alors $\lambda_1 = re^{i\omega}$ et $\lambda_2 = re^{-i\omega}$. Le
+module et l'argument se lisent directement sur les relations entre coefficients
+et racines, puisque $r^2 = \lambda_1\lambda_2$ et
+$2r\cos\omega = \lambda_1+\lambda_2$ :
+
+\[
+r = \sqrt{-\varphi_2} \qquad \text{et} \qquad \cos\omega = \frac{\varphi_1}{2\sqrt{-\varphi_2}}
+\]
+
+Le processus est asymptotiquement stationnaire si et seulement si $r<1$,
+c'est-à-dire si et seulement si $\varphi_2>-1$.
+
+Les deux racines étant distinctes, puisque leur partie imaginaire n'est pas
+nulle, la solution générale de l'équation récurrente garde la forme obtenue plus
+haut et la forme compacte s'applique telle quelle :
+
+\[
+\theta_k = \frac{\lambda_1^{k+1}-\lambda_2^{k+1}}{\lambda_1-\lambda_2}
+\]
+
+Les coefficients $\theta_k$ sont bien réels, comme ils doivent l'être :
+numérateur et dénominateur sont l'un et l'autre des différences de nombres
+complexes conjugués, donc l'un et l'autre imaginaires purs. En substituant la
+forme polaire :
+
+\begin{equation*}
+\begin{split}
+\theta_k &= \frac{r^{k+1}\left(e^{i(k+1)\omega}-e^{-i(k+1)\omega}\right)}{r\left(e^{i\omega}-e^{-i\omega}\right)}\\
+&= \frac{r^{k+1}\times 2i\sin\bigl((k+1)\omega\bigr)}{r\times 2i\sin\omega}\\
+&= r^{k}\,\frac{\sin\bigl((k+1)\omega\bigr)}{\sin\omega}
+\end{split}
+\end{equation*}
+
+On vérifie que $\theta_0=1$ et que
+$\theta_1 = r\frac{\sin 2\omega}{\sin\omega} = 2r\cos\omega = \varphi_1$, comme
+l'exige la récurrence.
+
+Cette expression se lit sans effort : la réponse impulsionnelle est une
+oscillation amortie, de facteur d'amortissement $r$ et de pseudo-période
+$\frac{2\pi}{\omega}$. Les coefficients moyenne mobile changent donc de signe
+régulièrement, ce qui ne peut pas se produire avec deux racines réelles
+positives. Pour $\varphi_1=1{,}2$ et $\varphi_2=-0{,}5$, on obtient
+$r\simeq 0{,}707$ et $\omega\simeq 0{,}558$ radian, soit une pseudo-période
+d'environ onze périodes.
+
+La suite reste absolument sommable, la majoration étant immédiate puisque
+$\left|\sin\bigl((k+1)\omega\bigr)\right|\leq 1$ :
+
+\[
+\sum_{k=0}^{\infty}|\theta_k| \leq \frac{1}{\left|\sin\omega\right|}\sum_{k=0}^{\infty} r^k = \frac{1}{(1-r)\left|\sin\omega\right|}<\infty
+\]
+
+Reste la remarque de la première section : un tel processus ne peut pas s'écrire
+comme la composition de deux AR(1) réels. La décomposition existe pourtant, mais
+avec des coefficients complexes conjugués — et c'est précisément cette
+conjugaison qui garantit que le processus composé, lui, est réel.
 
 \\
 \\
