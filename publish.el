@@ -107,7 +107,7 @@
     </div>
     <div class=\"gitlab-repo\">
       <ul style=\"text-align:center; margin:0; padding:0;\">
-        <a href=\"https://mnemosyne.ithaca.fr/stephane/stephane-adjemian.fr\" title=\"stephane-adjemian.fr\">
+        <a href=\"https://git.ithaca.fr/stepan/stephane-adjemian.fr\" title=\"stephane-adjemian.fr\">
           <i class=\"fab fa-gitlab fa-lg\"></i>
         </a>
       </ul>
