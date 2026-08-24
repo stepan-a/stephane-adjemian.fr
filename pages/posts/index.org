@@ -30,6 +30,8 @@
 
 - [[./donnees-mankiw-romer-weil-1992][Données pour reproduire l'estimation de MRW (QJE, 1992)]]
 
+- [[./modele-de-solow-en-temps-discret][Le modèle de Solow en temps discret]]
+
 \\
 \\
 \\
