@@ -159,7 +159,7 @@ pente de $g$ au point fixe (qui doit être inférieur à 1 en module pour
 assurer la convergence locale).
 
 #+BEGIN_property
-La pente de la loi d'évolution à l'état stationnaire vaut~:
+La pente de la loi d'évolution à l'état stationnaire vaut :
 
 \[
 g'(\bar k) = \frac{(1-\delta)+(n+\delta)\alpha(\bar k)}{1+n}
@@ -249,7 +249,7 @@ $\beta^{\star} = (1-\alpha)(n+\delta)$, comme établi [[https://stephane-adjemia
 #+BEGIN_property
 En l'absence de progrès technique, le coefficient autorégressif du modèle en
 temps discret et la vitesse de convergence du modèle en temps continu sont liés
-par l'identité~:
+par l'identité :
 
 \[
 1-B = \frac{\beta^{\star}}{1+n}
@@ -306,7 +306,7 @@ de croissance est constant.
 
 #+BEGIN_property
 Avec une fonction de production Cobb-Douglas, le capital par tête et la
-production par tête croissent le long du sentier équilibré au taux~:
+production par tête croissent le long du sentier équilibré au taux :
 
 \[
 \gamma = (1+a)^{\frac{1}{1-\alpha}}-1
@@ -316,7 +316,7 @@ production par tête croissent le long du sentier équilibré au taux~:
 #+BEGIN_proof
 Cherchons un sentier le long duquel $k_{t+1}/k_t$ est constant, égal à
 $1+\gamma$. En divisant la loi d'évolution par $k_t$ et en substituant
-$f(k_t)=k_t^{\alpha}$, il vient~:
+$f(k_t)=k_t^{\alpha}$, il vient :
 
 \[
 (1+n)(1+\gamma) = (1-\delta) + s(1+a)^tA_0k_t^{\alpha-1}
@@ -668,7 +668,7 @@ différentielle. Vérifions, en itérant chaque écriture jusqu'à convergence.
 
 Trois des quatre tombent exactement sur $\hat k^{\star} = 1{,}745960$, l'état
 stationnaire de l'équation différentielle, quelle que soit la période. (S3) non.
-Sa condition stationnaire s'écrit~:
+Sa condition stationnaire s'écrit :
 
 \[
 sf(\hat k) = \bigl(n+x+\delta+nx\Delta\bigr)\,\hat k
