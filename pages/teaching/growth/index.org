@@ -5,6 +5,7 @@
 #+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
 #+HTML_HEAD: <link rel="shortcut icon" href="../../favicon.ico" type="image/x-icon">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../fontawesome/css/all.css" />
 
 #+BEGIN_EXPORT html
 <ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
@@ -13,6 +14,8 @@
   <li style="display: inline;"><a href="../../research">Research</a></li>,
   <li style="display: inline;"><a href="../../posts">Posts</a></li>}
 </ul>
+<br/>
+<p style="text-align:center"><a href="https://github.com/stepan-a/growth" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a></p>
 #+END_EXPORT
 
 \\
@@ -20,37 +23,48 @@
 \\
 
 * Bibliographie
-  - /Economic Growth/, R. Barro et X. Sala-i-Martin,  McGraw-Hill  2003[[https://b-ok.cc/book/648133/77fac9][>]]
-  - /Introduction to Economic Growth/, C. I. Jones et D. Vollrath, Norton 2013[[https://b-ok.cc/book/2924625/5e0f6f][>]]
+  - /Economic Growth/, R. Barro et X. Sala-i-Martin, McGraw-Hill 2003
+  - /Introduction to Economic Growth/, C. I. Jones et D. Vollrath, Norton 2013
 * Cours
+  Les sources (transparents, figures, sujets d'examen) sont disponibles sur [[https://github.com/stepan-a/growth][Github]].
 ** *1. Introduction* [[https://le-mans.adjemian.eu/croissance/cours/introduction.pdf][{pdf}]]
 *** Prolongements
     - Lire la première section de l'article de [[https://le-mans.adjemian.eu/croissance/papers/kaldor-EJ-1957.pdf][Kaldor (Economic Journal, 1957)]].
-    - Sur les faits stylisés de Kaldor aujourd'hui lire [[https://growthecon.com/blog/Kaldor-Update][Revisiting the Kaldor Facts]].
+    - Sur les faits stylisés de Kaldor aujourd'hui lire [[https://growthecon.com/feed/2019/12/04/Kaldor-Update.html][Revisiting the Kaldor Facts]].
     - Lire le premier chapitre du livre de Barro et Sala-i-Martin.
-    - Lire l'article de [[https://le-mans.adjemian.eu/croissance/papers/feenestra-inklaar-timmer-AER-2015.pdf][Feenstra, Inklaar et Timmer (AER, 2015)]] décrivant la construction des Penn World Tables (voir la section suivante).
-*** Données
-    Pour ce chapitre j'ai utilisé les bases de données suivantes :
-     - [[https://www.rug.nl/ggdc/productivity/pwt/?lang=en][Penn World Tables 10.0]], fournit des données sur la période d'après seconde guerre mondiale pour une large coupe de nations. Dans les slides j'utilise les données sur la population (=pop=) et le PIB réel (=rgdpo=).
-     - [[https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2020][Maddison Project Database 2020]], fournit des données pour un nombre plus limité de pays mais sur une période plus large (par exemple, des données sur le PIB et la population en France depuis le XIII$^e$ siècle).
-    Ces données sont disponibles dans des fichiers =.xlsx=. Pour les télécharger et les convertir en fichiers (=.csv=, c'est plus simple) vous pouvez utiliser ce script [[https://github.com/stepan-a/growth/blob/master/data/build.py][Python]].
+    - Lire l'article de [[https://le-mans.adjemian.eu/croissance/papers/feenestra-inklaar-timmer-AER-2015.pdf][Feenstra, Inklaar et Timmer (AER, 2015)]] décrivant la construction des Penn World Tables (voir la section /Données et codes/ ci-dessous).
 ** *2. Le modèle de Solow* [[https://le-mans.adjemian.eu/croissance/cours/chapitre-1-solow.pdf][{pdf}]]
 *** Prolongements
     - L'article de [[https://le-mans.adjemian.eu/croissance/papers/solow-QJE-1956.pdf][Solow (Quaterly Journal of Economics, 1956)]].
 ** *3. Convergence et test du modèle de Solow* [[https://le-mans.adjemian.eu/croissance/cours/chapitre-2-convergence.pdf][{pdf}]]
 *** Référence
     - L'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
-** *4. Modèle de Solow avec capital humain** [[https://le-mans.adjemian.eu/croissance/cours/chapitre-3-education.pdf][{pdf}]]
-*** référence
-    - l'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
+** *4. Modèle de Solow avec capital humain* [[https://le-mans.adjemian.eu/croissance/cours/chapitre-3-education.pdf][{pdf}]]
+*** Référence
+    - L'article de [[https://le-mans.adjemian.eu/croissance/papers/mankiw-romer-weil-QJE-1992.pdf][Mankiw, Romer et Weil (Quaterly Journal of Economics, 1992)]]
+* Données et codes
+  Les figures et les estimations des transparents reposent sur deux bases de données :
+   - [[https://www.rug.nl/ggdc/productivity/pwt/?lang=en][Penn World Table 11.0]] (185 pays, de 1950 à 2023, prix de 2021), pour les comparaisons internationales d'après seconde guerre mondiale. J'y utilise la population (=pop=), le PIB réel (=rgdpo= et =rgdpna=), le stock de capital (=rnna=), la part du travail dans le revenu (=labsh=), le taux de dépréciation (=delta=) et la part de l'investissement dans le PIB (=csh_i=). Article de référence : [[https://le-mans.adjemian.eu/croissance/papers/feenestra-inklaar-timmer-AER-2015.pdf][Feenstra, Inklaar et Timmer (AER, 2015)]].
+   - [[https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023][Maddison Project Database 2023]] (169 pays, jusqu'en 2022, prix de 2011), pour les séries longues. La couverture en pays est plus limitée, mais la période est bien plus large : le PIB par tête et la population de la France y sont renseignés depuis le XIII$^e$ siècle. Article de référence : Bolt et van Zanden (/Journal of Economic Surveys/, 2024).
+  Ces données sont distribuées dans des classeurs =.xlsx=. Le script [[https://github.com/stepan-a/growth/blob/master/data/build.py][=data/build.py=]] les télécharge et les convertit en fichiers =.csv= (c'est plus simple à lire). Les programmes qui construisent les figures et les tableaux, en Python, sont dans le répertoire [[https://github.com/stepan-a/growth/tree/master/routines][=routines=]] du dépôt. On y trouve notamment la réplication de l'estimation de Mankiw, Romer et Weil sur le millésime courant des Penn World Tables (1960-2023).
+* Notes
+  - [[../../posts/modele-de-solow][Le modèle de Solow]] et [[../../posts/modele-de-solow-en-temps-discret][Le modèle de Solow en temps discret]].
+  - [[../../posts/simulation-du-modele-de-solow][Simulation du modèle de Solow]].
+  - [[../../posts/fonction-de-production-ces][Propriétés de la fonction de production CES]].
+  - [[../../posts/representer-graphiquement-une-serie-temporelle-du-pib][Représenter graphiquement une série temporelle du PIB]].
+  - [[../../posts/donnees-mankiw-romer-weil-1992][Données pour reproduire l'estimation de Mankiw, Romer et Weil (QJE, 1992)]].
 * Travaux dirigés
-  - Fiche de TD n°1 [[https://le-mans.adjemian.eu/croissance/td/1/td1.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/1/correction-td1.pdf][{pdf}]].
-  - Fiche de TD n°2 [[https://le-mans.adjemian.eu/croissance/td/2/td2.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/2/correction-td2.pdf][{pdf}]].
-  - Fiche de TD n°3 [[https://le-mans.adjemian.eu/croissance/td/3/td3.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/3/correction-td3.pdf][{pdf}]].
+  - Fiche de TD n°1 [[https://le-mans.adjemian.eu/croissance/td/1/td1.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/1/correction-td1.pdf][{pdf}]].
+  - Fiche de TD n°2 [[https://le-mans.adjemian.eu/croissance/td/2/td2.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/2/correction-td2.pdf][{pdf}]].
+  - Fiche de TD n°3 [[https://le-mans.adjemian.eu/croissance/td/3/td3.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/croissance/td/3/correction-td3.pdf][{pdf}]].
 * Sujets d'examen
-  | Année | Sujet | Correction |
-  |-------+-------+------------|
-  |  2013 | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2013.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2013.pdf][{pdf}]]      |
-  |  2014 | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2014.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2014.pdf][{pdf}]]      |
-  |  2017 | [[https://le-mans.adjemian.eu/croissance/exam/rattrapage-2017.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-rattrapage-2017.pdf][{pdf}]]      |
-  |  2018 | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2018.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2018.pdf][{pdf}]]      |
+  | Année | Épreuve            | Sujet | Correction |
+  |-------+--------------------+-------+------------|
+  |  2013 | Devoir surveillé   | [[https://le-mans.adjemian.eu/croissance/exam/ds1-2013.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-ds1-2013.pdf][{pdf}]]      |
+  |  2013 | Partiel            | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2013.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2013.pdf][{pdf}]]      |
+  |  2014 | Partiel            | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2014.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2014.pdf][{pdf}]]      |
+  |  2017 | Rattrapage         | [[https://le-mans.adjemian.eu/croissance/exam/rattrapage-2017.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-rattrapage-2017.pdf][{pdf}]]      |
+  |  2018 | Partiel            | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2018.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2018.pdf][{pdf}]]      |
+  |  2023 | Partiel            | [[https://le-mans.adjemian.eu/croissance/exam/partiel-2023.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-partiel-2023.pdf][{pdf}]]      |
+  |  2026 | Rattrapage (n°1)   | [[https://le-mans.adjemian.eu/croissance/exam/rattrapage-2026-0.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-rattrapage-2026-0.pdf][{pdf}]]      |
+  |  2026 | Rattrapage (n°2)   | [[https://le-mans.adjemian.eu/croissance/exam/rattrapage-2026.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/croissance/exam/correction-rattrapage-2026.pdf][{pdf}]]      |
