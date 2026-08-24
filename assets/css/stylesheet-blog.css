@@ -304,13 +304,10 @@ body {
     max-width: 1065px;
     padding: 1em;
     text-align: justify;
-    counter-reset: theorem;
-    counter-reset: definition;
-    counter-reset: lemma;
-    counter-reset: corollary;
-    counter-reset: proposition;
-    counter-reset: property;
-    counter-reset: assumption;
+    /* une seule déclaration : sept déclarations successives s'écraseraient,
+       seule la dernière subsistant, et les compteurs privés de remise à zéro
+       explicite repartiraient à 1 dans chaque section */
+    counter-reset: theorem definition lemma corollary proposition property assumption;
 }
 code {
     background-color: #fdf6e3;
