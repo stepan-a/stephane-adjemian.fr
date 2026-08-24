@@ -5,6 +5,7 @@
 #+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
 #+HTML_HEAD: <link rel="shortcut icon" href="../favicon.ico" type="image/x-icon">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../css/stylesheet.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../fontawesome/css/all.css" />
 
 #+BEGIN_EXPORT html
 <ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
@@ -22,10 +23,10 @@
 Vous pouvez me contacter à l'adresse : [[mailto:stephane.adjemian@univ-lemans.fr][stephane.adjemian@univ-lemans.fr]]. Je ne reçois pas (et /a fortiori/ je ne lis pas) les courriels sans sujet. De préférence contactez-moi en utilisant votre e-mail de l'université (qui doit ressembler à marcel.dupont.Etu@univ-lemans.fr), autrement j'aurai plus de mal à vous répondre (si je vous réponds). Je suis généralement sur site en début de semaine ; si vous désirez me voir consultez l'emploi du temps en ligne et envoyez-moi un [[mailto:stephane.adjemian@univ-lemans.fr][courriel]]. En l'absence de réponse de ma part, n'hésitez pas à me renvoyer un courriel.
 
 * Liens vers les cours
-- [[./growth][Croissance]], Licence II, Le Mans. <a href="https://github.com/stepan-a/growth" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>
-- [[./econometrics][Économétrie approfondie]], Licence III, Le Mans. <a href="https://github.com/stepan-a/econometrics" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>
-- [[./time-series][Séries temporelles]], Licence III, Le Mans. <a href="https://github.com/stepan-a/time-series" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>
-- Économétrie des variables qualitatives, Licence III, Le Mans. <a href="https://github.com/stepan-a/microeconometrics" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>
+- [[./growth][Croissance]], Licence II, Le Mans. @@html:<a href="https://github.com/stepan-a/growth" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
+- [[./econometrics][Économétrie approfondie]], Licence III, Le Mans. @@html:<a href="https://github.com/stepan-a/econometrics" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
+- [[./time-series][Séries temporelles]], Licence III, Le Mans. @@html:<a href="https://github.com/stepan-a/time-series" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
+- Économétrie des variables qualitatives, Licence III, Le Mans. @@html:<a href="https://github.com/stepan-a/microeconometrics" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
 
 * Vieilleries en vrac
 - [[../oldies/sedl.pdf][Systèmes d'équations différentielles linéaires]]
