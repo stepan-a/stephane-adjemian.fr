@@ -1,0 +1,82 @@
+#+TITLE: Introduction à Python
+#+AUTHOR:    Stéphane Adjemian
+#+EMAIL:     stepan@adjemian.eu
+#+LANGUAGE:  fr
+#+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
+#+HTML_HEAD: <link rel="shortcut icon" href="../../favicon.ico" type="image/x-icon">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../fontawesome/css/all.css" />
+
+#+BEGIN_EXPORT html
+<ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
+  {<li style="display: inline;"><a href="../../">Home</a></li>,
+  <li style="display: inline;"><a href="../"><span style="text-decoration: underline;">Enseignement</span></a></li>, 
+  <li style="display: inline;"><a href="../../research">Research</a></li>, 
+  <li style="display: inline;"><a href="../../posts">Posts</a></li>}
+</ul>
+#+END_EXPORT
+
+\\
+\\
+\\
+
+/Programmation et analyse de données appliquées/ — Master 1 Économie du
+travail et ressources humaines, Le Mans Université.
+
+Cours d'initiation à Python pour économistes du travail : cinq séances de
+2 h, aucun prérequis en programmation, suivies d'un TD de restitution des
+projets. Chaque notion technique est ancrée dans une question appliquée —
+salaires, éducation, chômage, temps de travail, turnover.
+
+* Les notebooks du cours
+
+Le cours s'exécute *directement dans le navigateur*. Rien à installer, aucun
+compte à créer : Python tourne sur votre machine, dans l'onglet.
+
+#+BEGIN_EXPORT html
+<p style="text-align:center; font-size:1.35rem; margin:2rem 0;">
+  <a href="https://le-mans.adjemian.eu/python-m1-etrh/">Ouvrir les notebooks</a>
+</p>
+#+END_EXPORT
+
+| Séance | Thème                                        | Contenu clé                                         |
+|--------+----------------------------------------------+-----------------------------------------------------|
+|      1 | Prise en main et fondamentaux                | Variables, types, opérateurs, du brut au net        |
+|      2 | Structures de données et contrôle du flux    | Listes, dictionnaires, conditions, boucles          |
+|      3 | Fonctions, modules et bonnes pratiques       | Fonctions, imports, erreurs, NumPy                  |
+|      4 | Manipulation de données avec pandas          | Chargement, filtrage, =groupby=, agrégations        |
+|      5 | Visualisation, nettoyage et mini-analyse     | Graphiques, nettoyage, régression, projet           |
+
+Les corrigés de chaque séance sont accessibles depuis la même page. Le premier
+chargement télécharge une vingtaine de mégaoctets, ensuite mis en cache ; le
+travail est enregistré dans le navigateur, et se télécharge par
+=File → Download=.
+
+* Sources
+
+Les sources du cours — fichiers Org des séances, chaîne de construction des
+notebooks et jeux de données — sont publiques :
+@@html:<a href="https://git.ithaca.fr/stepan/python-m1-etrh" title="Sources sur GitLab"><i class="fab fa-gitlab fa-lg"></i></a>@@
+
+* Évaluation
+
+Un projet de groupe (trois étudiants) compte pour 80 % de la note : un
+notebook reproductible (50 %) et une présentation orale (30 %). Une
+évaluation individuelle en fin de séance 5 complète les 20 % restants.
+
+Chaque groupe choisit une question appliquée au marché du travail ou aux
+ressources humaines, identifie un jeu de données ouvert, et livre un notebook
+allant du chargement des données à une amorce d'analyse — comparaison de
+groupes ou petite régression. Le cahier des charges détaillé est présenté en
+séance 5 et distribué en cours.
+
+* Données
+
+Les jeux de données utilisés en séances 4 et 5 sont fournis avec les
+notebooks. Le fichier de chômage provient de l'INSEE ; les fichiers de
+salaires et de turnover sont *simulés*, faute de microdonnées d'enquête
+librement redistribuables, mais calibrés sur les ordres de grandeur publiés.
+Leur provenance et leurs limites sont documentées dans le dépôt.
+
+Pour les projets : INSEE ([[https://www.insee.fr][insee.fr]], [[https://bdm.insee.fr][bdm.insee.fr]]), DARES,
+[[https://www.data.gouv.fr][data.gouv.fr]], Eurostat, OCDE.Stat.
