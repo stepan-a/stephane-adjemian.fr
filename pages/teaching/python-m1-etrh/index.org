@@ -50,10 +50,24 @@ compte à créer : Python tourne sur votre machine, dans l'onglet.
 |      4 | Manipulation de données avec pandas          | Chargement, filtrage, =groupby=, agrégations        |
 |      5 | Visualisation, nettoyage et mini-analyse     | Graphiques, nettoyage, régression, projet           |
 
-Les corrigés de chaque séance sont accessibles depuis la même page. Le premier
-chargement télécharge une vingtaine de mégaoctets, ensuite mis en cache ; le
-travail est enregistré dans le navigateur, et se télécharge par
-=File → Download=.
+Les corrigés de chaque séance sont accessibles depuis la même page. Le travail
+est enregistré dans le navigateur — il survit à un rafraîchissement, mais pas à
+un changement d'ordinateur — et se télécharge par =File → Download=.
+
+Python et ses bibliothèques s'installent dans le navigateur au premier
+chargement, puis sont mis en cache. Le volume dépend des bibliothèques que la
+séance utilise :
+
+| Séance      | À télécharger | Ce qui s'ajoute                    |
+|-------------+---------------+------------------------------------|
+| 1 et 2      | 13 Mo         | Python seul                        |
+| 3           | 16 Mo         | NumPy                              |
+| 4           | 21 Mo         | pandas                             |
+| 5           | 51 Mo         | matplotlib, statsmodels, SciPy     |
+
+La séance 5 est nettement la plus lourde : la régression y fait venir SciPy,
+à elle seule 13 Mo. Sur une connexion partagée par un groupe entier, mieux
+vaut l'avoir prévu.
 
 Pour travailler sans connexion — ou pour le projet, si les données dépassent
 ce que le navigateur peut traiter — une [[https://le-mans.adjemian.eu/python-m1-etrh/zip/][archive hors ligne]] réunit les séances, les
