@@ -27,7 +27,7 @@ Vous pouvez me contacter à l'adresse : [[mailto:stephane.adjemian@univ-lemans.
 - [[./econometrics][Économétrie approfondie]], Licence III, Le Mans. @@html:<a href="https://github.com/stepan-a/econometrics" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
 - [[./time-series][Séries temporelles]], Licence III, Le Mans. @@html:<a href="https://github.com/stepan-a/time-series" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
 - Économétrie des variables qualitatives, Licence III, Le Mans. @@html:<a href="https://github.com/stepan-a/microeconometrics" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
-- [[./python-m1-etrh][Introduction à Python]], Master I ETRH, Le Mans. @@html:<a href="https://git.ithaca.fr/stepan/python-m1-etrh" title="Sources sur GitLab"><i class="fab fa-gitlab fa-lg"></i></a>@@
+- [[./python-m1-etrh][Introduction à Python]], Master I ETRH, Le Mans. @@html:<a href="https://github.com/stepan-a/python-m1-etrh" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
 
 * Vieilleries en vrac
 - [[../oldies/sedl.pdf][Systèmes d'équations différentielles linéaires]]

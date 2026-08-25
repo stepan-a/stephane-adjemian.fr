@@ -20,8 +20,11 @@
 \\
 \\
 
+
 /Programmation et analyse de données appliquées/ — Master 1 Économie du
 travail et ressources humaines, Le Mans Université.
+
+\\
 
 Cours d'initiation à Python pour économistes du travail : cinq séances de
 2 h, aucun prérequis en programmation, suivies d'un TD de restitution des
@@ -61,13 +64,13 @@ jour du cours et correspond donc toujours aux notebooks en ligne.
 
 Les sources du cours — fichiers Org des séances, chaîne de construction des
 notebooks et jeux de données — sont publiques :
-@@html:<a href="https://git.ithaca.fr/stepan/python-m1-etrh" title="Sources sur GitLab"><i class="fab fa-gitlab fa-lg"></i></a>@@
+@@html:<a href="https://github.com/stepan-a/python-m1-etrh" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
 
 * Évaluation
 
-Un projet de groupe (trois étudiants) compte pour 80 % de la note : un
-notebook reproductible (50 %) et une présentation orale (30 %). Une
-évaluation individuelle en fin de séance 5 complète les 20 % restants.
+Un projet de groupe (trois étudiants) : un
+notebook reproductible (50 % de la note) et une présentation orale (50 %). Une
+évaluation individuelle sur table sera organisée après le cours.
 
 Chaque groupe choisit une question appliquée au marché du travail ou aux
 ressources humaines, identifie un jeu de données ouvert, et livre un notebook
