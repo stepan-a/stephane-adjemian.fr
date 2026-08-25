@@ -52,6 +52,11 @@ chargement télécharge une vingtaine de mégaoctets, ensuite mis en cache ; le
 travail est enregistré dans le navigateur, et se télécharge par
 =File → Download=.
 
+Pour travailler sans connexion — ou pour le projet, si les données dépassent
+ce que le navigateur peut traiter — une [[https://le-mans.adjemian.eu/python-m1-etrh/zip/][archive hors ligne]] réunit les séances, les
+corrigés, les données et un lanceur. Elle est reconstruite à chaque mise à
+jour du cours et correspond donc toujours aux notebooks en ligne.
+
 * Sources
 
 Les sources du cours — fichiers Org des séances, chaîne de construction des
