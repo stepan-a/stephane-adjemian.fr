@@ -1813,10 +1813,29 @@ stationnaire ($u(0) < 0$), le dénominateur est supérieur à un et $|u(t)|$ est
 plus petit qu'à l'ordre un\nbsp{}: la convergence est plus rapide. Si elle part
 au-dessus, le dénominateur est inférieur à un et la convergence est plus
 lente. C'est exactement ce que dit la figure [[fig:vitesse][précédente]] pour la dynamique
-exacte. On le lit aussi sur la vitesse d'ajustement du capital impliquée par
-l'approximation, $-\ddot u/\dot u = \beta - 2\gamma u$, qui n'est plus
-constante\nbsp{}: supérieure à $\beta$ au-dessous de l'état stationnaire,
-inférieure au-dessus.
+exacte. On le lit aussi sur la vitesse d'ajustement du capital. Puisque
+$\dot u$ est le taux de croissance du capital par tête efficace, $g_{\hat k}$,
+le rapport $-\ddot u/\dot u = -\dot g_{\hat k}/g_{\hat k}$ est l'analogue, pour
+le capital, de la vitesse de convergence définie pour le produit dans la
+section [[#sans-approximation][sans approximation]]\nbsp{}: il mesure la vitesse à laquelle le taux
+de croissance du capital s'éteint, et vaut exactement $\beta$ pour la
+dynamique linéaire $\dot u = -\beta u$. Comme $\dot u = G(u)$, on a
+$\ddot u = G'(u)\dot u$ et donc \(-\ddot u/\dot u = -G'(u)\)\nbsp{}: c'est la pente
+de la fonction de transition au point courant, la vitesse que donnerait une
+linéarisation faite en $u$ plutôt qu'en zéro. Pour l'approximation d'ordre
+deux, cette vitesse est $\beta - 2\gamma u$, qui n'est plus constante\nbsp{}:
+supérieure à $\beta$ au-dessous de l'état stationnaire, inférieure au-dessus.
+Pour la dynamique exacte, la dérivée de $G$ calculée plus haut donne\nbsp{}:
+\[
+-\frac{\ddot u}{\dot u} = (n+g+\delta)\bigl[1-\alpha(\hat k)\bigr]\frac{\hat y/\hat y^{\star}}{\hat k/\hat k^{\star}}
+\]
+dont $\beta-2\gamma u$ est le développement à l'ordre un en $u$. Cette
+vitesse du capital n'est pas la vitesse du produit $\beta(t)$ de la propriété
+établie dans la section sans approximation\nbsp{}: comme
+$g_{\hat y} = \alpha(\hat k)\,g_{\hat k}$, celle-ci contient en plus le terme dû
+à la variation de la part du capital, qui est à l'origine du crochet. Les deux
+coïncident lorsque $\alpha$ est constante, c'est-à-dire dans le cas
+Cobb-Douglas.
 #+END_remarque
 
 #+BEGIN_remarque
