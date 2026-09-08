@@ -1803,6 +1803,103 @@ rapport à $u$ est $\mathrm d\alpha/\mathrm du = \alpha(1-\alpha)(1-1/\sigma)$, 
 donne le développement à l'ordre deux.
 #+END_proof
 
+On peut aller un cran plus loin et écrire directement, à l'ordre deux, la
+dynamique de l'écart du produit $v = \log(\hat y/\hat y^{\star})$. Elle est de
+la même forme que celle du capital, et sa vitesse de convergence se compare
+directement à celle de la section [[#sans-approximation][sans approximation]].
+
+#+BEGIN_property
+Au voisinage de l'état stationnaire, l'écart du produit $v = \log(\hat y/\hat y^{\star})$
+suit, à l'ordre deux, l'équation de Bernoulli\nbsp{}:
+\[
+\dot v \approx -\beta\,v + \gamma_y\,v^2
+\qquad\text{avec}\qquad
+\gamma_y = \frac{\beta}{2\alpha^{\star}}\left[\alpha^{\star} + \frac{1-2\alpha^{\star}}{\sigma^{\star}}\right]
+\]
+dont la solution est $v(t) = v(0)e^{-\beta t}\big/\bigl[1-\frac{\gamma_y}{\beta}v(0)(1-e^{-\beta t})\bigr]$.
+La vitesse de convergence du produit impliquée par l'approximation est\nbsp{}:
+\[
+-\frac{\ddot v}{\dot v} = \beta - 2\gamma_y\,v
+\]
+#+END_property
+
+#+BEGIN_proof
+Notons $c = \frac12\alpha^{\star}(1-\alpha^{\star})(1-1/\sigma^{\star})$, de sorte que
+$v \approx \alpha^{\star}u + cu^2$ et $\dot v \approx (\alpha^{\star} + 2cu)\dot u$. En
+substituant $\dot u \approx -\beta u + \gamma u^2$ et en ne conservant que les
+termes d'ordre au plus deux, $\dot v \approx -\alpha^{\star}\beta\,u + (\alpha^{\star}\gamma - 2c\beta)u^2$.
+Il reste à exprimer $u$ en fonction de $v$ au même ordre, en inversant le
+développement\nbsp{}: $u \approx v/\alpha^{\star} - (c/\alpha^{\star 3})v^2$. Il vient
+$\dot v \approx -\beta v + \bigl[\gamma/\alpha^{\star} - \beta c/\alpha^{\star 2}\bigr]v^2$
+et, en remplaçant $\gamma$ et $c$ par leurs expressions\nbsp{}:
+\[
+\frac{\gamma}{\alpha^{\star}} - \frac{\beta c}{\alpha^{\star 2}}
+= \frac{\beta}{2\alpha^{\star}}\left[\left(1-\frac{\alpha^{\star}}{\sigma^{\star}}\right) - (1-\alpha^{\star})\left(1-\frac{1}{\sigma^{\star}}\right)\right]
+= \frac{\beta}{2\alpha^{\star}}\left[\alpha^{\star} + \frac{1-2\alpha^{\star}}{\sigma^{\star}}\right]
+\]
+L'équation obtenue est celle du capital avec $\gamma_y$ à la place de
+$\gamma$, d'où la solution. Enfin $\ddot v = (-\beta + 2\gamma_y v)\dot v$.
+#+END_proof
+
+Deux vérifications de cohérence. D'abord, comme $v \approx \alpha^{\star}u$, la
+pente de cette vitesse par rapport à $u$ à l'état stationnaire est
+\(-2\gamma_y\alpha^{\star} = -(n+g+\delta)(1-\alpha^{\star})\bigl[\alpha^{\star} + (1-2\alpha^{\star})/\sigma^{\star}\bigr]\)\nbsp{}:
+c'est exactement la dérivée établie dans la section sans approximation. La
+vitesse de l'ordre deux est la tangente de la vitesse exacte $\beta_{\sigma}$ à
+l'état stationnaire, là où l'ordre un n'en retient que la valeur $\beta$.
+Ensuite, dans le cas Cobb-Douglas, $\gamma_y = \beta(1-\alpha)/(2\alpha)$, et la
+vitesse exacte $\beta_1 = \beta\,e^{-\frac{1-\alpha}{\alpha}v}$ a bien pour
+développement $\beta - 2\gamma_y v$ à l'ordre un en $v$.
+
+#+begin_src python :session edo1 :exports code :results none
+  def gamma_y(sigma):
+      return betastar/(2*alphastar)*(alphastar + (1 - 2*alphastar)/sigma)
+
+  def ordre2_produit(t, v0, sigma):
+      gy = gamma_y(sigma)
+      return v0*np.exp(-betastar*t)/(1 - (gy/betastar)*v0*(1 - np.exp(-betastar*t)))
+#+end_src
+
+#+begin_src python :session edo1 :exports none :results none
+  tg = np.linspace(0, 60, 400)
+  fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
+  for ax, ratio in ((ax1, 0.25), (ax2, 4.0)):
+      for sigma, couleur in ((0.5, 'r'), (1.0, 'b'), (2.0, 'g')):
+          f, fprime, alpha, kstar = technologie(sigma)
+          k = transition(sigma, ratio*kstar).sol(tg)[0]
+          v0 = np.log(f(ratio*kstar)/f(kstar))
+          ax.plot(tg, vitesse(sigma, k), couleur, label=r'$\sigma = %s$' % str(sigma).replace('.', '{,}'))
+          ax.plot(tg, betastar - 2*gamma_y(sigma)*ordre2_produit(tg, v0, sigma), couleur,
+                  linewidth=1, linestyle='--')
+      ax.axhline(y=betastar, color='k', linewidth=0.8, linestyle=':')
+      ax.annotate(r'$\beta^\star$', xy=(57, betastar+0.004))
+      ax.set_xlabel(r'$t$ (années)')
+      ax.set_ylabel(r'$\beta(t)$')
+      ax.legend()
+  ax1.set_title(r'départ à $0{,}25\,\hat k^\star$')
+  ax2.set_title(r'départ à $4\,\hat k^\star$')
+  fig.tight_layout()
+  fig.savefig("solow-vitesse-ordre2.svg", transparent=True)
+#+end_src
+
+#+CAPTION: *Vitesse de convergence du produit par tête efficace\nbsp{}: dynamique exacte (trait plein, comme dans la figure de la section sans approximation) et approximation à l'ordre deux, $\beta - 2\gamma_y v(t)$ évaluée le long de la solution approchée (tirets). L'ordre un donne la constante $\beta^{\star}$ (pointillés).*
+#+LABEL: fig:vitesse-ordre2
+[[file:solow-vitesse-ordre2.svg]]
+
+La figure [[fig:vitesse-ordre2][ci-dessus]] superpose les deux vitesses le long des transitions de la
+section sans approximation. Près de l'état stationnaire, l'ordre deux
+reproduit le sens et l'ordre de grandeur des écarts à $\beta^{\star}$, dans les
+deux directions et pour les trois technologies, ce que l'ordre un ne peut pas
+faire. Loin de l'état stationnaire, l'approximation, qui n'est que la
+tangente de la vitesse exacte, s'en écarte. Pour $\sigma=1$ et $\sigma=2$
+elle sous-estime la vitesse dans les deux directions, la vitesse exacte
+étant convexe en $v$ et la tangente au-dessous d'elle. Pour $\sigma=0{,}5$
+elle exagère fortement la vitesse par dessous, là où la vitesse exacte
+s'aplatit parce que la fonction de transition change de courbure le long de
+la trajectoire, comme on le verra plus bas\nbsp{}; et elle ne peut pas
+reproduire la vitesse négative observée par dessus, qui est un effet de la
+variation de la part du capital loin de son niveau stationnaire.
+
 Trois remarques sur cette solution.
 
 #+BEGIN_remarque
@@ -1835,7 +1932,8 @@ vitesse du capital n'est pas la vitesse du produit $\beta(t)$ de la propriété
 $g_{\hat y} = \alpha(\hat k)\,g_{\hat k}$, celle-ci contient en plus le terme dû
 à la variation de la part du capital, qui est à l'origine du crochet. Les deux
 coïncident lorsque $\alpha$ est constante, c'est-à-dire dans le cas
-Cobb-Douglas.
+Cobb-Douglas. La propriété précédente donne la contrepartie de $\beta - 2\gamma u$
+pour le produit, $\beta - 2\gamma_y v$, qui se compare directement à $\beta_{\sigma}$.
 #+END_remarque
 
 #+BEGIN_remarque
