@@ -16,17 +16,15 @@
 
 #+BEGIN_QUOTE
 Une équation différentielle du premier ordre est une équation fonctionnelle où
-n'apparaissent que la fonction inconnue et sa dérivée première. Cette note
-reprend, corrige et complète un vieux chapitre de cours. On commence par les
-problèmes linéaires, pour lesquels un traitement analytique est toujours
+n'apparaissent que la fonction inconnue et sa dérivée première. On commence
+par les problèmes linéaires, pour lesquels un traitement analytique est toujours
 possible, avant d'aborder les équations non linéaires. Dans ce dernier cas on
 ne sait pas toujours exhiber une solution, et il faut recourir à l'astuce (un
 changement de variable peut rendre le problème linéaire), à l'approximation
 (un développement de Taylor), à l'analyse graphique (pour déduire des
-propriétés de la solution sans la calculer) ou à l'ordinateur. Les codes
-Matlab de la version originale sont remplacés par des codes Python, et les
-corrigés des exercices sont donnés dans des blocs dépliables. La note se
-termine par une application au modèle de Solow, où l'on obtient la solution
+propriétés de la solution sans la calculer) ou à l'ordinateur. Les
+calculs numériques sont faits en Python, et les corrigés des exercices sont
+donnés dans des blocs dépliables. La note se termine par une application au modèle de Solow, où l'on obtient la solution
 explicite de l'approximation à l'ordre deux de la dynamique de transition.
 #+END_QUOTE
 
@@ -1055,11 +1053,10 @@ toute condition initiale, $y(t)$ converge vers $b/a$.
 L'approche décrite dans la section précédente peut ne pas suffire si l'on
 désire obtenir des informations plus précises sur la solution. On recourt
 alors au calcul numérique. Cette tâche est relativement simple avec un
-logiciel scientifique\nbsp{}; la version originale de ces notes utilisait la
-fonction =ode45= de Matlab, nous utilisons ici son équivalent dans la
-bibliothèque =scipy=, la fonction =solve_ivp=, qui met en œuvre par défaut la
-même méthode de Runge-Kutta d'ordre 4(5) à pas adaptatif. Ces fonctions
-résolvent des problèmes de la forme\nbsp{}:
+logiciel scientifique\nbsp{}; nous utilisons ici la fonction =solve_ivp= de la
+bibliothèque =scipy=, qui met en œuvre par défaut une méthode de Runge-Kutta
+d'ordre 4(5) à pas adaptatif, la même que la fonction =ode45= de Matlab. Ces
+fonctions résolvent des problèmes de la forme\nbsp{}:
 
 \[
 \dot y(t) = f\bigl(t, y(t)\bigr)
@@ -1315,8 +1312,7 @@ homogène de degré un, croissante et concave en chacun de ses arguments, et
 vérifiant les conditions d'Inada. Voir la note sur le modèle de Solow.],
 $Y(t) = F\bigl(K(t), A(t)L(t)\bigr)$, avec $L(t) = e^{nt}$ la population et
 $A(t) = e^{gt}$ l'indice d'efficience du travail[fn:: Les autres notes de ce
-site notent $x$ le taux de croissance du progrès technique. Nous conservons
-ici la notation $g$ de la version originale.]. La loi d'évolution du stock de
+site notent $x$ le taux de croissance du progrès technique.]. La loi d'évolution du stock de
 capital physique est\nbsp{}:
 
 \[
@@ -1578,9 +1574,8 @@ avec $\alpha(\hat y) = 1-\gamma_2\hat y^{-\rho}$. Le sens de variation de la
 part du capital au cours de la transition dépend du signe de \(\rho\)\nbsp{}: elle
 augmente avec le produit si $\sigma>1$ et diminue si $\sigma < 1$. Il serait
 tentant d'en déduire le sens de variation de la vitesse de convergence à
-partir du seul facteur $1-\alpha(\hat y)$, et c'est ce que faisait la version
-originale de ces notes\nbsp{}: une part du capital croissante ralentirait la
-convergence, une part décroissante l'accélérerait, de sorte que le sens de
+partir du seul facteur \(1-\alpha(\hat y)\)\nbsp{}: une part du capital croissante
+ralentirait la convergence, une part décroissante l'accélérerait, de sorte que le sens de
 variation de $\beta_{\sigma}$ dépendrait du signe de $\rho$. Mais le terme
 entre crochets varie lui aussi, en sens inverse, et c'est lui qui l'emporte.
 
@@ -1746,12 +1741,11 @@ années.
 :CUSTOM_ID: ordre-2
 :END:
 
-La version originale de ces notes s'interrompait au début de cette section,
-sur le développement à l'ordre deux de la dynamique du produit, dont la
-dérivée seconde occupait une demi-page sans qu'on pût en tirer une solution.
-En raisonnant sur l'écart du capital $u$ plutôt que sur celui du produit, le
-calcul tient en quelques lignes, et l'équation approchée se résout
-explicitement.
+On pourrait développer à l'ordre deux la dynamique du produit, comme on
+vient de le faire à l'ordre un, mais la dérivée seconde est alors très
+lourde et ne se prête pas à une résolution. En raisonnant sur l'écart du
+capital $u$ plutôt que sur celui du produit, le calcul tient en quelques
+lignes, et l'équation approchée se résout explicitement.
 
 #+BEGIN_property
 Au voisinage de l'état stationnaire, la dynamique de l'écart
