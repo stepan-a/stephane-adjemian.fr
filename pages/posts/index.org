@@ -32,6 +32,8 @@
 
 - [[./modele-de-solow-en-temps-discret][Le modèle de Solow en temps discret]]
 
+- [[./equations-differentielles-du-premier-ordre][Équations différentielles du premier ordre]]
+
 \\
 \\
 \\

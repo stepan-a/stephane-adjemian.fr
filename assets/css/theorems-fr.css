@@ -111,6 +111,54 @@
   display: inline;
 }
 
+.remarque {
+  display: block;
+  width:90%;
+  margin:30px auto;
+  font-style: italic;
+  counter-increment: remarque;
+}
+.remarque:before {
+  content: "Remarque " counter(remarque) ".";
+  font-weight: bold;
+  font-style: normal;
+}
+.remarque p:first-child {
+  display: inline;
+}
+
+.exemple {
+  display: block;
+  width:90%;
+  margin:30px auto;
+  font-style: italic;
+  counter-increment: exemple;
+}
+.exemple:before {
+  content: "Exemple " counter(exemple) ".";
+  font-weight: bold;
+  font-style: normal;
+}
+.exemple p:first-child {
+  display: inline;
+}
+
+.exercice {
+  display: block;
+  width:90%;
+  margin:30px auto;
+  font-style: normal;
+  counter-increment: exercice;
+}
+.exercice:before {
+  content: "Exercice " counter(exercice) ".";
+  font-weight: bold;
+  font-style: normal;
+}
+.exercice p:first-child {
+  display: inline;
+}
+
 .proof {
   display: flow-root;   /* contient le flottant du carré de fin de preuve */
   margin: 30px 0;

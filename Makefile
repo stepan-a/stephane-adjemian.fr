@@ -22,6 +22,7 @@ publish:
 	./org-babel.sh blog/representer-graphiquement-une-serie-temporelle-du-pib/index.org
 	./org-babel.sh blog/donnees-mankiw-romer-weil-1992/index.org
 	./org-babel.sh blog/modele-de-solow-en-temps-discret/index.org
+	./org-babel.sh blog/equations-differentielles-du-premier-ordre/index.org
 	@$(EMACS) --batch --no-init --load publish.el --funcall org-publish-all
 	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' output/posts/simulation-du-modele-de-solow/index.html
 	sed -i 's/<\/pre>/<\/code><\/pre>/g' output/posts/simulation-du-modele-de-solow/index.html
@@ -33,6 +34,8 @@ publish:
 	sed -i 's/<\/pre>/<\/code><\/pre>/g' output/posts/donnees-mankiw-romer-weil-1992/index.html
 	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' output/posts/modele-de-solow-en-temps-discret/index.html
 	sed -i 's/<\/pre>/<\/code><\/pre>/g' output/posts/modele-de-solow-en-temps-discret/index.html
+	sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g' output/posts/equations-differentielles-du-premier-ordre/index.html
+	sed -i 's/<\/pre>/<\/code><\/pre>/g' output/posts/equations-differentielles-du-premier-ordre/index.html
 
 assets:
 	@rsync --recursive -avz assets/fonts output
@@ -54,6 +57,7 @@ clean:
 	@rm -rf output/posts/fonction-de-production-ces/.ltx
 	@rm -rf output/posts/donnees-mankiw-romer-weil-1992/.ltx
 	@rm -rf output/posts/modele-de-solow-en-temps-discret/.ltx
+	@rm -rf output/posts/equations-differentielles-du-premier-ordre/.ltx
 
 push: publish assets clean
 	@rsync --recursive -avz --progress output/* puck:/home/www/stephane-adjemian.fr

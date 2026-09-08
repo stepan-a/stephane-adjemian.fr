@@ -307,7 +307,7 @@ body {
     /* une seule déclaration : sept déclarations successives s'écraseraient,
        seule la dernière subsistant, et les compteurs privés de remise à zéro
        explicite repartiraient à 1 dans chaque section */
-    counter-reset: theorem definition lemma corollary proposition property assumption;
+    counter-reset: theorem definition lemma corollary proposition property assumption remarque exemple exercice;
 }
 code {
     background-color: #fdf6e3;
@@ -662,3 +662,26 @@ p {
   .org-info-js_search-highlight
     { background-color: #ffff00; color: #000000; font-weight: bold; }
   /* .org-svg { width: 80%; } */
+
+/* Corrigés dépliables (blocs details des exercices) */
+details.corrige {
+    width: 90%;
+    margin: 0 auto 30px auto;
+}
+details.corrige > summary {
+    display: list-item;
+    cursor: pointer;
+    width: max-content;
+    padding: .15em .8em;
+    border: 1px solid #93a1a1;
+    border-radius: .3em;
+    font-weight: bold;
+    background-color: #fdf6e3;
+}
+details.corrige > summary p {
+    display: inline;
+    margin: 0;
+}
+details.corrige[open] > summary {
+    margin-bottom: .8em;
+}
