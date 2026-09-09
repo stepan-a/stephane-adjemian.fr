@@ -37,6 +37,8 @@
 
 - [[./the-solow-model-in-discrete-time][The Solow model in discrete time]]
 
+- [[./first-order-differential-equations][First-order differential equations]]
+
 \\
 \\
 \\
