@@ -8,10 +8,10 @@
 
 #+BEGIN_EXPORT html
 <ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
-  {<li style="display: inline;"><a href="../">Home</a></li>,
+  {<li style="display: inline;"><a href="../">Accueil</a></li>,
   <li style="display: inline;"><a href="../teaching">Enseignement</a></li>, 
-  <li style="display: inline;"><a href="./"><span style="text-decoration: underline;">Research</span></a></li>, 
-  <li style="display: inline;"><a href="../posts">Posts</a></li>}
+  <li style="display: inline;"><a href="./"><span style="text-decoration: underline;">Recherche</span></a></li>, 
+  <li style="display: inline;"><a href="../posts">Notes</a></li>}
 </ul>
 #+END_EXPORT
 
