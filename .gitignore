@@ -33,3 +33,14 @@ blog/*/*.xlsx
 blog/*/*.aux
 blog/*/*.log
 blog/*/solow-transition.tex
+# Même chose pour l'édition anglaise des notes (blog-en/) et son index.
+pages/en/posts/.ltx/*
+blog-en/*/.ltx/
+blog-en/*/*.svg
+blog-en/*/*.pdf
+blog-en/*/*.csv
+blog-en/*/*.xlsx
+blog-en/*/*.aux
+blog-en/*/*.log
+blog-en/*/solow-transition.tex
+blog-en/plotting-a-gdp-time-series/gdppc-en.py

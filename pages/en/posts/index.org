@@ -1,0 +1,28 @@
+#+TITLE:     Stéphane Adjemian
+#+AUTHOR:    Stéphane Adjemian
+#+EMAIL:     stepan@adjemian.eu
+#+LANGUAGE:  en-GB
+#+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet.css">
+#+HTML_HEAD: <link rel="canonical" href="https://stephane-adjemian.fr/en/posts/" />
+#+HTML_HEAD: <link rel="alternate" hreflang="fr" href="https://stephane-adjemian.fr/posts/" />
+#+HTML_HEAD: <link rel="alternate" hreflang="en" href="https://stephane-adjemian.fr/en/posts/" />
+#+HTML_HEAD: <link rel="alternate" hreflang="x-default" href="https://stephane-adjemian.fr/en/posts/" />
+
+#+BEGIN_EXPORT html
+<ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
+  {<li style="display: inline;"><a href="../../">Home</a></li>,
+  <li style="display: inline;"><a href="../../teaching">Teaching</a></li>,
+  <li style="display: inline;"><a href="../../research">Research</a></li>,
+  <li style="display: inline;"><a href="./"><span style="text-decoration: underline;">Posts</span></a></li>,
+  <li style="display: inline;"><a href="../../posts/?lang=fr" lang="fr" hreflang="fr">Français</a></li>}
+</ul>
+#+END_EXPORT
+
+\\
+\\
+\\
+
+\\
+\\
+\\
