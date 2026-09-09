@@ -27,7 +27,8 @@ NOTES_FR := representation-ma-du-processus-ar2 \
             modele-de-solow-en-temps-discret \
             equations-differentielles-du-premier-ordre
 NOTES_EN := properties-of-the-ces-production-function ma-representation-of-an-ar2-process \
-            plotting-a-gdp-time-series mankiw-romer-weil-1992-data simulating-the-solow-model
+            plotting-a-gdp-time-series mankiw-romer-weil-1992-data simulating-the-solow-model \
+            the-solow-model
 
 # Notes with Python blocks: babel execution before export, and rewriting of the
 # exported <pre> blocks so that highlight.js colours them.

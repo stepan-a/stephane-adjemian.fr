@@ -25,6 +25,8 @@
 
 - [[./simulating-the-solow-model][Simulating the Solow model]]
 
+- [[./the-solow-model][The Solow model]]
+
 - [[./plotting-a-gdp-time-series][Plotting a GDP time series]]
 
 - [[./ma-representation-of-an-ar2-process][MA($\infty$) representation of an AR(2) process]]
