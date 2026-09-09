@@ -23,6 +23,8 @@
 \\
 \\
 
+- [[./ma-representation-of-an-ar2-process][MA($\infty$) representation of an AR(2) process]]
+
 - [[./properties-of-the-ces-production-function][Properties of the CES production function]]
 
 \\
