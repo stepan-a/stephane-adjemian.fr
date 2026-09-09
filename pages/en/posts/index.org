@@ -23,6 +23,8 @@
 \\
 \\
 
+- [[./properties-of-the-ces-production-function][Properties of the CES production function]]
+
 \\
 \\
 \\
