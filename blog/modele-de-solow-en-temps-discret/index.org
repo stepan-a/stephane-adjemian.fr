@@ -179,7 +179,7 @@ l'état stationnaire, $sAf(\bar k) = (n+\delta)\bar k$, donc
 sAf'(\bar k) = (n+\delta)\frac{\bar k f'(\bar k)}{f(\bar k)} = (n+\delta)\alpha(\bar k)
 \]
 
-d'où l'expression annoncée. Comme $0<\alpha(\bar k)<1$, cette pente est
+d'où l'expression annoncée. Comme $0 < \alpha(\bar k)<1$, cette pente est
 comprise entre $\frac{1-\delta}{1+n}$, obtenue pour $\alpha=0$, et
 $\frac{(1-\delta)+(n+\delta)}{1+n} = 1$, obtenue pour $\alpha=1$. Elle est
 strictement positive tant que $\delta\leq1$.
@@ -589,14 +589,14 @@ Pour ce schéma, la pente au point fixe prend une forme remarquablement simple.
 #+BEGIN_property
 Le schéma d'Euler explicite vérifie $g'(\bar k) = 1-\Delta\beta^{\star}$. La
 convergence du modèle discrétisé est donc monotone si $\Delta\beta^{\star}<1$, oscillante si
-$1<\Delta\beta^{\star}<2$, et divergente si $\Delta\beta^{\star}>2$.
+$1 < \Delta\beta^{\star}<2$, et divergente si $\Delta\beta^{\star}>2$.
 #+END_property
 
 #+BEGIN_proof
 On a $g'(k) = 1+\Delta\bigl[sf'(k)-(n+x+\delta)\bigr]$ et, à l'état
 stationnaire, $sf'(\bar k) = (n+x+\delta)\alpha(\bar k)$. Il vient
 $g'(\bar k) = 1-\Delta(1-\alpha)(n+x+\delta) = 1-\Delta\beta^{\star}$. Les trois
-régimes correspondent à $g'>0$, $-1<g'<0$ et $g'<-1$.
+régimes correspondent à $g'>0$, $-1 < g'<0$ et $g'<-1$.
 #+END_proof
 
 Tout s'éclaire. Avec $\alpha = 0{,}36$, $n = x = 0{,}02$ et $\delta = 0{,}10$,

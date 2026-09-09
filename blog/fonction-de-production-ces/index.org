@@ -31,7 +31,7 @@ définie par :
 F(K, L) = \left(a K^{\gamma}+(1-a)L^{\gamma}\right)^{\frac{1}{\gamma}}
 \]
 
-avec $0<a<1$, $\gamma<1$ et $\gamma\neq 0$. On peut montrer, voir plus bas, que le paramètre $\gamma$
+avec $0 < a<1$, $\gamma<1$ et $\gamma\neq 0$. On peut montrer, voir plus bas, que le paramètre $\gamma$
 détermine l'élasticité de substitution entre les facteurs\nbsp{}: \[ \sigma =
 \frac{1}{1-\gamma} \] qui est constante (d'où le nom de la fonction de
 production). Cette élasticité peut donc prendre, selon la valeur du paramètre
@@ -184,11 +184,11 @@ Ainsi :
 #+END_proof
 
 #+BEGIN_property
-L'élasticité de la production par rapport au capital est une fonction monotone croissante de $k$ si $0<\gamma<1$, monotone décroissante si $\gamma<0$. De plus on a :
+L'élasticité de la production par rapport au capital est une fonction monotone croissante de $k$ si $0 < \gamma<1$, monotone décroissante si $\gamma<0$. De plus on a :
 \begin{equation*}
 \lim_{k\rightarrow\infty}\epsilon_{Y/K}(k) =
 \begin{cases}
-1, &\text{ si } 0<\gamma<1\\
+1, &\text{ si } 0 < \gamma<1\\
 0 &\text{ si } \gamma<0
 \end{cases}
 \end{equation*}

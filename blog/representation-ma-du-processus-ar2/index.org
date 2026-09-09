@@ -108,7 +108,7 @@ simplifie en $\theta_k=(k+1)\rho^k$ et la conclusion est inchangée) :
 &= \sum_{k=0}^{\infty} \left|\rho_2^k\frac{1-\left(\frac{\rho_1}{\rho_2}\right)^{k+1}}{1-\frac{\rho_1}{\rho_2}}\right|\\
 &= \sum_{k=0}^{\infty} \left|\frac{\rho_2^k-\frac{\rho_1}{\rho_2}\rho_1^k}{1-\frac{\rho_1}{\rho_2}}\right|\\
 &= \left|\frac{\rho_2}{\rho_2-\rho_1}\right|\sum_{k=0}^{\infty} \left|\rho_2^k-\frac{\rho_1}{\rho_2}\rho_1^k\right|\\
-&\leq \left|\frac{\rho_2}{\rho_2-\rho_1}\right|\sum_{k=0}^{\infty} \left(\left|\rho_2\right|^k+\left|\frac{\rho_1}{\rho_2}\right|\left|\rho_1\right|^k\right)<\infty
+&\leq \left|\frac{\rho_2}{\rho_2-\rho_1}\right|\sum_{k=0}^{\infty} \left(\left|\rho_2\right|^k+\left|\frac{\rho_1}{\rho_2}\right|\left|\rho_1\right|^k\right) < \infty
 \end{split}
 \end{equation*}
 
@@ -386,7 +386,7 @@ La suite reste absolument sommable, la majoration étant immédiate puisque
 $\left|\sin\bigl((k+1)\omega\bigr)\right|\leq 1$ :
 
 \[
-\sum_{k=0}^{\infty}|\theta_k| \leq \frac{1}{\left|\sin\omega\right|}\sum_{k=0}^{\infty} r^k = \frac{1}{(1-r)\left|\sin\omega\right|}<\infty
+\sum_{k=0}^{\infty}|\theta_k| \leq \frac{1}{\left|\sin\omega\right|}\sum_{k=0}^{\infty} r^k = \frac{1}{(1-r)\left|\sin\omega\right|} < \infty
 \]
 
 Reste la remarque de la première section : un tel processus ne peut pas s'écrire

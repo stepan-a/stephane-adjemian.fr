@@ -192,7 +192,7 @@ g(\hat k) =  (n+x+\delta)\left(\left(\frac{\hat k}{\hat k^{\star}}\right)^{\alph
 \end{equation*}
 
 On vérifie facilement que le taux de croissance est positif si et seulement si
-$\hat k<\hat k^{\star}$ et que le taux de croissance est une fonction monotone
+$\hat k < \hat k^{\star}$ et que le taux de croissance est une fonction monotone
 décroissante du niveau de stock de capital par tête efficace (ces deux
 propriétés sont des conséquences de l'hypothèse $\alpha<1$).
 
@@ -299,7 +299,7 @@ ou encore :
 On vérifie facilement que $\lim_{t\rightarrow\infty} \hat k(t) = \hat k^{\star}$
 pour toute condition initiale positive. On vérifie tout aussi facilement que la
 trajectoire de capital par tête efficace est monotone croissante si $\hat
-k(0)<\hat k^{\star}$ et monotone décroissante si $\hat k(0)>\hat k^{\star}$.
+k(0) < \hat k^{\star}$ et monotone décroissante si $\hat k(0)>\hat k^{\star}$.
 Nous avons donc bien que, dans ce modèle, l'état stationnaire est
 asymptotiquement globalement stable. En passant, on reconnaît sous
 l'exponentielle la vitesse de convergence $\beta^{\star} = (1-\alpha)(n+x+\delta)$.
