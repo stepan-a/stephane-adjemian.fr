@@ -304,6 +304,11 @@ body {
     max-width: 1065px;
     padding: 1em;
     text-align: justify;
+    /* Césure automatique (les pages portent lang="fr" ou "en-GB") : sans elle,
+       une formule en ligne insécable rejetée à la ligne suivante laisse des
+       mots très espacés sur les colonnes étroites. */
+    -webkit-hyphens: auto;
+    hyphens: auto;
     /* une seule déclaration : sept déclarations successives s'écraseraient,
        seule la dernière subsistant, et les compteurs privés de remise à zéro
        explicite repartiraient à 1 dans chaque section */
@@ -379,6 +384,15 @@ p {
   margin-top: 12px;
   margin-bottom: 12px;
   -moz-hyphens: auto;
+}
+
+/* Sur tablette et téléphone (iPad en portrait : 768 à 834 px), la colonne est
+   trop étroite pour une justification propre avec des formules en ligne :
+   texte en drapeau. */
+@media (max-width: 1024px) {
+    body {
+        text-align: left;
+    }
 }
 
 .figure {
