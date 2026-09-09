@@ -11,10 +11,10 @@
 
 #+BEGIN_EXPORT html
 <ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
-  {<li style="display: inline;"><a href="../">Home</a></li>,
+  {<li style="display: inline;"><a href="../">Accueil</a></li>,
   <li style="display: inline;"><a href="../teaching">Enseignement</a></li>,
-  <li style="display: inline;"><a href="../research">Research</a></li>,
-  <li style="display: inline;"><a href="./"><span style="text-decoration: underline;">Posts</span></a></li>,
+  <li style="display: inline;"><a href="../research">Recherche</a></li>,
+  <li style="display: inline;"><a href="./"><span style="text-decoration: underline;">Notes</span></a></li>,
   <li style="display: inline;"><a href="../en/posts/?lang=en" lang="en" hreflang="en">English</a></li>}
 </ul>
 #+END_EXPORT
