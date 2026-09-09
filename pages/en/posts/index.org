@@ -35,6 +35,8 @@
 
 - [[./mankiw-romer-weil-1992-data][Data for replicating the MRW (QJE, 1992) estimation]]
 
+- [[./the-solow-model-in-discrete-time][The Solow model in discrete time]]
+
 \\
 \\
 \\
