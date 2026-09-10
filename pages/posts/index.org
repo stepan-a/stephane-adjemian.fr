@@ -41,6 +41,8 @@
 
 - [[./systemes-d-equations-differentielles-lineaires][Systèmes d'équations différentielles linéaires]]
 
+- [[./biais-de-l-estimateur-mco-d-un-processus-ar1][Biais de l'estimateur des moindres carrés d'un processus AR(1)]]
+
 \\
 \\
 \\

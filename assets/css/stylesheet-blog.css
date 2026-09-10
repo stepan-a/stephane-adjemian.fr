@@ -248,6 +248,17 @@ table {
     border-spacing: 0;
 	margin: auto;
 }
+/* Tableaux des notes : un peu d'air entre les colonnes, et un filet sous
+   l'en-tête et au pied du tableau. */
+td, th {
+    padding: 0.15em 0.8em;
+}
+thead th {
+    border-bottom: 1px solid #93a1a1;
+}
+table {
+    border-bottom: 1px solid #93a1a1;
+}
 html {
     font-family: 'Nunito', sans-serif;
 }
