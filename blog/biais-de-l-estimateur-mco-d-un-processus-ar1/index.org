@@ -519,6 +519,139 @@ de $50$ observations. La correction analytique a l'avantage d'être
 immédiate, le bootstrap celui de s'étendre sans calcul à des modèles pour
 lesquels on ne dispose pas de formule.
 
+* Au-delà de l'AR(1)
+:PROPERTIES:
+:CUSTOM_ID: generalisations
+:END:
+
+Le mécanisme à l'origine du biais ne doit rien à la dimension du modèle
+ni à l'ordre du processus\nbsp{}: dès que les régresseurs contiennent des
+valeurs retardées de la variable expliquée, ils sont prédéterminés sans
+être strictement exogènes, et l'estimateur des MCO, ou du maximum de
+vraisemblance, est biaisé à l'ordre $1/T$. Ce qui change avec le modèle,
+c'est la possibilité d'écrire le biais explicitement, et la forme que
+prennent les difficultés en petit échantillon.
+
+** Processus AR(p)
+:PROPERTIES:
+:CUSTOM_ID: ar-p
+:END:
+
+Pour un processus autorégressif d'ordre $p$, le développement au premier
+ordre se mène de la même façon, avec des matrices à la place des
+scalaires, et le biais de chaque coefficient est une combinaison linéaire
+des coefficients, divisée par $T$. Les formules explicites sont dues à
+Tjøstheim et Paulsen (/Biometrika/, 1983) et, pour la régression avec
+constante, à Shaman et Stine (/Journal of the American Statistical
+Association/, 1988). Le résultat qualitatif est celui de l'AR(1)\nbsp{}: la
+persistance est sous-estimée, la somme des coefficients autorégressifs,
+qui gouverne la demi-vie des chocs, étant biaisée vers le bas d'une
+quantité comparable à $-(1+3\rho)/T$ où $\rho$ serait la somme des
+coefficients. Les deux corrections de la section
+[[#correction][précédente]] s'appliquent sans changement, la formule
+analytique demandant seulement d'évaluer le biais au point estimé.
+
+** Processus VAR(p)
+:PROPERTIES:
+:CUSTOM_ID: var-p
+:END:
+
+Le cas vectoriel est celui où la correction du biais a le plus
+d'importance pratique, car les modèles VAR sont estimés sur des
+échantillons courts, avec de nombreux paramètres, et servent à calculer
+des fonctions de réponse aux chocs qui dépendent de façon non linéaire des
+coefficients. Pour un VAR(1) à $n$ variables, $Y_t = c + A\,Y_{t-1} + \varepsilon_t$,
+où $\varepsilon_t$ est un bruit blanc de matrice de variance $\Sigma$,
+Nicholls et Pope (/Australian Journal of Statistics/, 1988) ont
+généralisé la formule de Kendall\nbsp{}:
+
+\begin{equation*}
+\begin{split}
+\mathbb E[\hat A] - A &\simeq -\frac{1}{T}\,\Sigma\,M\,\Gamma_0^{-1}\\
+M &= (I_n - A^\top)^{-1} + A^\top(I_n - A^{\top 2})^{-1} + \sum_{k=1}^n\lambda_k\,(I_n - \lambda_kA^\top)^{-1}
+\end{split}
+\end{equation*}
+
+où les $\lambda_k$ sont les valeurs propres de $A$ et $\Gamma_0$ la
+matrice de variance stationnaire de $Y_t$, solution de
+$\Gamma_0 = A\,\Gamma_0A^\top + \Sigma$. Pour $n = 1$, avec
+$\Sigma = \sigma^2$, $\Gamma_0 = \sigma^2/(1-\rho^2)$ et $\lambda_1 = \rho$,
+la matrice $M$ vaut $(1-\rho)^{-1} + 2\rho(1-\rho^2)^{-1}$ et l'on retrouve
+\(-(1+3\rho)/T\)\nbsp{}; sans constante, le premier terme de $M$, qui
+provient de l'estimation de la moyenne, disparaît, et il reste $-2\rho/T$.
+Un VAR(p) se ramène à un VAR(1) par sa représentation compagnon, et la
+formule s'applique à la matrice compagnon, comme l'a montré Pope
+(/Journal of Time Series Analysis/, 1990). Kilian (/Review of Economics
+and Statistics/, 1998) a proposé de corriger le biais des coefficients, par
+cette formule ou par bootstrap, avant de calculer les fonctions de
+réponse et leurs intervalles de confiance\nbsp{}: le biais vers le bas de la
+persistance se traduit par des réponses trop rapidement amorties, et les
+intervalles construits sans correction sont décalés. Un
+[[ex-var][exercice]] propose de vérifier la formule sur un VAR bivarié.
+
+** Processus ARMA(p,q)
+:PROPERTIES:
+:CUSTOM_ID: arma
+:END:
+
+Lorsque le modèle comporte une partie moyenne mobile, l'estimateur du
+maximum de vraisemblance, exact ou conditionnel, n'a plus de forme
+explicite, et son biais en échantillon fini non plus. Les simulations
+d'Ansley et Newbold (/Journal of Econometrics/, 1980) montrent des biais
+du même ordre que pour les processus autorégressifs, avec une difficulté
+supplémentaire propre aux coefficients de moyenne mobile\nbsp{}: la
+vraisemblance atteint son maximum sur la frontière d'inversibilité,
+$\hat\theta = \pm1$, avec une probabilité strictement positive, même
+lorsque le vrai coefficient est nettement à l'intérieur, et cette
+probabilité peut dépasser un quart pour un MA(1) avec $\theta = 0{,}8$ et
+$T = 50$. Ce phénomène d'/accumulation/ (/pile-up/) de la distribution
+de l'estimateur sur la frontière, étudié par Sargan et Bhargava
+(/Econometrica/, 1983), fait que la distribution de $\hat\theta$ est
+bimodale, avec une masse ponctuelle en un, et qu'aucune correction
+proportionnelle ne peut la recentrer. Le bootstrap paramétrique reste
+utilisable pour estimer le biais, à condition de réestimer le modèle sur
+chaque échantillon artificiel, ce qui a un coût numérique, et de
+retenir la solution inversible.
+
+** Modèles état-mesure
+:PROPERTIES:
+:CUSTOM_ID: etat-mesure
+:END:
+
+Les paramètres d'un modèle état-mesure sont estimés par le maximum de
+vraisemblance, la vraisemblance étant calculée par le filtre de Kalman à
+partir des erreurs de prévision. Rien de nouveau au regard du biais,
+puisque les modèles ARMA en sont un cas particulier, mais le phénomène
+d'accumulation prend une forme qui mérite d'être connue. Dans le modèle
+de niveau local, $y_t = \mu_t + \varepsilon_t$ et $\mu_t = \mu_{t-1} + \eta_t$,
+l'estimateur du maximum de vraisemblance de la variance de $\eta_t$ est
+exactement nul avec une probabilité strictement positive, même si cette
+variance est positive (Shephard et Harvey, /Journal of Time Series
+Analysis/, 1990). Le niveau est alors estimé constant, et le modèle se
+réduit à un bruit blanc autour d'une moyenne. Ce n'est pas un hasard\nbsp{}:
+le niveau local est équivalent à un ARIMA(0,1,1), et une variance nulle
+de $\eta_t$ correspond à $\theta = -1$, la frontière d'inversibilité.
+Stock et Watson (/Journal of the American Statistical Association/,
+1998) ont proposé, pour ce type de paramètre, un estimateur sans biais en
+médiane, obtenu en inversant une fonction de la statistique de test de
+constance du niveau, calculée par simulation. Le bootstrap des modèles
+état-mesure, qui rééchantillonne les innovations standardisées du filtre
+de Kalman, a été développé par Stoffer et Wall (/Journal of the American
+Statistical Association/, 1991).
+
+#+BEGIN_remarque
+Corriger l'espérance n'est pas la seule façon de recentrer un estimateur.
+Andrews (/Econometrica/, 1993) a construit pour l'AR(1) un estimateur
+/sans biais en médiane/\nbsp{}: on calcule, par simulation, la médiane de
+$\hat\rho$ pour chaque valeur de $\rho$, et l'on inverse cette fonction au
+point $\hat\rho$ observé. Cette construction reste valable au voisinage
+de la racine unitaire, où le développement en puissances de $1/T$ n'est
+plus adapté et où la distribution de l'estimateur est très asymétrique,
+comme on l'a vu sur la figure des [[fig:densites][densités]]. Elle
+s'étend aux modèles avec constante et tendance, et c'est elle que
+reprennent Stock et Watson pour les variances des modèles état-mesure.
+#+END_remarque
+
 * Exercices
 :PROPERTIES:
 :CUSTOM_ID: exercices
@@ -620,4 +753,71 @@ périodes à atteindre sa variance stationnaire, mais la condition initiale
 ne modifie que les premiers termes des sommes, dont le poids est d'ordre
 $1/T$, d'où un effet d'ordre $1/T^2$ sur le biais, conformément à la preuve
 de la propriété.
+#+END_details
+
+#+NAME: ex-var
+#+BEGIN_exercice
+Vérifiez par simulation la formule de Nicholls et Pope pour le VAR(1)
+bivarié avec constante défini par\nbsp{}:
+\begin{equation*}
+A = \begin{pmatrix} 0{,}6 & 0{,}2\\ -0{,}1 & 0{,}8\end{pmatrix}
+\qquad\text{et}\qquad
+\Sigma = \begin{pmatrix} 1 & 0{,}3\\ 0{,}3 & 1\end{pmatrix}
+\end{equation*}
+pour $T = 50$, $100$ et $200$.
+#+END_exercice
+
+#+ATTR_HTML: :class corrige
+#+BEGIN_details
+#+BEGIN_summary
+Corrigé
+#+END_summary
+L'estimateur des MCO de $A$ est $\hat A = \bigl(\sum_tY_tY_{t-1}^\top\bigr)\bigl(\sum_tY_{t-1}Y_{t-1}^\top\bigr)^{-1}$,
+les variables étant centrées sur leurs moyennes empiriques puisque la
+régression comporte une constante. La matrice $\Gamma_0$ s'obtient en
+résolvant l'équation de Lyapunov discrète, ce que fait
+~solve_discrete_lyapunov~ de ~scipy~.
+#+begin_src python :session ar1 :exports code :results none
+  from scipy.linalg import solve_discrete_lyapunov
+
+  A = np.array([[0.6, 0.2], [-0.1, 0.8]])
+  Sigma = np.array([[1.0, 0.3], [0.3, 1.0]])
+  n = 2
+
+  def simule_var1(T, B):
+      epsilon = rng.standard_normal((B, T, n)) @ np.linalg.cholesky(Sigma).T
+      y = np.zeros((B, T+1, n))
+      for t in range(1, T+1):
+          y[:, t] = y[:, t-1] @ A.T + epsilon[:, t-1]
+      return y[:, 1:]
+
+  def estime_var1(y):
+      y1 = y[:, 1:] - y[:, 1:].mean(axis=1, keepdims=True)
+      y0 = y[:, :-1] - y[:, :-1].mean(axis=1, keepdims=True)
+      S10 = np.einsum('bti,btj->bij', y1, y0)
+      S00 = np.einsum('bti,btj->bij', y0, y0)
+      return S10 @ np.linalg.inv(S00)
+
+  Gamma0 = solve_discrete_lyapunov(A, Sigma)
+  I, At = np.eye(n), A.T
+  crochet = np.linalg.inv(I - At) + At @ np.linalg.inv(I - At @ At)
+  crochet = crochet + sum(lam*np.linalg.inv(I - lam*At) for lam in np.linalg.eigvals(A))
+  biais_pope = -(Sigma @ crochet @ np.linalg.inv(Gamma0)).real
+
+  for T in (50, 100, 200):
+      biais_mc = estime_var1(simule_var1(T, B)).mean(axis=0) - A
+      print(T, np.round(biais_mc, 3).tolist(), np.round(biais_pope/T, 3).tolist())
+#+end_src
+| $T$ | Biais simulé                       | Nicholls et Pope                  |
+|-----+------------------------------------+-----------------------------------|
+|  50 | \(\begin{pmatrix} -0{,}073 & 0{,}022\\ -0{,}019 & -0{,}067\end{pmatrix}\) | \(\begin{pmatrix} -0{,}070 & 0{,}024\\ -0{,}020 & -0{,}059\end{pmatrix}\) |
+| 100 | \(\begin{pmatrix} -0{,}036 & 0{,}011\\ -0{,}009 & -0{,}033\end{pmatrix}\) | \(\begin{pmatrix} -0{,}035 & 0{,}012\\ -0{,}010 & -0{,}030\end{pmatrix}\) |
+| 200 | \(\begin{pmatrix} -0{,}018 & 0{,}006\\ -0{,}005 & -0{,}015\end{pmatrix}\) | \(\begin{pmatrix} -0{,}017 & 0{,}006\\ -0{,}005 & -0{,}015\end{pmatrix}\) |
+L'accord est bon dès $T = 100$, et l'ordre de grandeur est le même que
+pour l'AR(1)\nbsp{}: les deux coefficients diagonaux, qui portent la
+persistance de chaque variable, sont biaisés vers le bas de $-0{,}07$
+environ pour $T = 50$, soit un dixième de leur valeur. Le biais du
+coefficient croisé $a_{1,2}$ est positif\nbsp{}: dans le cas vectoriel, le
+biais d'un coefficient dépend de toute la matrice $A$, et son signe n'est
+pas nécessairement opposé à celui du coefficient.
 #+END_details

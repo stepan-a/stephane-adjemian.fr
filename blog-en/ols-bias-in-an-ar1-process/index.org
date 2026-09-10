@@ -511,6 +511,134 @@ analytical correction has the advantage of being immediate, the bootstrap
 that of extending without further calculation to models for which no
 formula is available.
 
+* Beyond the AR(1)
+:PROPERTIES:
+:CUSTOM_ID: generalisations
+:END:
+
+The mechanism behind the bias owes nothing to the dimension of the model
+or to the order of the process: as soon as the regressors contain lagged
+values of the dependent variable, they are predetermined without being
+strictly exogenous, and the OLS or maximum likelihood estimator is biased
+to order $1/T$. What changes with the model is the possibility of writing
+the bias explicitly, and the form taken by the small-sample difficulties.
+
+** AR(p) processes
+:PROPERTIES:
+:CUSTOM_ID: ar-p
+:END:
+
+For an autoregressive process of order $p$, the first-order expansion
+proceeds in the same way, with matrices in place of scalars, and the bias
+of each coefficient is a linear combination of the coefficients, divided
+by $T$. The explicit formulas are due to Tjøstheim and Paulsen
+(/Biometrika/, 1983) and, for the regression with an intercept, to Shaman
+and Stine (/Journal of the American Statistical Association/, 1988). The
+qualitative result is that of the AR(1): persistence is underestimated,
+the sum of the autoregressive coefficients, which governs the half-life
+of shocks, being biased downwards by an amount comparable to
+$-(1+3\rho)/T$ where $\rho$ would be the sum of the coefficients. The two
+corrections of the [[#correction][previous section]] apply unchanged, the
+analytical formula only requiring the bias to be evaluated at the
+estimated point.
+
+** VAR(p) processes
+:PROPERTIES:
+:CUSTOM_ID: var-p
+:END:
+
+The vector case is the one where bias correction matters most in
+practice, since VAR models are estimated on short samples, with many
+parameters, and are used to compute impulse response functions that
+depend non-linearly on the coefficients. For a VAR(1) in $n$ variables,
+$Y_t = c + A\,Y_{t-1} + \varepsilon_t$, where $\varepsilon_t$ is a white
+noise with variance matrix $\Sigma$, Nicholls and Pope (/Australian
+Journal of Statistics/, 1988) generalised Kendall's formula:
+
+\begin{equation*}
+\begin{split}
+\mathbb E[\hat A] - A &\simeq -\frac{1}{T}\,\Sigma\,M\,\Gamma_0^{-1}\\
+M &= (I_n - A^\top)^{-1} + A^\top(I_n - A^{\top 2})^{-1} + \sum_{k=1}^n\lambda_k\,(I_n - \lambda_kA^\top)^{-1}
+\end{split}
+\end{equation*}
+
+where the $\lambda_k$ are the eigenvalues of $A$ and $\Gamma_0$ the
+stationary variance matrix of $Y_t$, the solution of
+$\Gamma_0 = A\,\Gamma_0A^\top + \Sigma$. For $n = 1$, with
+$\Sigma = \sigma^2$, $\Gamma_0 = \sigma^2/(1-\rho^2)$ and $\lambda_1 = \rho$,
+the matrix $M$ equals $(1-\rho)^{-1} + 2\rho(1-\rho^2)^{-1}$ and we recover
+$-(1+3\rho)/T$; without an intercept, the first term of $M$,
+which comes from the estimation of the mean, disappears, and $-2\rho/T$
+remains. A VAR(p) reduces to a VAR(1) through its companion
+representation, and the formula applies to the companion matrix, as shown
+by Pope (/Journal of Time Series Analysis/, 1990). Kilian (/Review of
+Economics and Statistics/, 1998) proposed to correct the bias of the
+coefficients, by this formula or by bootstrap, before computing impulse
+responses and their confidence intervals: the downward bias in
+persistence translates into responses that die out too quickly, and
+intervals built without correction are shifted. An [[ex-var][exercise]]
+proposes to check the formula on a bivariate VAR.
+
+** ARMA(p,q) processes
+:PROPERTIES:
+:CUSTOM_ID: arma
+:END:
+
+When the model has a moving average part, the maximum likelihood
+estimator, exact or conditional, no longer has an explicit form, and
+neither does its finite-sample bias. The simulations of Ansley and
+Newbold (/Journal of Econometrics/, 1980) show biases of the same order
+as for autoregressive processes, with an additional difficulty specific
+to moving average coefficients: the likelihood reaches its maximum on
+the invertibility boundary, $\hat\theta = \pm1$, with strictly positive
+probability, even when the true coefficient is well inside, and this
+probability can exceed a quarter for an MA(1) with $\theta = 0.8$ and
+$T = 50$. This /pile-up/ of the distribution of the estimator on the
+boundary, studied by Sargan and Bhargava (/Econometrica/, 1983), makes
+the distribution of $\hat\theta$ bimodal, with a point mass at one, and
+no proportional correction can recentre it. The parametric bootstrap
+remains usable to estimate the bias, provided the model is re-estimated
+on each artificial sample, which has a numerical cost, and the invertible
+solution is retained.
+
+** State-space models
+:PROPERTIES:
+:CUSTOM_ID: etat-mesure
+:END:
+
+The parameters of a state-space model are estimated by maximum
+likelihood, the likelihood being computed by the Kalman filter from the
+prediction errors. Nothing new as far as the bias is concerned, since
+ARMA models are a special case, but the pile-up phenomenon takes a form
+worth knowing. In the local level model, $y_t = \mu_t + \varepsilon_t$ and
+$\mu_t = \mu_{t-1} + \eta_t$, the maximum likelihood estimator of the
+variance of $\eta_t$ is exactly zero with strictly positive probability,
+even if this variance is positive (Shephard and Harvey, /Journal of Time
+Series Analysis/, 1990). The level is then estimated as constant, and the
+model reduces to a white noise around a mean. This is no coincidence: the
+local level model is equivalent to an ARIMA(0,1,1), and a zero variance of
+$\eta_t$ corresponds to $\theta = -1$, the invertibility boundary. Stock
+and Watson (/Journal of the American Statistical Association/, 1998)
+proposed, for this kind of parameter, a median-unbiased estimator,
+obtained by inverting a function of the test statistic for constancy of
+the level, computed by simulation. The bootstrap of state-space models,
+which resamples the standardised innovations of the Kalman filter, was
+developed by Stoffer and Wall (/Journal of the American Statistical
+Association/, 1991).
+
+#+BEGIN_remarque
+Correcting the expectation is not the only way to recentre an estimator.
+Andrews (/Econometrica/, 1993) built for the AR(1) a /median-unbiased/
+estimator: one computes, by simulation, the median of $\hat\rho$ for each
+value of $\rho$, and inverts this function at the observed $\hat\rho$.
+This construction remains valid in the vicinity of the unit root, where
+the expansion in powers of $1/T$ is no longer adequate and the
+distribution of the estimator is very asymmetric, as we saw on the figure
+of the [[fig:densites][densities]]. It extends to models with an
+intercept and a trend, and it is the one Stock and Watson take up for
+the variances of state-space models.
+#+END_remarque
+
 * Exercises
 :PROPERTIES:
 :CUSTOM_ID: exercices
@@ -610,4 +738,71 @@ takes several dozen periods to reach its stationary variance, but the
 initial condition only affects the first terms of the sums, whose weight is
 of order $1/T$, hence an effect of order $1/T^2$ on the bias, in line with
 the proof of the property.
+#+END_details
+
+#+NAME: ex-var
+#+BEGIN_exercice
+Check by simulation the Nicholls and Pope formula for the bivariate
+VAR(1) with intercept defined by:
+\begin{equation*}
+A = \begin{pmatrix} 0.6 & 0.2\\ -0.1 & 0.8\end{pmatrix}
+\qquad\text{and}\qquad
+\Sigma = \begin{pmatrix} 1 & 0.3\\ 0.3 & 1\end{pmatrix}
+\end{equation*}
+for $T = 50$, $100$ and $200$.
+#+END_exercice
+
+#+ATTR_HTML: :class corrige
+#+BEGIN_details
+#+BEGIN_summary
+Solution
+#+END_summary
+The OLS estimator of $A$ is $\hat A = \bigl(\sum_tY_tY_{t-1}^\top\bigr)\bigl(\sum_tY_{t-1}Y_{t-1}^\top\bigr)^{-1}$,
+the variables being centred on their sample means since the regression
+includes an intercept. The matrix $\Gamma_0$ is obtained by solving the
+discrete Lyapunov equation, which ~solve_discrete_lyapunov~ from ~scipy~
+does.
+#+begin_src python :session ar1-en :exports code :results none
+  from scipy.linalg import solve_discrete_lyapunov
+
+  A = np.array([[0.6, 0.2], [-0.1, 0.8]])
+  Sigma = np.array([[1.0, 0.3], [0.3, 1.0]])
+  n = 2
+
+  def simulate_var1(T, B):
+      epsilon = rng.standard_normal((B, T, n)) @ np.linalg.cholesky(Sigma).T
+      y = np.zeros((B, T+1, n))
+      for t in range(1, T+1):
+          y[:, t] = y[:, t-1] @ A.T + epsilon[:, t-1]
+      return y[:, 1:]
+
+  def estimate_var1(y):
+      y1 = y[:, 1:] - y[:, 1:].mean(axis=1, keepdims=True)
+      y0 = y[:, :-1] - y[:, :-1].mean(axis=1, keepdims=True)
+      S10 = np.einsum('bti,btj->bij', y1, y0)
+      S00 = np.einsum('bti,btj->bij', y0, y0)
+      return S10 @ np.linalg.inv(S00)
+
+  Gamma0 = solve_discrete_lyapunov(A, Sigma)
+  I, At = np.eye(n), A.T
+  bracket = np.linalg.inv(I - At) + At @ np.linalg.inv(I - At @ At)
+  bracket = bracket + sum(lam*np.linalg.inv(I - lam*At) for lam in np.linalg.eigvals(A))
+  bias_pope = -(Sigma @ bracket @ np.linalg.inv(Gamma0)).real
+
+  for T in (50, 100, 200):
+      bias_mc = estimate_var1(simulate_var1(T, B)).mean(axis=0) - A
+      print(T, np.round(bias_mc, 3).tolist(), np.round(bias_pope/T, 3).tolist())
+#+end_src
+| $T$ | Simulated bias                     | Nicholls and Pope                 |
+|-----+------------------------------------+-----------------------------------|
+|  50 | \(\begin{pmatrix} -0.073 & 0.022\\ -0.019 & -0.067\end{pmatrix}\) | \(\begin{pmatrix} -0.070 & 0.024\\ -0.020 & -0.059\end{pmatrix}\) |
+| 100 | \(\begin{pmatrix} -0.036 & 0.011\\ -0.009 & -0.033\end{pmatrix}\) | \(\begin{pmatrix} -0.035 & 0.012\\ -0.010 & -0.030\end{pmatrix}\) |
+| 200 | \(\begin{pmatrix} -0.018 & 0.006\\ -0.005 & -0.015\end{pmatrix}\) | \(\begin{pmatrix} -0.017 & 0.006\\ -0.005 & -0.015\end{pmatrix}\) |
+The agreement is good from $T = 100$ onwards, and the order of magnitude
+is the same as for the AR(1): the two diagonal coefficients, which carry
+the persistence of each variable, are biased downwards by about $-0.07$
+for $T = 50$, a tenth of their value. The bias of the cross coefficient
+$a_{1,2}$ is positive: in the vector case, the bias of a coefficient
+depends on the whole matrix $A$, and its sign is not necessarily opposite
+to that of the coefficient.
 #+END_details
