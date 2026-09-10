@@ -617,9 +617,9 @@ even if this variance is positive (Shephard and Harvey, /Journal of Time
 Series Analysis/, 1990). The level is then estimated as constant, and the
 model reduces to a white noise around a mean. This is no coincidence: the
 local level model is equivalent to an ARIMA(0,1,1), and a zero variance of
-$\eta_t$ corresponds to $\theta = -1$, the invertibility boundary. Stock
-and Watson (/Journal of the American Statistical Association/, 1998)
-proposed, for this kind of parameter, a median-unbiased estimator,
+$\eta_t$ corresponds to $\theta = -1$, the invertibility boundary. For
+this kind of parameter, Stock and Watson (/Journal of the American
+Statistical Association/, 1998) proposed a median-unbiased estimator,
 obtained by inverting a function of the test statistic for constancy of
 the level, computed by simulation. The bootstrap of state-space models,
 which resamples the standardised innovations of the Kalman filter, was

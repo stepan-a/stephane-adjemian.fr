@@ -631,8 +631,8 @@ Analysis/, 1990). Le niveau est alors estimé constant, et le modèle se
 réduit à un bruit blanc autour d'une moyenne. Ce n'est pas un hasard\nbsp{}:
 le niveau local est équivalent à un ARIMA(0,1,1), et une variance nulle
 de $\eta_t$ correspond à $\theta = -1$, la frontière d'inversibilité.
-Stock et Watson (/Journal of the American Statistical Association/,
-1998) ont proposé, pour ce type de paramètre, un estimateur sans biais en
+Pour ce type de paramètre, Stock et Watson (/Journal of the American
+Statistical Association/, 1998) ont proposé un estimateur sans biais en
 médiane, obtenu en inversant une fonction de la statistique de test de
 constance du niveau, calculée par simulation. Le bootstrap des modèles
 état-mesure, qui rééchantillonne les innovations standardisées du filtre
