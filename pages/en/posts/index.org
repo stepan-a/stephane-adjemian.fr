@@ -41,6 +41,8 @@
 
 - [[./systems-of-linear-differential-equations][Systems of linear differential equations]]
 
+- [[./ols-bias-in-an-ar1-process][Bias of the least squares estimator of an AR(1) process]]
+
 \\
 \\
 \\
