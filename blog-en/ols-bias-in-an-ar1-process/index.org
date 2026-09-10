@@ -591,9 +591,9 @@ Newbold (/Journal of Econometrics/, 1980) show biases of the same order
 as for autoregressive processes, with an additional difficulty specific
 to moving average coefficients: the likelihood reaches its maximum on
 the invertibility boundary, $\hat\theta = \pm1$, with strictly positive
-probability, even when the true coefficient is well inside, and this
-probability can exceed a quarter for an MA(1) with $\theta = 0.8$ and
-$T = 50$. This /pile-up/ of the distribution of the estimator on the
+probability, even when the true coefficient is well inside: for an MA(1) with
+$\theta = 0.8$ and $T = 50$, Cryer and Ledolter (/Biometrika/, 1981) put
+it at $0.13$. This /pile-up/ of the distribution of the estimator on the
 boundary, studied by Sargan and Bhargava (/Econometrica/, 1983), makes
 the distribution of $\hat\theta$ bimodal, with a point mass at one, and
 no proportional correction can recentre it. The parametric bootstrap

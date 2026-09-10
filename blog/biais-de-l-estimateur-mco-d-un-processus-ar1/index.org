@@ -602,9 +602,9 @@ du même ordre que pour les processus autorégressifs, avec une difficulté
 supplémentaire propre aux coefficients de moyenne mobile\nbsp{}: la
 vraisemblance atteint son maximum sur la frontière d'inversibilité,
 $\hat\theta = \pm1$, avec une probabilité strictement positive, même
-lorsque le vrai coefficient est nettement à l'intérieur, et cette
-probabilité peut dépasser un quart pour un MA(1) avec $\theta = 0{,}8$ et
-$T = 50$. Ce phénomène d'/accumulation/ (/pile-up/) de la distribution
+lorsque le vrai coefficient est nettement à l'intérieur\nbsp{}: pour un
+MA(1) avec $\theta = 0{,}8$ et $T = 50$, Cryer et Ledolter
+(/Biometrika/, 1981) l'évaluent à $0{,}13$. Ce phénomène d'/accumulation/ (/pile-up/) de la distribution
 de l'estimateur sur la frontière, étudié par Sargan et Bhargava
 (/Econometrica/, 1983), fait que la distribution de $\hat\theta$ est
 bimodale, avec une masse ponctuelle en un, et qu'aucune correction
