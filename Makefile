@@ -25,7 +25,8 @@ NOTES_FR := representation-ma-du-processus-ar2 \
             fonction-de-production-ces \
             donnees-mankiw-romer-weil-1992 \
             modele-de-solow-en-temps-discret \
-            equations-differentielles-du-premier-ordre
+            equations-differentielles-du-premier-ordre \
+            systemes-d-equations-differentielles-lineaires
 NOTES_EN := properties-of-the-ces-production-function ma-representation-of-an-ar2-process \
             plotting-a-gdp-time-series mankiw-romer-weil-1992-data simulating-the-solow-model \
             the-solow-model the-solow-model-in-discrete-time first-order-differential-equations

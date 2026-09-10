@@ -30,7 +30,6 @@ Vous pouvez me contacter à l'adresse : [[mailto:stephane.adjemian@univ-lemans.
 - [[./python-m1-etrh][Introduction à Python]], Master I ETRH, Le Mans. @@html:<a href="https://github.com/stepan-a/python-m1-etrh" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a>@@
 
 * Vieilleries en vrac
-- [[../oldies/sedl.pdf][Systèmes d'équations différentielles linéaires]]
 - [[../oldies/edl.pdf][Équations différentielles linéaires]]
 - [[../oldies/kernel.pdf][Estimation non paramétrique de densités]]
 - [[../oldies/arma11.pdf][Moments du processus ARMA(1,1)]]

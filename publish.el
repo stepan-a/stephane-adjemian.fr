@@ -30,7 +30,8 @@
     ("fonction-de-production-ces" . "properties-of-the-ces-production-function")
     ("donnees-mankiw-romer-weil-1992" . "mankiw-romer-weil-1992-data")
     ("modele-de-solow-en-temps-discret" . "the-solow-model-in-discrete-time")
-    ("equations-differentielles-du-premier-ordre" . "first-order-differential-equations"))
+    ("equations-differentielles-du-premier-ordre" . "first-order-differential-equations")
+    ("systemes-d-equations-differentielles-lineaires" . "systems-of-linear-differential-equations"))
   "French slug -> English slug of the blog notes.")
 
 (defun sa/blog-translated-p (slug-en)
