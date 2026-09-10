@@ -39,6 +39,8 @@
 
 - [[./first-order-differential-equations][First-order differential equations]]
 
+- [[./systems-of-linear-differential-equations][Systems of linear differential equations]]
+
 \\
 \\
 \\
