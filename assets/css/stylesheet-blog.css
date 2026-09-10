@@ -251,7 +251,7 @@ table {
 /* Tableaux des notes : un peu d'air entre les colonnes, et un filet sous
    l'en-tête et au pied du tableau. */
 td, th {
-    padding: 0.15em 0.8em;
+    padding: 0.2em 1.6em;
 }
 thead th {
     border-bottom: 1px solid #93a1a1;
