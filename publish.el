@@ -32,7 +32,8 @@
     ("modele-de-solow-en-temps-discret" . "the-solow-model-in-discrete-time")
     ("equations-differentielles-du-premier-ordre" . "first-order-differential-equations")
     ("systemes-d-equations-differentielles-lineaires" . "systems-of-linear-differential-equations")
-    ("biais-de-l-estimateur-mco-d-un-processus-ar1" . "ols-bias-in-an-ar1-process"))
+    ("biais-de-l-estimateur-mco-d-un-processus-ar1" . "ols-bias-in-an-ar1-process")
+    ("filtre-de-kalman" . "the-kalman-filter"))
   "French slug -> English slug of the blog notes.")
 
 (defun sa/blog-translated-p (slug-en)

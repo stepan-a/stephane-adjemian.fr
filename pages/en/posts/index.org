@@ -43,6 +43,8 @@
 
 - [[./ols-bias-in-an-ar1-process][Bias of the least squares estimator of an AR(1) process]]
 
+- [[./the-kalman-filter][The Kalman filter and the Hodrick-Prescott filter]]
+
 \\
 \\
 \\

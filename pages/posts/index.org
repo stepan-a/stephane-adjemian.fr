@@ -43,6 +43,8 @@
 
 - [[./biais-de-l-estimateur-mco-d-un-processus-ar1][Biais de l'estimateur des moindres carrés d'un processus AR(1)]]
 
+- [[./filtre-de-kalman][Le filtre de Kalman et le filtre de Hodrick-Prescott]]
+
 \\
 \\
 \\
