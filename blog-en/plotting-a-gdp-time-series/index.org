@@ -93,7 +93,7 @@ follows:
 #+end_example
 
 The extract contains
-src_python[:session plt-ts-en]{data[data["countrycode"]=="FRA"].shape[0]} {{{results(=711=)}}} observations, and
+=711= observations, and
 GDP per capita is observed annually from 1280 (that is, from the time of
 Philip III the Bold, son of Saint Louis) to 1789, then again from 1820
 onwards. The file contains no observation between these two dates, thirty

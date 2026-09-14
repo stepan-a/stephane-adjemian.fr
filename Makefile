@@ -45,7 +45,8 @@ CODE_EN := $(filter-out ma-representation-of-an-ar2-process properties-of-the-ce
 # Incremental build. Its state lives in .build/ (ignored by git): the
 # org-publish cache (see publish.el) and one stamp per note whose blocks have
 # been executed. Babel reruns a note only when its index.org is newer than its
-# stamp, and org-publish exports only the files newer than its cache. Every
+# stamp, and org-publish exports only the files newer than its cache; the
+# export itself executes no block (:eval no-export, see publish.el). Every
 # page depends on publish.el, so the export is forced when publish.el is newer
 # than the last publication, or when output/index.html is missing. FORCE=1
 # (make or CI variable) redoes everything. Never remove output/ without .build/.
@@ -53,16 +54,9 @@ BABEL_STAMPS := $(patsubst %,.build/babel/blog/%.stamp,$(CODE_FR)) \
                 $(patsubst %,.build/babel/blog-en/%.stamp,$(CODE_EN))
 PUBLISH_STAMP := .build/publish.stamp
 REPUBLISH := $(or $(FORCE),$(shell [ $(PUBLISH_STAMP) -nt publish.el ] && [ -f output/index.html ] || echo 1))
-# Blocks evaluated at export time (:exports results or both) run in the venv
-# created by the note's babel run: a forced export reruns babel for them.
-EXPORT_EVAL := $(patsubst %/index.org,.build/babel/%.stamp,\
-                 $(shell grep -l -E ':exports (results|both)' \
-                   $(patsubst .build/babel/%.stamp,%/index.org,$(BABEL_STAMPS)) 2>/dev/null))
 
 ifneq ($(FORCE),)
 $(BABEL_STAMPS): always
-else ifneq ($(REPUBLISH),)
-$(EXPORT_EVAL): always
 endif
 
 babel: $(BABEL_STAMPS)

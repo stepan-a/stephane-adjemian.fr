@@ -230,6 +230,13 @@ Header always merge Vary Accept-Language
      (matlab . t)
      (R . t)
      ))
+  ;; The blocks are executed by org-babel.sh before the export (see the
+  ;; Makefile), which leaves figures and results in the sources.  Without this,
+  ;; the export would execute again every block that has a :session, whatever
+  ;; its :exports, and could only run once the note's venv exists.
+  (setq org-babel-default-header-args
+        (cons '(:eval . "no-export")
+              (assq-delete-all :eval (copy-alist org-babel-default-header-args))))
   (setq org-publish-project-alist
         `(
           ;; Content that should be processed.
