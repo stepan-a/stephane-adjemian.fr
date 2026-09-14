@@ -410,6 +410,16 @@ p {
     max-width: 765px;
     margin: 0 auto;
 }
+/* Figures exported with html5-fancy (<figure> element instead of
+   div.figure): same centred layout. */
+figure {
+    max-width: 765px;
+    margin: 1em auto;
+}
+figure img {
+    display: block;
+    margin: 0 auto;
+}
 .tag {
     background-color: #93a1a1;
     color: #3f9f9f;
