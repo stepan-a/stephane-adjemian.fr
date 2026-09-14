@@ -47,6 +47,8 @@
 
 - [[./la-regle-d-or-confrontee-aux-donnees][La règle d'or confrontée aux données]]
 
+- [[./vitesses-de-convergence-propres-a-chaque-pays][Des vitesses de convergence propres à chaque pays]]
+
 \\
 \\
 \\

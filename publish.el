@@ -38,7 +38,8 @@
     ("systemes-d-equations-differentielles-lineaires" . "systems-of-linear-differential-equations")
     ("biais-de-l-estimateur-mco-d-un-processus-ar1" . "ols-bias-in-an-ar1-process")
     ("filtre-de-kalman" . "the-kalman-filter")
-    ("la-regle-d-or-confrontee-aux-donnees" . "the-golden-rule-and-the-data"))
+    ("la-regle-d-or-confrontee-aux-donnees" . "the-golden-rule-and-the-data")
+    ("vitesses-de-convergence-propres-a-chaque-pays" . "country-specific-convergence-speeds"))
   "French slug -> English slug of the blog notes.")
 
 (defun sa/blog-translated-p (slug-en)
