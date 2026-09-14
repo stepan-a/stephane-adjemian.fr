@@ -1,3 +1,7 @@
+# État de la construction incrémentale (cache d'org-publish, témoins babel),
+# voir le Makefile.
+.build/
+
 pages/posts/.ltx/*
 
 blog/representation-ma-du-processus-ar2/.ltx/*

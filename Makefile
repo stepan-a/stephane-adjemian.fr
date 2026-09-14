@@ -1,4 +1,4 @@
-.PHONY: all babel publish htaccess push assets clean serve serve-apache check-slugs
+.PHONY: all babel publish htaccess push assets clean serve serve-apache check-slugs always
 
 all: publish assets clean
 
@@ -38,22 +38,45 @@ NOTES_EN := properties-of-the-ces-production-function ma-representation-of-an-ar
             the-kalman-filter \
             the-golden-rule-and-the-data
 
-# Notes with Python blocks: babel execution before export, and rewriting of the
-# exported <pre> blocks so that highlight.js colours them.
+# Notes with Python blocks, executed by babel before the export.
 CODE_FR := $(filter-out representation-ma-du-processus-ar2 fonction-de-production-ces,$(NOTES_FR))
 CODE_EN := $(filter-out ma-representation-of-an-ar2-process properties-of-the-ces-production-function,$(NOTES_EN))
-HTML_CODE := $(patsubst %,output/posts/%/index.html,$(CODE_FR)) \
-             $(patsubst %,output/en/posts/%/index.html,$(CODE_EN))
 
-babel:
-	@for n in $(CODE_FR); do ./org-babel.sh blog/$$n/index.org || exit 1; done
-	@for n in $(CODE_EN); do ./org-babel.sh blog-en/$$n/index.org || exit 1; done
+# Incremental build. Its state lives in .build/ (ignored by git): the
+# org-publish cache (see publish.el) and one stamp per note whose blocks have
+# been executed. Babel reruns a note only when its index.org is newer than its
+# stamp, and org-publish exports only the files newer than its cache. Every
+# page depends on publish.el, so the export is forced when publish.el is newer
+# than the last publication, or when output/index.html is missing. FORCE=1
+# (make or CI variable) redoes everything. Never remove output/ without .build/.
+BABEL_STAMPS := $(patsubst %,.build/babel/blog/%.stamp,$(CODE_FR)) \
+                $(patsubst %,.build/babel/blog-en/%.stamp,$(CODE_EN))
+PUBLISH_STAMP := .build/publish.stamp
+REPUBLISH := $(or $(FORCE),$(shell [ $(PUBLISH_STAMP) -nt publish.el ] && [ -f output/index.html ] || echo 1))
+# Blocks evaluated at export time (:exports results or both) run in the venv
+# created by the note's babel run: a forced export reruns babel for them.
+EXPORT_EVAL := $(patsubst %/index.org,.build/babel/%.stamp,\
+                 $(shell grep -l -E ':exports (results|both)' \
+                   $(patsubst .build/babel/%.stamp,%/index.org,$(BABEL_STAMPS)) 2>/dev/null))
+
+ifneq ($(FORCE),)
+$(BABEL_STAMPS): always
+else ifneq ($(REPUBLISH),)
+$(EXPORT_EVAL): always
+endif
+
+babel: $(BABEL_STAMPS)
+
+.build/babel/%.stamp: %/index.org
+	./org-babel.sh $<
+	@mkdir -p $(@D) && touch $@
 
 publish: babel
-	@$(EMACS) --batch --no-init --load publish.el --funcall org-publish-all
-	@for f in $(HTML_CODE); do \
-	  sed -i 's/<pre class="src src-python">/<pre><code class="language-python">/g; s/<\/pre>/<\/code><\/pre>/g' $$f; \
-	done
+	@echo "org-publish: $(if $(REPUBLISH),every file (forced),files changed since the last publication)"
+	@$(EMACS) --batch --no-init --load publish.el --eval "(org-publish-all $(if $(REPUBLISH),t))"
+	@mkdir -p .build && touch $(PUBLISH_STAMP)
+
+always:
 
 # Language redirection rules, generated from publish.el into output/posts/ and
 # output/en/posts/ (dotfiles inside subdirectories are deployed by both rsync

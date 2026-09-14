@@ -20,6 +20,10 @@
 (defconst sa/root (file-name-directory (or load-file-name buffer-file-name default-directory))
   "Root directory of the site sources.")
 
+;; The org-publish cache belongs to the build state in .build/ (see the
+;; Makefile): it must disappear together with output/, never alone.
+(setq org-publish-timestamp-directory (expand-file-name ".build/org-timestamps/" sa/root))
+
 (defconst sa/site-url "https://stephane-adjemian.fr")
 
 (defconst sa/blog-slugs
@@ -87,6 +91,15 @@
                               url-fr url-en url-en)))))
        (replace-regexp-in-string "</head>" (concat links "</head>") output t t)))
     (_ output)))
+
+(defun sa/html-python-code (text _backend _info)
+  "Src-block filter: Python blocks as <pre><code class=\"language-python\">.
+This is the markup that highlight.js colours; the code itself is escaped, so
+the only </pre> in TEXT closes the block."
+  (when (string-search "<pre class=\"src src-python\">" text)
+    (string-replace "</pre>" "</code></pre>"
+                    (string-replace "<pre class=\"src src-python\">"
+                                    "<pre><code class=\"language-python\">" text))))
 
 (defun sa/htaccess-text (from to rules)
   "Text of the .htaccess for the FROM language directory redirecting to TO."
@@ -248,6 +261,7 @@ Header always merge Vary Accept-Language
            :html-preamble sa/blog-preamble
            :html-postamble ,sa/blog-postamble
            :filter-final-output (sa/blog-head-alternates)
+           :filter-src-block (sa/html-python-code)
            )
           ;; English edition of the notes: same options, published under /en/posts/.
           ("blog-en"
@@ -264,6 +278,7 @@ Header always merge Vary Accept-Language
            :html-preamble sa/blog-preamble
            :html-postamble ,sa/blog-postamble
            :filter-final-output (sa/blog-head-alternates)
+           :filter-src-block (sa/html-python-code)
            )
           ;; For static files (untouched by emacs)
           ("static-pages"
