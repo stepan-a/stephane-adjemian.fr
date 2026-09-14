@@ -28,13 +28,15 @@ NOTES_FR := representation-ma-du-processus-ar2 \
             equations-differentielles-du-premier-ordre \
             systemes-d-equations-differentielles-lineaires \
             biais-de-l-estimateur-mco-d-un-processus-ar1 \
-            filtre-de-kalman
+            filtre-de-kalman \
+            la-regle-d-or-confrontee-aux-donnees
 NOTES_EN := properties-of-the-ces-production-function ma-representation-of-an-ar2-process \
             plotting-a-gdp-time-series mankiw-romer-weil-1992-data simulating-the-solow-model \
             the-solow-model the-solow-model-in-discrete-time first-order-differential-equations \
             systems-of-linear-differential-equations \
             ols-bias-in-an-ar1-process \
-            the-kalman-filter
+            the-kalman-filter \
+            the-golden-rule-and-the-data
 
 # Notes with Python blocks: babel execution before export, and rewriting of the
 # exported <pre> blocks so that highlight.js colours them.

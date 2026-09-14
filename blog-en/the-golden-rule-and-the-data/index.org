@@ -1,0 +1,841 @@
+#+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:t skip:t d:t tags:not-in-toc creator:t timestamp:nil author:nil title:nil html5-fancy:t
+#+HTML_DOCTYPE: html5
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../css/stylesheet-blog.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../css/theorems-en.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../fontawesome/css/all.css" />
+#+HTML_HEAD: <link rel="stylesheet" href="../../../highlight/styles/base16/solarized-light.min.css">
+#+HTML_HEAD: <script src="../../../highlight/highlight.min.js"></script>
+#+HTML_HEAD: <script>hljs.highlightAll();</script>
+#+LANGUAGE: en-GB
+#+STARTUP: latexpreview
+#+TITLE: The golden rule and the data
+#+DATE: September 2026
+#+AUTHOR: Stéphane Adjemian
+#+EMAIL: stephane.adjemian@univ-lemans.fr
+#+PROPERTY: header-args:python :python /tmp/blog-regle-d-or/bin/python
+
+#+BEGIN_QUOTE
+In the Solow model, the golden rule is the saving rate that maximises
+long-run consumption per head. At the steady state, it can be written in
+several equivalent ways: the net return on capital equal to the growth rate
+of the economy, the saving rate equal to the capital share of income, or
+capital income equal to investment. This note confronts these conditions
+with the Penn World Tables, for 79 countries between 1960 and 2023. The
+conditions that involve the capital stock find under-accumulation in 71
+countries, and their verdict depends heavily on the capital share used. The
+condition that involves only flows finds under-accumulation in every
+country, and is less sensitive to the measurement of the capital share. The
+note explains why the two verdicts differ and why the second is more
+reliable. Computations are done in Python, and the solutions to the
+exercises are given in collapsible blocks.
+#+END_QUOTE
+
+\\
+\\
+\\
+
+#+BEGIN_SRC bash :results silent :exports none :async t
+  python3 -m venv /tmp/blog-regle-d-or
+  source /tmp/blog-regle-d-or/bin/activate
+  pip install numpy matplotlib pandas openpyxl
+#+END_SRC
+
+#+begin_src python :session regle-d-or-en :exports none :results none
+  import os
+  import urllib.request as request
+  import urllib.error as error
+  import numpy as np
+  import pandas as pd
+  import matplotlib.pyplot as plt
+#+end_src
+
+* The golden rule
+:PROPERTIES:
+:CUSTOM_ID: regle-d-or
+:END:
+
+We consider the Solow model with technical progress, in the notation of the
+note on [[https://stephane-adjemian.fr/en/posts/simulating-the-solow-model/][simulating the Solow model]]. Output is $Y = F(K, AL)$, where $F$ is
+a neoclassical production function with constant returns to scale, the
+population $L$ grows at rate $n$ and labour efficiency $A$ at rate $x$. We
+denote by $\hat k = K/(AL)$ capital per effective worker and by
+$f(\hat k) = F(\hat k, 1)$ output per effective worker. Households save a
+constant fraction $s$ of their income, capital depreciates at rate $\delta$,
+and capital per effective worker obeys the law of motion
+
+\begin{equation*}
+\dot{\hat k}(t) = s f\bigl(\hat k(t)\bigr) - (n + x + \delta)\,\hat k(t)
+\end{equation*}
+
+At the steady state $\hat k^{\star}$, investment per effective worker exactly
+offsets the depreciation and the dilution of capital:
+\(s f(\hat k^{\star}) = (n + x + \delta)\hat k^{\star}\). Capital, output and
+consumption then all grow at the same rate, which we denote
+
+\begin{equation*}
+g = n + x
+\end{equation*}
+
+and the capital-output ratio is constant, equal to
+\(\hat k^{\star}/f(\hat k^{\star}) = s/(g + \delta)\).
+
+\\
+
+Factor markets are perfectly competitive. Capital is rented to firms at the
+price $R = f'(\hat k)$, its marginal product, and labour is paid the wage
+\(w = A\bigl(f(\hat k) - \hat k f'(\hat k)\bigr)\). The owner of capital bears
+its wear and tear: the net return, the real interest rate, is
+
+\begin{equation*}
+r = R - \delta = f'(\hat k) - \delta
+\end{equation*}
+
+#+BEGIN_remarque
+The note on [[https://stephane-adjemian.fr/en/posts/the-solow-model/][the Solow model]] calls $r$ the rental price of capital, that
+is $f'(k)$. Here, as in the course, $R$ denotes the rental price and $r$ the
+return net of depreciation. The distinction matters for the golden rule,
+which compares a net return with a growth rate.
+#+END_remarque
+
+Consumption per effective worker at the steady state is what remains of
+output once investment has been made:
+
+\begin{equation*}
+\hat c^{\star} = (1 - s) f(\hat k^{\star}) = f(\hat k^{\star}) - (g + \delta)\,\hat k^{\star}
+\end{equation*}
+
+Since $\hat k^{\star}$ is an increasing function of $s$, choosing the saving
+rate amounts to choosing the steady-state capital stock. Consumption per
+head, $c = A\hat c$, follows by multiplying by labour efficiency, which is
+exogenous: maximising $\hat c^{\star}$ therefore amounts to maximising
+consumption per head at every date along the balanced growth path. The
+golden rule capital stock, $\hat k_{\mathrm{gold}}$, sets the derivative of
+$\hat c^{\star}$ with respect to $\hat k^{\star}$ to zero:
+
+\begin{equation*}
+f'(\hat k_{\mathrm{gold}}) = g + \delta
+\quad\Leftrightarrow\quad
+r_{\mathrm{gold}} = g
+\end{equation*}
+
+and this is indeed a maximum since $f$ is concave. At the golden rule, the
+net return on capital equals the growth rate of the economy. Below
+$\hat k_{\mathrm{gold}}$, the net return on capital exceeds the growth rate,
+and accumulating more would raise long-run consumption: the economy is in
+/under-accumulation/. Above it, the opposite holds, and we speak of
+/over-accumulation/. The golden rule saving rate is the one that leads to
+$\hat k_{\mathrm{gold}}$:
+
+\begin{equation*}
+s_{\mathrm{gold}} = \frac{(g + \delta)\,\hat k_{\mathrm{gold}}}{f(\hat k_{\mathrm{gold}})}
+= \frac{f'(\hat k_{\mathrm{gold}})\,\hat k_{\mathrm{gold}}}{f(\hat k_{\mathrm{gold}})}
+\end{equation*}
+
+The last ratio is the share of capital income in total income, evaluated at
+the golden rule capital stock: whatever the production function, the golden
+rule saving rate equals the capital share at the golden rule
+([[ex-phelps][exercise 1]]). With a Cobb-Douglas production function,
+$f(\hat k) = \hat k^{\alpha}$, this share is $\alpha$ whatever the capital
+stock, and we recover the result of the course, $s_{\mathrm{gold}} = \alpha$.
+
+#+NAME: prop-ecritures
+#+BEGIN_proposition
+With a Cobb-Douglas production function, the following four statements are
+equivalent at the steady state:
+1. the economy is in under-accumulation, \(\hat k^{\star} < \hat k_{\mathrm{gold}}\);
+2. the net return on capital exceeds the growth rate, \(r^{\star} > g\);
+3. the saving rate is lower than the capital share, \(s < \alpha\);
+4. the capital-output ratio is lower than at the golden rule,
+   \(K/Y < \alpha/(g + \delta)\).
+#+END_proposition
+
+#+BEGIN_proof
+The marginal product of capital is decreasing: \(\hat k^{\star} < \hat k_{\mathrm{gold}}\)
+is equivalent to \(f'(\hat k^{\star}) > f'(\hat k_{\mathrm{gold}}) = g + \delta\),
+that is to \(r^{\star} > g\). With the Cobb-Douglas function,
+\(f'(\hat k) = \alpha\hat k^{\alpha - 1} = \alpha Y/K\), and at the steady
+state \(K/Y = s/(g + \delta)\), hence
+\begin{equation*}
+r^{\star} - g = \alpha\,\frac{g + \delta}{s} - (g + \delta)
+= (g + \delta)\left(\frac{\alpha}{s} - 1\right)
+\end{equation*}
+which is positive if and only if \(s < \alpha\). Finally, since
+\(K/Y = s/(g + \delta)\) at the steady state, \(s < \alpha\) is equivalent to
+\(K/Y < \alpha/(g + \delta)\).
+#+END_proof
+
+These four statements are equivalent in the model, but they do not use the
+same data. Statements 2 and 4 involve the capital stock, its depreciation
+rate and the growth rate. They actually boil down to the same empirical
+test, since the net return is measured by \(r = \alpha Y/K - \delta\), and
+\(r > g\) is then equivalent to \(K/Y < \alpha/(g + \delta)\). We shall call
+it the /stock test/. Statement 3 involves only two shares of income, that of
+capital and that of investment; we shall call it the /flow test/. The two
+tests coincide only if the observed capital-output ratio is the steady-state
+one, \(K/Y = s/(g + \delta)\). The rest of the note shows that this is not
+the case in the data, and that the two tests then return very different
+verdicts.
+
+* A flow reading
+:PROPERTIES:
+:CUSTOM_ID: flux
+:END:
+
+The flow test has a simple interpretation. Output is entirely distributed to
+the factors, since returns to scale are constant and factors are paid their
+marginal products: $Y = wL + RK$. It is also entirely consumed or invested:
+$Y = C + I$. Equating the two expressions, we obtain
+
+\begin{equation*}
+C = wL + (RK - I)
+\end{equation*}
+
+Consumption equals wages, plus the net flow that capital provides to the
+economy: the income it yields, minus the investment it absorbs. With a
+Cobb-Douglas production function, capital income is a constant fraction of
+income, $RK = \alpha Y$, and investment is $I = sY$, so that
+
+\begin{equation*}
+RK - I = (\alpha - s)\,Y
+\end{equation*}
+
+At the golden rule, \(s = \alpha\): the economy reinvests exactly what capital
+yields, and consumption equals wages. In under-accumulation, capital yields
+more than it absorbs, and consumption exceeds wages. In over-accumulation,
+the opposite holds: maintaining and expanding the capital stock costs more
+than it yields, and consumption falls short of wages. The economy would then
+gain by saving less, and bringing the saving rate back to $\alpha$ raises
+consumption immediately and at every future date
+([[ex-repas-gratuit][exercise 2]]).
+
+\\
+
+Along the balanced growth path, investment offsets depreciation and makes
+capital grow at rate $g$, so that $I = (g + \delta)K$, while capital income
+is $RK = (r + \delta)K$. The net flow then reads
+
+\begin{equation*}
+RK - I = (r - g)\,K
+\end{equation*}
+
+and the flow reading coincides with the comparison of the net return and the
+growth rate. Out of the steady state, however, the two expressions part
+ways. The net flow, $(\alpha - s)Y$, keeps the sign of \(\alpha - s\) at
+every date. The gap \(r(t) - g = \alpha\hat k(t)^{\alpha - 1} - \delta - g\),
+on the other hand, depends on the capital accumulated at date $t$, and has
+the sign of \(\alpha - s\) only once the economy is close enough to its
+steady state. To see this, let us simulate two economies that save 20% of
+their income while the capital share is \(1/3\): they are in
+under-accumulation. The first starts from half its steady-state capital
+stock, the second from twice the golden rule capital stock. We use the exact
+solution of the Solow equation, presented in the note on
+[[https://stephane-adjemian.fr/en/posts/simulating-the-solow-model/][its simulation]].
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  alpha, s = 1/3, 0.2
+  n, x, delta = 0.01, 0.02, 0.04
+  g = n + x
+  k_star = (s/(g + delta))**(1/(1 - alpha))
+  k_gold = (alpha/(g + delta))**(1/(1 - alpha))
+
+  def path(k0, t):
+      """Exact solution of the Solow equation with a Cobb-Douglas technology."""
+      z = (s/(g + delta)
+           + (k0**(1 - alpha) - s/(g + delta))*np.exp(-(1 - alpha)*(g + delta)*t))
+      return z**(1/(1 - alpha))
+
+  t = np.linspace(0, 80, 801)
+  k_low = path(k_star/2, t)
+  k_high = path(2*k_gold, t)
+  r_star = alpha*k_star**(alpha - 1) - delta
+  print(k_star, k_gold, r_star - g)
+#+end_src
+
+#+begin_src python :session regle-d-or-en :exports none :results none
+  fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+  for k, colour, name in ((k_low, 'b', r'$\hat k(0) = \hat k^{\star}/2$'),
+                          (k_high, 'r', r'$\hat k(0) = 2\hat k_{\mathrm{gold}}$')):
+      axes[0].plot(t, alpha*k**(alpha - 1) - delta - g, colour, label=name)
+      axes[1].plot(t, (alpha - s)*k**(alpha - 1), colour, label=name)
+  for ax in axes:
+      ax.axhline(0, color='k', linewidth=.5)
+      ax.axhline(r_star - g, color='k', linewidth=.5, linestyle='--')
+      ax.set_xlabel(r'$t$')
+      ax.legend()
+  axes[0].set_title(r'$r(t) - g$')
+  axes[1].set_title(r'$\left(R(t)K(t) - I(t)\right)/K(t)$')
+  fig.tight_layout()
+  fig.savefig("regle-d-or-transition.svg", transparent=True)
+#+end_src
+
+#+CAPTION: *Two transitions towards the same steady state in under-accumulation ($\alpha = 1/3$, $s = 0.2$, $g = 0.03$, $\delta = 0.04$). Left, gap between the net return on capital and the growth rate. Right, net flow of capital relative to the capital stock. Dashed lines show the common steady-state value of the two gaps, $r^{\star} - g$.*
+#+LABEL: fig:transition
+[[file:regle-d-or-transition.svg]]
+
+Both measures converge to the same value, \(r^{\star} - g \approx 0.047\), but
+not in the same way. The net flow, divided by capital to be comparable with
+\(r - g\), remains positive throughout both transitions. In the economy that
+starts from a high capital stock, however, the net return is initially lower
+than the growth rate, and remains so as long as capital exceeds the golden
+rule level. With the exact solution, we compute the date $T$ at which
+\(\hat k(T) = \hat k_{\mathrm{gold}}\) ([[ex-duree][exercise 4]]):
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  T = -np.log((alpha - s)/((2*k_gold)**(1 - alpha)*(g + delta) - s))/((1 - alpha)*(g + delta))
+  print(T)
+#+end_src
+
+For a little over 19 years, the stock test diagnoses over-accumulation in an
+economy that accumulates too little. This economy has inherited an abundant
+capital stock that it does not renew: its net return is low because its
+capital is high, not because it saves too much. The flow test is never wrong.
+This is one of the reasons why economists prefer to compare capital income
+with investment rather than an interest rate with the growth
+rate[fn:amsz: Abel, Mankiw, Summers and Zeckhauser (1989) show that it is the
+sign of this net flow, if it persists at every date, that characterises the
+dynamic efficiency of an economy, and that this criterion remains valid under
+uncertainty, where comparing an interest rate with the growth rate is no
+longer conclusive. Their proof relies on a stochastic overlapping
+generations model, which is beyond the scope of this note.].
+
+* The data
+:PROPERTIES:
+:CUSTOM_ID: donnees
+:END:
+
+To confront the golden rule with the data, we need, for each country, the
+capital share $\alpha$, the investment rate $s$, the depreciation rate
+$\delta$, the growth rate $g$ and the capital-output ratio $K/Y$. All these
+quantities are available in version 11.0 of the Penn World Tables (PWT),
+which covers 185 countries between 1950 and 2023. The following code reads
+the data sheet of the PWT Excel workbook.
+
+#+begin_src python :session regle-d-or-en :exports none :results none
+  PWT = 'pwt110.xlsx'
+
+  class NoRedirect(request.HTTPRedirectHandler):
+      def redirect_request(self, *args, **kwargs):
+          return None
+
+  def direct_url(url):
+      """Direct download address of a DataverseNL file."""
+      opener = request.build_opener(NoRedirect)
+      try:
+          with opener.open(request.Request(url, method='HEAD')) as response:
+              return response.headers.get('Location') or url
+      except error.HTTPError as failure:
+          return failure.headers.get('Location') or url
+
+  if not os.path.exists(PWT):
+      request.urlretrieve(direct_url('https://dataverse.nl/api/access/datafile/554105'), PWT)
+#+end_src
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  pwt = pd.read_excel('pwt110.xlsx', 'Data')
+#+end_src
+
+We keep the period 1960-2023 and the countries for which the relevant
+variables are available every year:
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  FIRST, LAST = 1960, 2023
+  VARIABLES = ['labsh', 'csh_i', 'pl_i', 'pl_gdpo', 'delta', 'pop', 'rgdpna', 'rnna']
+  data = (pwt[(pwt['year'] >= FIRST) & (pwt['year'] <= LAST)]
+          .set_index(['countrycode', 'year'])[VARIABLES]
+          .sort_index())
+  complete = data.notna().all(axis=1).groupby('countrycode').sum() == LAST - FIRST + 1
+  data = data.loc[complete[complete].index]
+  print(complete.sum())
+#+end_src
+
+The sample contains 79 countries. For each of them, we compute the
+quantities of the model as averages over the period:
+
+- the capital share, $\alpha$, is one minus the share of labour compensation
+  in GDP, =labsh=, measured at current national prices;
+- the investment rate, $s$, is the share of gross capital formation in GDP.
+  The PWT provide it at current purchasing power parities (=csh_i=), that is
+  valuing investment and output at the same international prices. To compare
+  it with the capital share, measured at national prices, we multiply it by
+  the ratio of the price level of investment to that of output (=pl_i= and
+  =pl_gdpo=), which gives the investment share at national prices;
+- the depreciation rate, $\delta$, is the average depreciation rate of the
+  capital stock, =delta=;
+- the growth rate, $g = n + x$, is the sum of the average annual growth rate
+  of population, =pop=, and that of real GDP per head, =rgdpna/pop=, between
+  1960 and 2023;
+- the capital-output ratio, $K/Y$, divides the capital stock, =rnna=, by GDP,
+  =rgdpna=, both at constant 2021 national prices.
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  def calibrate(country):
+      span = LAST - FIRST
+      population = country['pop'].to_numpy()
+      per_capita = (country['rgdpna']/country['pop']).to_numpy()
+      n = (population[-1]/population[0])**(1/span) - 1
+      x = (per_capita[-1]/per_capita[0])**(1/span) - 1
+      return pd.Series({
+          'alpha': 1 - country['labsh'].mean(),
+          's': (country['csh_i']*country['pl_i']/country['pl_gdpo']).mean(),
+          's_ppp': country['csh_i'].mean(),
+          'delta': country['delta'].mean(),
+          'n': n,
+          'x': x,
+          'g': n + x,
+          'KY': (country['rnna']/country['rgdpna']).mean()})
+
+  countries = data.groupby('countrycode').apply(calibrate)
+  print(countries.median().round(3))
+#+end_src
+
+The median values are a capital share of 0.47, an investment rate of 0.24, a
+depreciation rate of 0.041, a growth rate of 3.7% per year and a
+capital-output ratio of 3.7. The capital share is much higher than the value
+of $1/3$ usually assumed; we return to this [[#part-du-capital][below]].
+
+* Two tests, two verdicts
+:PROPERTIES:
+:CUSTOM_ID: tests
+:END:
+
+The stock test compares the observed capital-output ratio with the golden
+rule one, $\alpha/(g + \delta)$, which amounts to comparing the net return on
+capital, \(r = \alpha Y/K - \delta\), with the growth rate. The flow test
+compares the investment rate with the capital share.
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  countries['KY_gold'] = countries['alpha']/(countries['g'] + countries['delta'])
+  countries['r'] = countries['alpha']/countries['KY'] - countries['delta']
+  stock = countries['KY'] < countries['KY_gold']
+  flow = countries['s'] < countries['alpha']
+  print(stock.sum(), flow.sum(), len(countries))
+  print((stock == (countries['r'] > countries['g'])).all())
+  print(list(countries.index[~stock]))
+  SELECTION = ['FRA', 'DEU', 'GBR', 'USA', 'JPN', 'KOR', 'CHN', 'IND']
+  print(countries.loc[SELECTION, ['alpha', 's', 'g', 'delta', 'KY', 'KY_gold', 'r']].round(3))
+  print(countries.loc['CHN', 'alpha'] - countries.loc['CHN', 's'])
+  print((countries['s_ppp'] < countries['alpha']).sum(),
+        list(countries.index[countries['s_ppp'] >= countries['alpha']]))
+#+end_src
+
+The stock test finds under-accumulation in 71 countries out of 79, and
+over-accumulation in the other 8: Barbados, China, Cyprus, Ecuador, Iceland,
+Nigeria, Portugal and Taiwan. The flow test finds under-accumulation in all
+79 countries. The verdict is almost the same if we use, as in the course,
+the investment share at purchasing power parities, =csh_i=: only Switzerland
+then moves to over-accumulation. The following table details a few
+countries.
+
+#+ATTR_HTML: :class numbers
+| Country        | $\alpha$ |   $s$ |   $g$ | $\delta$ | $K/Y$ | $\alpha/(g+\delta)$ |   $r$ |
+|----------------+----------+-------+-------+----------+-------+---------------------+-------|
+| France         |    0.337 | 0.237 | 0.027 |    0.030 |  5.62 |                5.93 | 0.030 |
+| Germany        |    0.338 | 0.248 | 0.022 |    0.034 |  3.72 |                5.99 | 0.057 |
+| United Kingdom |    0.402 | 0.207 | 0.022 |    0.037 |  4.39 |                6.82 | 0.055 |
+| United States  |    0.386 | 0.222 | 0.030 |    0.038 |  3.53 |                5.73 | 0.072 |
+| Japan          |    0.435 | 0.304 | 0.034 |    0.037 |  4.37 |                6.14 | 0.063 |
+| Korea          |    0.500 | 0.307 | 0.067 |    0.042 |  3.72 |                4.59 | 0.092 |
+| China          |    0.416 | 0.370 | 0.076 |    0.054 |  3.45 |                3.22 | 0.067 |
+| India          |    0.359 | 0.256 | 0.051 |    0.042 |  3.20 |                3.86 | 0.071 |
+
+#+begin_src python :session regle-d-or-en :exports none :results none
+  OFFSETS = ({'FRA': (4, 4), 'DEU': (4, -10), 'GBR': (4, -10), 'USA': (-24, -10),
+              'JPN': (4, 4), 'KOR': (-26, 4), 'CHN': (-26, 4), 'IND': (4, -10)},
+             {'FRA': (-26, -10), 'DEU': (-26, 4), 'GBR': (4, -10), 'USA': (4, 2),
+              'JPN': (4, 4), 'KOR': (4, 4), 'CHN': (4, 4), 'IND': (4, 4)})
+  fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
+  for ax, (xvar, yvar), offset in zip(axes, (('KY_gold', 'KY'), ('alpha', 's')), OFFSETS):
+      ax.scatter(countries[xvar], countries[yvar], s=10, color='grey')
+      for code in SELECTION:
+          ax.scatter(countries.loc[code, xvar], countries.loc[code, yvar], s=14, color='r')
+          ax.annotate(code, (countries.loc[code, xvar], countries.loc[code, yvar]),
+                      xytext=offset[code], textcoords='offset points', fontsize=8, color='r')
+      limits = [min(ax.get_xlim()[0], ax.get_ylim()[0]), max(ax.get_xlim()[1], ax.get_ylim()[1])]
+      ax.plot(limits, limits, 'k--', linewidth=.8)
+  axes[0].set_xlabel(r'golden rule $K/Y$, $\alpha/(g+\delta)$')
+  axes[0].set_ylabel(r'observed $K/Y$')
+  axes[0].set_title('Stock test')
+  axes[1].set_xlabel(r'capital share, $\alpha$')
+  axes[1].set_ylabel(r'investment rate, $s$')
+  axes[1].set_title('Flow test')
+  fig.tight_layout()
+  fig.savefig("regle-d-or-tests.svg", transparent=True)
+#+end_src
+
+#+CAPTION: *The two golden rule tests, for 79 countries (averages over 1960-2023). Countries below the 45-degree line are in under-accumulation.*
+#+LABEL: fig:tests
+[[file:regle-d-or-tests.svg]]
+
+The two scatter plots are very different. In the flow test, all countries
+lie well below the 45-degree line: the median investment rate is half the
+median capital share, and even China, which invests 37% of its income,
+remains below. In the stock test, countries are closer to the 45-degree
+line, and a few of them cross it. France is almost at the golden rule, with
+a capital-output ratio of 5.6 against a benchmark of 5.9, whereas the United
+States is far from it, with 3.5 against 5.7. China is the most striking
+case: the stock test classifies it in over-accumulation, the flow test in
+under-accumulation, with capital income exceeding investment by 4.6
+percentage points of GDP.
+
+* Where does the gap come from?
+:PROPERTIES:
+:CUSTOM_ID: ecart
+:END:
+
+The two tests can diverge only if the observed capital-output ratio departs
+from its steady-state value, \(s/(g + \delta)\), computed with the observed
+investment rate, growth rate and depreciation rate. This is what the
+following figure shows.
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  countries['KY_ss'] = countries['s']/(countries['g'] + countries['delta'])
+  ratio = countries['KY']/countries['KY_ss']
+  print(ratio.median(), ratio.quantile(0.1), ratio.quantile(0.9))
+  print((ratio > 1).sum())
+#+end_src
+
+#+begin_src python :session regle-d-or-en :exports none :results none
+  fig, ax = plt.subplots(figsize=(5.5, 4.5))
+  ax.scatter(countries['KY_ss'], countries['KY'], s=10, color='grey')
+  for code, offset in (('FRA', (4, 4)), ('DEU', (4, -10)), ('USA', (4, -10)), ('CHN', (-26, 4))):
+      ax.scatter(countries.loc[code, 'KY_ss'], countries.loc[code, 'KY'], s=14, color='r')
+      ax.annotate(code, (countries.loc[code, 'KY_ss'], countries.loc[code, 'KY']),
+                  xytext=offset, textcoords='offset points', fontsize=8, color='r')
+  limits = [min(ax.get_xlim()[0], ax.get_ylim()[0]), max(ax.get_xlim()[1], ax.get_ylim()[1])]
+  ax.plot(limits, limits, 'k--', linewidth=.8)
+  ax.set_xlabel(r'steady-state $K/Y$, $s/(g+\delta)$')
+  ax.set_ylabel(r'observed $K/Y$')
+  fig.tight_layout()
+  fig.savefig("regle-d-or-identite.svg", transparent=True)
+#+end_src
+
+#+CAPTION: *Observed capital-output ratio and implied steady-state ratio, $s/(g+\delta)$, for 79 countries (averages over 1960-2023).*
+#+LABEL: fig:identite
+[[file:regle-d-or-identite.svg]]
+
+The observed ratio exceeds the steady-state ratio in 64 countries out of 79,
+by 25% at the median; for one country in ten, the gap exceeds 88%. This gap
+is what brings countries closer to the 45-degree line in the stock test. Two
+reasons can explain it.
+
+\\
+
+The first is that economies are not at their steady state. The relation
+\(K/Y = s/(g + \delta)\) holds only along the balanced growth path, where the
+capital-output ratio is constant. Yet it is not constant over the period:
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  KY = (data['rnna']/data['rgdpna']).unstack('countrycode')
+  print(KY.loc[[FIRST, LAST], ['FRA', 'DEU', 'USA', 'CHN']].round(2))
+#+end_src
+
+#+begin_src python :session regle-d-or-en :exports none :results none
+  fig, ax = plt.subplots(figsize=(7, 4))
+  for code, colour in (('FRA', 'b'), ('DEU', 'k'), ('USA', 'g'), ('CHN', 'r')):
+      ax.plot(KY.index, KY[code], colour, label=code)
+  ax.set_xlabel('year')
+  ax.set_ylabel(r'$K/Y$')
+  ax.legend()
+  fig.tight_layout()
+  fig.savefig("regle-d-or-ky.svg", transparent=True)
+#+end_src
+
+#+CAPTION: *Capital-output ratio (capital stock and GDP at constant 2021 national prices).*
+#+LABEL: fig:ky
+[[file:regle-d-or-ky.svg]]
+
+China's ratio doubled between 1960 and 2023, from 2.7 to 5.5, and Germany's
+rose from 2.7 to 4.1. These economies accumulated capital faster than they
+produced: they were in transition. As in the simulation of the
+[[#flux][previous]] section, the stock test then measures inherited capital as
+much as saving behaviour.
+
+\\
+
+The second reason is that the capital stock is not observed. Statisticians
+build it with the perpetual inventory method, by cumulating past
+investments, valued at the prices of a reference year, and subtracting a
+depreciation computed from assumptions on the service lives of equipment.
+The result depends on these assumptions, on the initial stock and on the
+price indices of investment, whereas the capital share and the investment
+rate are shares of current income, read directly from the national accounts
+at the same prices. The stock test therefore accumulates measurement errors
+that the flow test avoids, since the latter involves neither the capital
+stock, nor depreciation, nor the growth rate.
+
+** Which interest rate?
+
+One might want to bypass the measurement of capital by directly comparing an
+observed interest rate with the growth rate. But which interest rate? In the
+United States, between 1889 and 1978, the average real return on relatively
+riskless short-term securities (Treasury bills from 1931 onwards) was 0.8%
+per year, below the growth rate, while that on equities was 7% per year,
+well above it (Mehra and Prescott, 1985). With the former, we would conclude
+to over-accumulation, with the latter to under-accumulation. The gap between
+these two returns rewards risk, which is absent from the Solow model, and
+nothing tells us which of the two plays the role of the $r$ of the model.
+The flow test also avoids this difficulty: it does not require choosing an
+interest rate.
+
+* The capital share
+:PROPERTIES:
+:CUSTOM_ID: part-du-capital
+:END:
+
+Both tests rely on the capital share, measured here as one minus the labour
+share. This measure is delicate, for two reasons. First, the income of the
+self-employed rewards both their labour and their capital. Counted entirely
+as capital income, it leads to very low labour shares in poor countries,
+where self-employment is widespread. Gollin (2002) shows that once this
+income is split, the labour share lies between 0.65 and 0.80 in most
+countries. The PWT impute part of this income to labour, but the imputation
+remains fragile. Second, one minus the labour share contains everything that
+does not reward labour, including land rents and natural resource rents,
+which do not reward accumulated capital. The median capital share of our
+sample, 0.47, is indeed much higher than the value of $1/3$ usually assumed.
+Let us see how the two verdicts change when the same capital share is
+imposed on all countries.
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  for a in (0.30, 1/3, 0.40):
+      print(round(a, 3),
+            (countries['KY'] < a/(countries['g'] + countries['delta'])).sum(),
+            (countries['s'] < a).sum())
+  print(list(countries.index[countries['s'] >= 0.30]))
+#+end_src
+
+#+ATTR_HTML: :class numbers
+| Capital share    | Stock test | Flow test |
+|------------------+------------+-----------|
+| $0.30$           |         38 |        69 |
+| $1/3$            |         53 |        76 |
+| $0.40$           |         65 |        78 |
+| country-specific |         71 |        79 |
+
+The table gives the number of countries in under-accumulation, out of 79.
+The verdict of the stock test is very sensitive to the capital share: with
+$0.30$, it classifies only half of the countries in under-accumulation. The
+flow test is much more robust, because the investment rate is usually well
+below all these values: only the countries that invest more than 30% of
+their income, such as China, Japan, Korea or Singapore, change sides when
+the capital share is lowered to $0.30$.
+
+\\
+
+These are precisely the countries for which the verdict is disputed.
+Applying the criterion of Abel et al. (1989) with national accounts that
+better separate the income of the self-employed, and removing from capital
+income land rents, which are very high in Japan and Korea, Geerolf (2018)
+concludes that these two countries have over-accumulated, and that the
+criterion is not met by any advanced economy. The flow test is more robust
+than the stock test, but it is no more robust than the measurement of the
+capital share on which it rests.
+
+* Conclusion
+
+The flow test depends neither on the measurement of capital, nor on the
+steady-state assumption, nor on the choice of an interest rate. With the PWT
+data, it concludes that the economies of our sample did not save too much
+between 1960 and 2023, by a wide margin for most of them. For the economies
+that invest the most, such as Japan or Korea, the verdict depends, however,
+on how the reward of accumulated capital is isolated in income.
+
+\\
+
+Should we conclude that they ought to save more? Not necessarily. Raising
+the saving rate towards the golden rule increases long-run consumption, but
+reduces it first: present generations would pay for future generations. For
+the United States, raising the saving rate to the capital share would
+increase long-run consumption by 12%, but would reduce it immediately by
+21%, and it would take 23 years to get back to the initial level
+([[ex-cout][exercise 3]]). The golden rule says nothing about this trade-off
+between generations. In the Ramsey model, where saving results from the
+choices of households that prefer the present, the optimal steady state lies
+below the golden rule: this is the /modified/ golden rule, where the net
+return on capital exceeds the growth rate. The under-accumulation revealed by
+the data is therefore not an anomaly. Over-accumulation, on the other hand,
+would be one, which is why it matters to be able to rule it out.
+
+* Exercises
+:PROPERTIES:
+:CUSTOM_ID: exercices
+:END:
+
+#+NAME: ex-phelps
+#+BEGIN_exercice
+We no longer assume a Cobb-Douglas production function. Show that at the
+golden rule, the saving rate equals the capital share of income,
+\(\pi(\hat k) = f'(\hat k)\hat k/f(\hat k)\). Then show that at the steady
+state, \(r^{\star} > g\) if and only if \(s < \pi(\hat k^{\star})\). Is the
+flow test still valid?
+#+END_exercice
+
+#+ATTR_HTML: :class corrige
+#+BEGIN_details
+#+BEGIN_summary
+Solution
+#+END_summary
+At the steady state, \(s = (g + \delta)\hat k^{\star}/f(\hat k^{\star})\). At
+the golden rule, \(g + \delta = f'(\hat k_{\mathrm{gold}})\), hence
+\(s_{\mathrm{gold}} = f'(\hat k_{\mathrm{gold}})\hat k_{\mathrm{gold}}/f(\hat k_{\mathrm{gold}}) = \pi(\hat k_{\mathrm{gold}})\).
+More generally, at the steady state,
+\begin{equation*}
+\pi(\hat k^{\star}) - s = \frac{\hat k^{\star}}{f(\hat k^{\star})}\bigl(f'(\hat k^{\star}) - (g + \delta)\bigr)
+= \frac{\hat k^{\star}}{f(\hat k^{\star})}\,(r^{\star} - g)
+\end{equation*}
+which has the sign of \(r^{\star} - g\). The flow test therefore remains
+valid, provided the investment rate is compared with the capital share
+actually observed, $\pi(\hat k^{\star})$. This is what the test on data does,
+since the capital share is measured there rather than derived from a
+production function. This result, which does not depend on the form of the
+production function, is due to Phelps (1961). With a CES function, the
+capital share varies with capital (see the note on
+[[https://stephane-adjemian.fr/en/posts/properties-of-the-ces-production-function/][the CES production function]]): the golden rule saving rate is then the
+capital share evaluated at $\hat k_{\mathrm{gold}}$, not a constant.
+#+END_details
+
+#+NAME: ex-repas-gratuit
+#+BEGIN_exercice
+A Cobb-Douglas economy is at its steady state with a saving rate
+\(s > \alpha\). At date $0$, the saving rate is brought back to $\alpha$.
+Show that consumption per effective worker is then higher, at every date
+\(t \geq 0\), than its initial value $\hat c^{\star}$. You may write
+\(\hat c = f(\hat k) - (g + \delta)\hat k - \dot{\hat k}\).
+#+END_exercice
+
+#+ATTR_HTML: :class corrige
+#+BEGIN_details
+#+BEGIN_summary
+Solution
+#+END_summary
+Since \(\dot{\hat k} = s f(\hat k) - (g + \delta)\hat k\), consumption reads
+\(\hat c = (1 - s)f(\hat k) = f(\hat k) - (g + \delta)\hat k - \dot{\hat k}\).
+After the fall in the saving rate, capital decreases monotonically from the
+former steady state $\hat k^{\star}$ towards $\hat k_{\mathrm{gold}}$, which
+is lower. On the interval \([\hat k_{\mathrm{gold}}, \hat k^{\star}]\), the
+function \(\varphi(\hat k) = f(\hat k) - (g + \delta)\hat k\) is decreasing,
+since \(f'(\hat k) \leq f'(\hat k_{\mathrm{gold}}) = g + \delta\): it is
+therefore greater than \(\varphi(\hat k^{\star}) = \hat c^{\star}\) along the
+transition. Since moreover \(\dot{\hat k} < 0\), we get
+\(\hat c(t) = \varphi(\hat k(t)) - \dot{\hat k}(t) > \hat c^{\star}\) for all
+\(t \geq 0\). In over-accumulation, saving less raises consumption from date
+$0$ onwards and forever: no generation loses. This is what makes
+over-accumulation an inefficient situation, and not a mere choice between
+generations.
+#+END_details
+
+#+NAME: ex-cout
+#+BEGIN_exercice
+A Cobb-Douglas economy is at its steady state with a saving rate
+\(s < \alpha\). At date $0$, the saving rate is raised to $\alpha$.
+1. Compute the ratio of long-run consumption to initial consumption, then
+   the fall in consumption at date $0$.
+2. Using the exact solution of the Solow equation, compute the date at which
+   consumption gets back to its initial level.
+3. Compute the numerical values for the United States, with the values of
+   the table in the section on [[#tests][the tests]].
+#+END_exercice
+
+#+ATTR_HTML: :class corrige
+#+BEGIN_details
+#+BEGIN_summary
+Solution
+#+END_summary
+At the steady state, \(\hat c^{\star}(s) = (1 - s)\bigl(s/(g + \delta)\bigr)^{\alpha/(1 - \alpha)}\),
+hence the ratio
+\begin{equation*}
+\frac{\hat c^{\star}(\alpha)}{\hat c^{\star}(s)} = \frac{1 - \alpha}{1 - s}\left(\frac{\alpha}{s}\right)^{\frac{\alpha}{1 - \alpha}}
+\end{equation*}
+At date $0$, capital has not moved yet, nor has output: consumption goes
+from \((1 - s)\hat y^{\star}\) to \((1 - \alpha)\hat y^{\star}\), and is
+therefore multiplied by \((1 - \alpha)/(1 - s) < 1\). Afterwards,
+consumption is \((1 - \alpha)\hat k(t)^{\alpha}\), and gets back to its
+initial level when \(\hat k(t)^{\alpha} = \hat k^{\star\alpha}(1 - s)/(1 - \alpha)\).
+Denoting \(z = \hat k^{1 - \alpha}\), the exact solution reads
+\(z(t) = z_{\mathrm{gold}} + (z_0 - z_{\mathrm{gold}})e^{-(1 - \alpha)(g + \delta)t}\),
+with \(z_0 = s/(g + \delta)\) and \(z_{\mathrm{gold}} = \alpha/(g + \delta)\).
+The date we are looking for is therefore
+\begin{equation*}
+t_1 = -\frac{1}{(1 - \alpha)(g + \delta)}\log\frac{z_1 - z_{\mathrm{gold}}}{z_0 - z_{\mathrm{gold}}},
+\quad\text{where}\quad
+z_1 = z_0\left(\frac{1 - s}{1 - \alpha}\right)^{\frac{1 - \alpha}{\alpha}}
+\end{equation*}
+
+#+begin_src python :session regle-d-or-en :exports code :results none
+  a, s_us, g_us, d_us = countries.loc['USA', ['alpha', 's', 'g', 'delta']]
+  gain = (1 - a)/(1 - s_us)*(a/s_us)**(a/(1 - a))
+  shock = (1 - a)/(1 - s_us)
+  z0, z_gold = s_us/(g_us + d_us), a/(g_us + d_us)
+  z1 = z0*((1 - s_us)/(1 - a))**((1 - a)/a)
+  t1 = -np.log((z1 - z_gold)/(z0 - z_gold))/((1 - a)*(g_us + d_us))
+  print(gain, shock, t1)
+#+end_src
+
+For the United States, long-run consumption would rise by 12%, but
+consumption would fall by 21% at date $0$, and would get back to its initial
+level only after 23 years. A whole generation would consume less than if the
+saving rate had not changed.
+#+END_details
+
+#+NAME: ex-duree
+#+BEGIN_exercice
+In the simulation of the section on [[#flux][the flow reading]], the economy
+starts from \(\hat k(0) = 2\hat k_{\mathrm{gold}}\) with \(s < \alpha\). Show
+that \(r(t) < g\) if and only if \(\hat k(t) > \hat k_{\mathrm{gold}}\), then
+compute the date $T$ at which the net return on capital catches up with the
+growth rate.
+#+END_exercice
+
+#+ATTR_HTML: :class corrige
+#+BEGIN_details
+#+BEGIN_summary
+Solution
+#+END_summary
+Since $f'$ is decreasing, \(r(t) = f'(\hat k(t)) - \delta < g = f'(\hat k_{\mathrm{gold}}) - \delta\)
+if and only if \(\hat k(t) > \hat k_{\mathrm{gold}}\). Capital decreases
+monotonically towards \(\hat k^{\star} < \hat k_{\mathrm{gold}}\): it goes
+through $\hat k_{\mathrm{gold}}$ only once. With \(z = \hat k^{1 - \alpha}\),
+\(z(t) = z^{\star} + (z_0 - z^{\star})e^{-(1 - \alpha)(g + \delta)t}\), where
+\(z^{\star} = s/(g + \delta)\), \(z_{\mathrm{gold}} = \alpha/(g + \delta)\) and
+\(z_0 = 2^{1 - \alpha}z_{\mathrm{gold}}\). The date $T$ satisfies
+\(z(T) = z_{\mathrm{gold}}\), that is
+\begin{equation*}
+T = -\frac{1}{(1 - \alpha)(g + \delta)}\log\frac{z_{\mathrm{gold}} - z^{\star}}{z_0 - z^{\star}}
+= -\frac{1}{(1 - \alpha)(g + \delta)}\log\frac{\alpha - s}{2^{1 - \alpha}\alpha - s}
+\end{equation*}
+This is the formula used in the text: with \(\alpha = 1/3\), \(s = 0.2\),
+\(g = 0.03\) and \(\delta = 0.04\), we find \(T \approx 19.4\) years. The
+duration depends on $n$, $x$ and $\delta$ only through the speed
+\((1 - \alpha)(g + \delta)\) of the transition.
+#+END_details
+
+* References
+
+The golden rule, and the fact that it equates the saving rate and the
+capital share for any production function, are due to Phelps, E. (1961),
+"The Golden Rule of Accumulation: A Fable for Growthmen", /American Economic
+Review/, 51(4), 638-643. The criterion comparing capital income with
+investment, and its justification under uncertainty, are due to Abel, A.,
+Mankiw, N. G., Summers, L. and Zeckhauser, R. (1989), "Assessing Dynamic
+Efficiency: Theory and Evidence", /Review of Economic Studies/, 56(1), 1-19.
+They conclude that the United States and six other large OECD countries are
+dynamically efficient. Geerolf, F. (2018), "Reassessing Dynamic Efficiency",
+working paper, UCLA, revisits this verdict with more recent data. On the
+measurement of the labour share, see Gollin, D. (2002), "Getting Income
+Shares Right", /Journal of Political Economy/, 110(2), 458-474. The returns
+on US equities and riskless securities are taken from Mehra, R. and
+Prescott, E. (1985), "The Equity Premium: A Puzzle", /Journal of Monetary
+Economics/, 15(2), 145-161.
+
+\\
+
+The data come from version 11.0 of the Penn World Tables (Groningen Growth
+and Development Centre, 2025, [[https://doi.org/10.34894/FABVLR][doi:10.34894/FABVLR]]), described in Feenstra,
+R., Inklaar, R. and Timmer, M. (2015), "The Next Generation of the Penn World
+Table", /American Economic Review/, 105(10), 3150-3182. On the Solow model
+itself, see the notes [[https://stephane-adjemian.fr/en/posts/the-solow-model/][on the Solow model]] and
+[[https://stephane-adjemian.fr/en/posts/simulating-the-solow-model/][on its simulation]].
+
+\\
+\\
+\\

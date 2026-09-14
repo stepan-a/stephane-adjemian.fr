@@ -45,6 +45,8 @@
 
 - [[./the-kalman-filter][The Kalman filter and the Hodrick-Prescott filter]]
 
+- [[./the-golden-rule-and-the-data][The golden rule and the data]]
+
 \\
 \\
 \\

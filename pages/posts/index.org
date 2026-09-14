@@ -45,6 +45,8 @@
 
 - [[./filtre-de-kalman][Le filtre de Kalman et le filtre de Hodrick-Prescott]]
 
+- [[./la-regle-d-or-confrontee-aux-donnees][La règle d'or confrontée aux données]]
+
 \\
 \\
 \\
