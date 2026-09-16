@@ -2,6 +2,11 @@
 # voir le Makefile.
 .build/
 
+# Sauvegardes automatiques d'Emacs, laissées dans le répertoire d'une note par
+# l'exécution des blocs (org-babel.sh).
+blog/*/#*#
+blog-en/*/#*#
+
 pages/posts/.ltx/*
 
 blog/representation-ma-du-processus-ar2/.ltx/*
