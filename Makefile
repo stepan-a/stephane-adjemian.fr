@@ -30,7 +30,8 @@ NOTES_FR := representation-ma-du-processus-ar2 \
             biais-de-l-estimateur-mco-d-un-processus-ar1 \
             filtre-de-kalman \
             la-regle-d-or-confrontee-aux-donnees \
-            vitesses-de-convergence-propres-a-chaque-pays
+            vitesses-de-convergence-propres-a-chaque-pays \
+            vitesses-de-convergence-en-panel
 NOTES_EN := properties-of-the-ces-production-function ma-representation-of-an-ar2-process \
             plotting-a-gdp-time-series mankiw-romer-weil-1992-data simulating-the-solow-model \
             the-solow-model the-solow-model-in-discrete-time first-order-differential-equations \
@@ -38,7 +39,8 @@ NOTES_EN := properties-of-the-ces-production-function ma-representation-of-an-ar
             ols-bias-in-an-ar1-process \
             the-kalman-filter \
             the-golden-rule-and-the-data \
-            country-specific-convergence-speeds
+            country-specific-convergence-speeds \
+            convergence-speeds-in-a-panel
 
 # Notes with Python blocks, executed by babel before the export.
 CODE_FR := $(filter-out representation-ma-du-processus-ar2 fonction-de-production-ces,$(NOTES_FR))

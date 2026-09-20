@@ -49,6 +49,8 @@
 
 - [[./country-specific-convergence-speeds][Country-specific convergence speeds]]
 
+- [[./convergence-speeds-in-a-panel][Convergence speeds in a panel]]
+
 \\
 \\
 \\

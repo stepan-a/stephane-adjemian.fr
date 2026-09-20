@@ -721,8 +721,8 @@ pays a sa propre vitesse, sans lien avec le modèle, Lee, Pesaran et Smith
 (1997) trouvent des vitesses moyennes de l'ordre de 30\nbsp{}% par an, très
 imprécises. La structure \(\beta_i = (1-\alpha)(n_i+x+\delta_i)\) se situe
 entre ces deux extrêmes\nbsp{}: elle autorise des vitesses différentes, mais
-les relie à un seul paramètre. Son estimation en panel fera l'objet d'une
-prochaine note.
+les relie à un seul paramètre. Son estimation en panel fait l'objet de
+[[https://stephane-adjemian.fr/posts/vitesses-de-convergence-en-panel/][la note suivante]].
 
 * Conclusion
 

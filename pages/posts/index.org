@@ -49,6 +49,8 @@
 
 - [[./vitesses-de-convergence-propres-a-chaque-pays][Des vitesses de convergence propres à chaque pays]]
 
+- [[./vitesses-de-convergence-en-panel][Les vitesses de convergence en panel]]
+
 \\
 \\
 \\

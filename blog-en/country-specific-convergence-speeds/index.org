@@ -703,7 +703,8 @@ its own speed, unrelated to the model, Lee, Pesaran and Smith (1997) find
 average speeds of the order of 30% per year, very imprecisely estimated. The
 structure \(\beta_i = (1-\alpha)(n_i+x+\delta_i)\) lies between these two
 extremes: it allows speeds to differ, but ties them to a single parameter.
-Estimating it on a panel will be the subject of a forthcoming note.
+Estimating it on a panel is the subject of
+[[https://stephane-adjemian.fr/en/posts/convergence-speeds-in-a-panel/][the next note]].
 
 * Conclusion
 
