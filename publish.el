@@ -94,6 +94,56 @@
        (replace-regexp-in-string "</head>" (concat links "</head>") output t t)))
     (_ output)))
 
+(defun sa/blog-copy-code (output _backend info)
+  "Final-output filter: a button copying each code block to the clipboard.
+The markup is added client side, to the <pre> elements that hold a <code>,
+which are exactly the source blocks rewritten by `sa/html-python-code'."
+  (pcase (sa/blog-note info)
+    (`(,lang ,_ ,_)
+     (let* ((copier (if (equal lang "fr") "copier" "copy"))
+            (copie (if (equal lang "fr") "copié" "copied"))
+            (script
+             (format "<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('pre > code').forEach(function (code) {
+    var pre = code.parentNode, box = document.createElement('div');
+    box.className = 'copie-boite';
+    pre.parentNode.insertBefore(box, pre);
+    box.appendChild(pre);
+    var bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'copie-bouton';
+    bouton.textContent = '%s';
+    bouton.addEventListener('click', function () {
+      var fini = function () {
+        bouton.textContent = '%s';
+        bouton.classList.add('fait');
+        setTimeout(function () {
+          bouton.textContent = '%s';
+          bouton.classList.remove('fait');
+        }, 1500);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code.innerText).then(fini);
+      } else {
+        var zone = document.createElement('textarea');
+        zone.value = code.innerText;
+        zone.setAttribute('readonly', '');
+        zone.style.position = 'fixed';
+        zone.style.left = '-9999px';
+        document.body.appendChild(zone);
+        zone.select();
+        try { document.execCommand('copy'); fini(); } catch (e) { }
+        document.body.removeChild(zone);
+      }
+    });
+    box.appendChild(bouton);
+  });
+});
+</script>\n" copier copie copier)))
+       (replace-regexp-in-string "</body>" (concat script "</body>") output t t)))
+    (_ output)))
+
 (defun sa/html-python-code (text _backend _info)
   "Src-block filter: Python blocks as <pre><code class=\"language-python\">.
 This is the markup that highlight.js colours; the code itself is escaped, so
@@ -269,7 +319,7 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
            :html-postamble ,sa/blog-postamble
-           :filter-final-output (sa/blog-head-alternates)
+           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code)
            :filter-src-block (sa/html-python-code)
            )
           ;; English edition of the notes: same options, published under /en/posts/.
@@ -286,7 +336,7 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
            :html-postamble ,sa/blog-postamble
-           :filter-final-output (sa/blog-head-alternates)
+           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code)
            :filter-src-block (sa/html-python-code)
            )
           ;; For static files (untouched by emacs)
