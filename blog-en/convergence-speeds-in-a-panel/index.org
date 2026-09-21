@@ -2390,11 +2390,23 @@ and the constant disappears with the centring,
 \begin{equation*}
 \hat\rho - 1 = \frac{\sum_i\sum_t \tilde x_{i,t}\,\tilde\varepsilon_{i,t}}{\sum_i\sum_t \tilde x_{i,t}^2}
 \end{equation*}
-Divide top and bottom by the number of countries. Countries being independent,
-the law of large numbers gives each sum a limit, the expectation of one term,
-and the ratio converges to the ratio of the limits. Careful: this is a limit in
-probability as the number of countries grows, at fixed $T$, and not the
-expectation of \(\hat\rho\), which is not the ratio of the expectations.
+Divide top and bottom by the number of countries. Each sum becomes an average
+of independent, identically distributed terms, one per country. Those terms are
+quadratic forms in shocks of finite variance, hence have a finite expectation:
+the law of large numbers applies separately to the numerator and to the
+denominator, and each converges in probability to the expectation of one term.
+The latter limit being strictly positive, Slutsky's lemma licenses the passage
+to the ratio.
+
+Two precautions about that step. First, for an independent and identically
+distributed sequence, the existence of the expectation is enough for the law of
+large numbers. The elementary proof, through Chebyshev's inequality — the
+variance of an average of $N$ independent terms is that of one term divided by
+$N$, and so tends to zero — is perfectly valid, but it additionally requires
+shocks with a finite fourth moment, which the statement does not assume.
+Second, this really is a limit in probability as the number of countries grows,
+at fixed $T$, and not the expectation of \(\hat\rho\), which is not the ratio
+of the expectations.
 
 *The numerator.* We have
 \(\sum_t \tilde x_t\tilde\varepsilon_t = \sum_t x_t\varepsilon_t - T\bar x\bar\varepsilon\).

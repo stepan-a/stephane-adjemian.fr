@@ -2445,11 +2445,23 @@ constante disparaît au centrage,
 \begin{equation*}
 \hat\rho - 1 = \frac{\sum_i\sum_t \tilde x_{i,t}\,\tilde\varepsilon_{i,t}}{\sum_i\sum_t \tilde x_{i,t}^2}
 \end{equation*}
-Divisons haut et bas par le nombre de pays. Les pays étant indépendants, la loi
-des grands nombres donne à chaque somme une limite, l'espérance d'un terme, et
-le rapport converge vers le rapport des limites. Attention\nbsp{}: c'est une
-limite en probabilité quand le nombre de pays grandit, à $T$ fixé, et non
-l'espérance de \(\hat\rho\), qui n'est pas le rapport des espérances.
+Divisons haut et bas par le nombre de pays. Chaque somme devient une moyenne de
+termes indépendants et de même loi, un par pays. Ces termes sont des formes
+quadratiques en des chocs de variance finie, donc d'espérance finie\nbsp{}: la
+loi des grands nombres s'applique séparément au numérateur et au dénominateur,
+et chacun converge en probabilité vers l'espérance d'un terme. Celle du
+dénominateur étant strictement positive, le lemme de Slutsky autorise le
+passage au rapport.
+
+Deux précautions sur cette étape. D'abord, pour une suite indépendante et de
+même loi, l'existence de l'espérance suffit à la loi des grands nombres. La
+démonstration élémentaire, par l'inégalité de Bienaymé-Tchebychev — la variance
+d'une moyenne de $N$ termes indépendants vaut celle d'un terme divisée par $N$,
+et tend donc vers zéro — est parfaitement valable, mais elle exige en plus des
+chocs de moment d'ordre quatre fini, ce que l'énoncé ne suppose pas. Ensuite,
+c'est bien une limite en probabilité quand le nombre de pays grandit, à $T$
+fixé, et non l'espérance de \(\hat\rho\), qui n'est pas le rapport des
+espérances.
 
 *Le numérateur.* On a
 \(\sum_t \tilde x_t\tilde\varepsilon_t = \sum_t x_t\varepsilon_t - T\bar x\bar\varepsilon\).
