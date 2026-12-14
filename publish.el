@@ -58,26 +58,68 @@
           ((and (equal parent "blog-en") (rassoc slug sa/blog-slugs))
            (list "en" (car (rassoc slug sa/blog-slugs)) slug)))))
 
-(defun sa/blog-preamble (info)
-  "Title, the two emoji links and, when the twin exists, the language switch."
-  (let* ((spec (org-html-format-spec info))
-         (note (sa/blog-note info))
-         (switch
-          (pcase note
-            (`("fr" ,_ ,en)
-             (if (sa/blog-translated-p en)
-                 (format ",\n<li style=\"display: inline;\"><a href=\"/en/posts/%s/?lang=en\" lang=\"en\" hreflang=\"en\">English</a></li>" en)
-               ""))
-            (`("en" ,fr ,_)
-             (format ",\n<li style=\"display: inline;\"><a href=\"/posts/%s/?lang=fr\" lang=\"fr\" hreflang=\"fr\">Français</a></li>" fr))
-            (_ ""))))
+(defun sa/page-place (info)
+  "Return (LANG SECTION) for the page or note being exported.
+LANG is \"fr\" or \"en\", SECTION one of teaching, research, notes or nil (home)."
+  (let* ((file (plist-get info :input-file))
+         (rel (if file (file-relative-name file sa/root) "")))
+    (cond ((string-prefix-p "blog-en/" rel) '("en" notes))
+          ((string-prefix-p "blog/" rel) '("fr" notes))
+          ((string-prefix-p "pages/en/posts/" rel) '("en" notes))
+          ((string-prefix-p "pages/posts/" rel) '("fr" notes))
+          ((string-prefix-p "pages/teaching/" rel) '("fr" teaching))
+          ((string-prefix-p "pages/research/" rel) '("fr" research))
+          (t '("fr" nil)))))
+
+(defun sa/page-switch (info)
+  "Href, language and label of the link to the other edition, or nil."
+  (let ((rel (file-relative-name (plist-get info :input-file) sa/root)))
+    (pcase (sa/blog-note info)
+      (`("fr" ,_ ,en)
+       (and (sa/blog-translated-p en)
+            (list (format "/en/posts/%s/?lang=en" en) "en" "English")))
+      (`("en" ,fr ,_)
+       (list (format "/posts/%s/?lang=fr" fr) "fr" "Français"))
+      (_ (cond ((equal rel "pages/posts/index.org") '("/en/posts/?lang=en" "en" "English"))
+               ((equal rel "pages/en/posts/index.org") '("/posts/?lang=fr" "fr" "Français")))))))
+
+(defun sa/site-header (info)
+  "Header shared by every page: the name, the sections and the language switch."
+  (pcase-let* ((`(,lang ,section) (sa/page-place info))
+               (switch (sa/page-switch info))
+               (labels (if (equal lang "en")
+                           '((teaching "/teaching/" "Teaching")
+                             (research "/research/" "Research")
+                             (notes "/en/posts/" "Notes"))
+                         '((teaching "/teaching/" "Enseignement")
+                           (research "/research/" "Recherche")
+                           (notes "/posts/" "Notes")))))
     (concat
+     "<header class=\"site-header\">\n<div class=\"site-header-inner\">\n"
+     "<a class=\"site-name\" href=\"/\">Stéphane Adjemian</a>\n"
+     (format "<nav aria-label=\"%s\">\n" (if (equal lang "en") "Main navigation" "Navigation principale"))
+     (mapconcat (lambda (l)
+                  (format "<a href=\"%s\"%s>%s</a>\n" (nth 1 l)
+                          (if (eq (car l) section) " aria-current=\"page\"" "")
+                          (nth 2 l)))
+                labels "")
+     (if switch
+         (format "<a class=\"site-lang\" href=\"%s\" lang=\"%s\" hreflang=\"%s\">%s</a>\n"
+                 (nth 0 switch) (nth 1 switch) (nth 1 switch) (nth 2 switch))
+       "")
+     "</nav>\n</div>\n</header>\n")))
+
+(defun sa/blog-preamble (info)
+  "Site header, then the title of the note and its metadata line."
+  (let* ((spec (org-html-format-spec info))
+         (en (equal (car (sa/blog-note info)) "en")))
+    (concat
+     (sa/site-header info)
+     "<div class=\"note-head\">\n"
      (format-spec "<h1 class=\"title\">%t</h1>\n" spec)
-     "<ul style=\"text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;\">\n"
-     "{<li style=\"display: inline;\"><a href=\"../\"><span style='font-size:25px;'>&#9757;</span></a></li>,\n"
-     "<li style=\"display: inline;\"><a href=\"./index.org\" target=\"_blank\"><span style='font-size:25px;'>&#9760;</span></a></li>"
-     switch
-     "}\n</ul>\n<br/>\n<br/>\n")))
+     (format-spec "<p class=\"note-meta\">%d" spec)
+     (format " · <a href=\"./index.org\">%s</a>" (if en "Org source" "Source org"))
+     "</p>\n</div>\n")))
 
 (defun sa/blog-head-alternates (output _backend info)
   "Final-output filter: canonical link and, when both editions exist, hreflang alternates."
@@ -210,42 +252,17 @@ Header always merge Vary Accept-Language
           (insert (sa/htaccess-text (nth 1 spec) (nth 2 spec) (nth 3 spec))))
         (message "Wrote %s (%d redirect rules)" file (length (nth 3 spec)))))))
 
-(defconst sa/blog-postamble "<br/><br/><br/><hr/>
-<footer>
-  <div class=\"copyright-container-and-source\">
-    <div class=\"copyright\">
-      <ul style=\"text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;\">
-        %a, %d <br/>
-        %e <br/>
-      </ul>
-    </div>
-    <div class=\"generated\">
-    <ul style=\"text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;\">
-      Created with %c on <a href=\"https://www.gnu.org\">GNU</a>/<a href=\"https://www.kernel.org/\">Linux</a>
-    </ul>
-    <div class=\"source\">
-    <ul style=\"text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;\">
-      Org source for this post is available <a href=\"./index.org\" target=\"_blank\">here</a>
-    </ul>
-    </div>
-    <div class=\"cc-badge\">
-      <ul style=\"text-align:center; margin:0; padding:0;\">
-        <a rel=\"license\" href=\"https://creativecommons.org/share-your-work/public-domain/cc0/\">
-          <img style=\"text-align:center;\", src=\"https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/cc-zero.svg\"/>
-        </a>
-      </ul>
-    </div>
-    <div class=\"source-repo\">
-      <ul style=\"text-align:center; margin:0; padding:0;\">
-        <a href=\"https://github.com/stepan-a/stephane-adjemian.fr\" title=\"stephane-adjemian.fr\">
-          <i class=\"fab fa-github fa-lg\"></i>
-        </a>
-      </ul>
-    </div>
-  </div>
-</footer>
-<hr/>"
-  "Postamble shared by the French and English notes.")
+(defun sa/site-footer (info)
+  "Footer shared by every page: licence and sources."
+  (let ((en (equal (car (sa/page-place info)) "en")))
+    (concat
+     "<footer class=\"site-footer\">\n<div class=\"site-footer-inner\">\n"
+     (format "<span>%s <a rel=\"license\" href=\"https://creativecommons.org/share-your-work/public-domain/cc0/\">CC0</a></span>\n"
+             (if en "Texts under the" "Textes sous licence"))
+     (format "<span>%s <a href=\"https://www.gnu.org/software/emacs/\">Emacs</a> %s <a href=\"https://orgmode.org\">Org</a> · <a href=\"https://github.com/stepan-a/stephane-adjemian.fr\">%s</a></span>\n"
+             (if en "Made with" "Fait avec") (if en "and" "et")
+             (if en "Sources on GitHub" "Sources sur GitHub"))
+     "</div>\n</footer>\n")))
 
 (use-package ox-publish
   :init
@@ -303,8 +320,8 @@ Header always merge Vary Accept-Language
            :html-head nil
            :html-head-include-default-style nil
            :html-head-include-scripts nil
-           :html-preamble nil
-           :html-postamble nil
+           :html-preamble sa/site-header
+           :html-postamble sa/site-footer
            )
           ("blog"
            :base-directory "./blog"
@@ -318,7 +335,7 @@ Header always merge Vary Accept-Language
            :html-head-include-default-style nil
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
-           :html-postamble ,sa/blog-postamble
+           :html-postamble sa/site-footer
            :filter-final-output (sa/blog-head-alternates sa/blog-copy-code)
            :filter-src-block (sa/html-python-code)
            )
@@ -335,7 +352,7 @@ Header always merge Vary Accept-Language
            :html-head-include-default-style nil
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
-           :html-postamble ,sa/blog-postamble
+           :html-postamble sa/site-footer
            :filter-final-output (sa/blog-head-alternates sa/blog-copy-code)
            :filter-src-block (sa/html-python-code)
            )

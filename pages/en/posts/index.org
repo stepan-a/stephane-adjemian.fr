@@ -1,4 +1,4 @@
-#+TITLE:     Stéphane Adjemian
+#+TITLE: Notes
 #+AUTHOR:    Stéphane Adjemian
 #+EMAIL:     stepan@adjemian.eu
 #+LANGUAGE:  en-GB
@@ -8,20 +8,6 @@
 #+HTML_HEAD: <link rel="alternate" hreflang="fr" href="https://stephane-adjemian.fr/posts/" />
 #+HTML_HEAD: <link rel="alternate" hreflang="en" href="https://stephane-adjemian.fr/en/posts/" />
 #+HTML_HEAD: <link rel="alternate" hreflang="x-default" href="https://stephane-adjemian.fr/en/posts/" />
-
-#+BEGIN_EXPORT html
-<ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
-  {<li style="display: inline;"><a href="../../">Home</a></li>,
-  <li style="display: inline;"><a href="../../teaching">Teaching</a></li>,
-  <li style="display: inline;"><a href="../../research">Research</a></li>,
-  <li style="display: inline;"><a href="./"><span style="text-decoration: underline;">Posts</span></a></li>,
-  <li style="display: inline;"><a href="../../posts/?lang=fr" lang="fr" hreflang="fr">Français</a></li>}
-</ul>
-#+END_EXPORT
-
-\\
-\\
-\\
 
 - [[./simulating-the-solow-model][Simulating the Solow model]]
 

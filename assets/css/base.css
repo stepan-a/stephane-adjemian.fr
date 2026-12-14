@@ -1,0 +1,522 @@
+/*
+** Feuille commune aux pages et aux notes (importée par stylesheet.css et
+** stylesheet-blog.css) : polices, couleurs, typographie, en-tête et pied de
+** page produits par publish.el (sa/site-header, sa/blog-preamble,
+** sa/site-footer), et éléments produits par l'export HTML d'Org.
+**
+** Copyright © 2018 Diego Vicente
+** Copyright © 2020, 2022, 2026 Stéphane Adjemian.
+*/
+
+/* Polices hébergées avec le site (licence OFL, voir fonts/OFL-*.txt) :
+   Source Serif 4 pour le texte et les titres, Inter pour la navigation et
+   les métadonnées, Roboto Mono pour le code. Polices variables, découpées
+   par alphabet comme les sert Google Fonts. */
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: italic;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/source-serif-4-italic-greek.woff2) format("woff2");
+    unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: italic;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/source-serif-4-italic-latin-ext.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: italic;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/source-serif-4-italic-latin.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/source-serif-4-normal-greek.woff2) format("woff2");
+    unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/source-serif-4-normal-latin-ext.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/source-serif-4-normal-latin.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/inter-normal-greek.woff2) format("woff2");
+    unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/inter-normal-latin-ext.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/inter-normal-latin.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Roboto Mono";
+    font-style: normal;
+    font-weight: normal;
+    font-display: swap;
+    src: url(../fonts/RobotoMono-Regular.ttf) format("truetype");
+}
+@font-face {
+    font-family: "Roboto Mono";
+    font-style: normal;
+    font-weight: bold;
+    font-display: swap;
+    src: url(../fonts/RobotoMono-Bold.ttf) format("truetype");
+}
+@font-face {
+    font-family: "Roboto Mono";
+    font-style: italic;
+    font-weight: normal;
+    font-display: swap;
+    src: url(../fonts/RobotoMono-Italic.ttf) format("truetype");
+}
+@font-face {
+    font-family: "Roboto Mono";
+    font-style: italic;
+    font-weight: bold;
+    font-display: swap;
+    src: url(../fonts/RobotoMono-BoldItalic.ttf) format("truetype");
+}
+
+:root {
+    --fond: #FBFAF7;
+    --encre: #1F2328;
+    --encre-douce: #3B4048;
+    --discret: #6B7079;      /* 4,8:1 sur le fond */
+    --filet: #E7E3DA;
+    --accent: #1F6F6B;       /* 5,9:1 sur le fond */
+    --accent-fonce: #134E4B;
+    --accent-pale: #B9D3D1;
+    --fond-code: #F2EFE8;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Roboto Mono", ui-monospace, monospace;
+    --colonne: 46rem;        /* largeur du texte */
+    --large: 65rem;          /* largeur de l'en-tête, du pied et de l'accueil */
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    background-color: var(--fond);
+    color: var(--encre);
+    font-family: var(--serif);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-size: 1.1875rem;
+    line-height: 1.65;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+}
+
+/* En-tête : le nom, les sections, la langue. */
+.site-header {
+    border-bottom: 1px solid var(--filet);
+}
+.site-header-inner {
+    max-width: var(--large);
+    margin: 0 auto;
+    padding: 1.1rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 2rem;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--sans);
+}
+.site-name {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--encre);
+    text-decoration: none;
+}
+.site-name:hover {
+    color: var(--accent);
+}
+.site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.75rem;
+    font-size: 0.9375rem;
+}
+.site-header nav a {
+    color: #4A4F57;
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+}
+.site-header nav a:hover {
+    color: var(--encre);
+    border-bottom-color: var(--filet);
+}
+.site-header nav a[aria-current="page"] {
+    color: var(--encre);
+    font-weight: 500;
+    border-bottom-color: var(--accent);
+}
+.site-header nav .site-lang {
+    color: var(--accent);
+}
+
+/* Colonne de texte. Org place le titre des pages dans #content ; celui des
+   notes est dans le préambule (.note-head). */
+#content,
+.note-head {
+    max-width: var(--colonne);
+    margin: 0 auto;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+#content {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+}
+
+/* Titres */
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--serif);
+    font-weight: 600;
+    color: var(--encre);
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+}
+h1, .title {
+    font-size: 2.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.5rem;
+}
+h2 {
+    font-size: 1.6rem;
+    margin: 2.6rem 0 0.8rem;
+}
+h3 {
+    font-size: 1.3rem;
+    margin: 2rem 0 0.6rem;
+}
+h4, h5, h6 {
+    font-size: 1.1rem;
+    margin: 1.6rem 0 0.5rem;
+}
+
+/* Texte */
+p {
+    margin: 0 0 1.1em;
+}
+ul, ol {
+    margin: 0 0 1.1em;
+    padding-left: 1.4em;
+}
+li {
+    margin-bottom: 0.35em;
+}
+li > p {
+    margin-bottom: 0.4em;
+}
+dt {
+    font-weight: 600;
+}
+b, strong {
+    font-weight: 600;
+}
+small {
+    font-size: 80%;
+}
+sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+}
+sup { top: -0.5em; }
+sub { bottom: -0.25em; }
+abbr[title] {
+    text-decoration: underline dotted;
+}
+hr {
+    border: 0;
+    border-top: 1px solid var(--filet);
+    margin: 2.5em 0;
+}
+blockquote {
+    margin: 1.5em 0;
+    padding: 0 0 0 1.25em;
+    border-left: 2px solid var(--filet);
+    color: var(--encre-douce);
+}
+
+/* Liens */
+a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-pale);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+a:hover {
+    color: var(--accent-fonce);
+    text-decoration-color: currentColor;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Code */
+code, kbd, pre, samp {
+    font-family: var(--mono);
+}
+code {
+    font-size: 0.85em;
+    background-color: var(--fond-code);
+    padding: 0.1em 0.3em;
+    border-radius: 4px;
+}
+pre {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    background-color: var(--fond-code);
+    color: var(--encre);
+    border: 0;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5em 0;
+    overflow-x: auto;
+    white-space: pre;
+}
+/* #content : plus spécifique que la feuille de highlight.js, chargée après
+   celle-ci, qui donne au <code> son propre fond et sa propre marge. */
+pre code,
+#content pre code.hljs {
+    font-size: inherit;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+}
+
+/* Bouton de copie ajouté par sa/blog-copy-code : il habille les blocs de code
+   des notes, et n'apparaît qu'au survol sauf sur les écrans tactiles. */
+.copie-boite {
+    position: relative;
+    /* La marge passe du <pre> à la boîte, pour que le bouton, positionné sur
+       celle-ci, tombe bien dans le coin du bloc et non à côté. */
+    margin: 1.5em 0;
+}
+.copie-boite > pre {
+    margin: 0;
+}
+.copie-boite > .copie-bouton {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.15rem 0.6rem;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    color: var(--discret);
+    background-color: var(--fond);
+    border: 1px solid var(--filet);
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease-in-out;
+}
+.copie-boite:hover > .copie-bouton,
+.copie-boite > .copie-bouton:focus {
+    opacity: 1;
+}
+.copie-boite > .copie-bouton.fait {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+@media (hover: none) {
+    .copie-boite > .copie-bouton { opacity: 1; }
+}
+
+/* Images et figures (div.figure, ou <figure> avec html5-fancy) */
+img {
+    border: 0;
+    max-width: 100%;
+    height: auto;
+}
+figure,
+.figure {
+    margin: 2em auto;
+    padding: 0;
+    max-width: 100%;
+    text-align: center;
+}
+figure img,
+.figure img {
+    display: block;
+    margin: 0 auto;
+}
+figcaption,
+.figure p {
+    margin-top: 0.6em;
+    font-size: 0.9em;
+    font-style: italic;
+    color: var(--discret);
+    text-align: center;
+}
+
+/* Tableaux : un filet sous l'en-tête et au pied du tableau. */
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin: 1.5em auto;
+    font-size: 0.95em;
+    font-variant-numeric: tabular-nums lining-nums;
+    border-bottom: 1px solid var(--discret);
+}
+td, th {
+    padding: 0.3em 1.2em;
+    vertical-align: top;
+}
+thead th {
+    font-weight: 600;
+    border-bottom: 1px solid var(--discret);
+}
+caption {
+    font-size: 0.9em;
+    color: var(--discret);
+    padding-bottom: 0.4em;
+}
+caption.t-above { caption-side: top; }
+caption.t-bottom { caption-side: bottom; }
+th.org-right, th.org-left, th.org-center { text-align: center; }
+td.org-right { text-align: right; }
+td.org-left { text-align: left; }
+td.org-center { text-align: center; }
+
+/* Classes de l'export Org */
+.org-center {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+.org-right { margin-left: auto; margin-right: 0; text-align: right; }
+.org-left { margin-left: 0; margin-right: auto; text-align: left; }
+.underline { text-decoration: underline; }
+p.verse { margin-left: 3%; }
+.footpara { display: inline; }
+.footdef { margin-bottom: 1em; }
+#footnotes {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--filet);
+    font-size: 0.9em;
+}
+#footnotes h2.footnotes {
+    font-size: 1.1rem;
+    margin-top: 0;
+}
+
+/* Corrigés dépliables (blocs details des exercices) */
+details.corrige {
+    margin: 0 0 2rem;
+}
+details.corrige > summary {
+    display: list-item;
+    cursor: pointer;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.25rem 0.9rem;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    background-color: var(--fond-code);
+    border: 1px solid var(--filet);
+    border-radius: 6px;
+}
+details.corrige > summary p {
+    display: inline;
+    margin: 0;
+}
+details.corrige[open] > summary {
+    margin-bottom: 0.8rem;
+}
+
+/* Pied de page */
+.site-footer {
+    margin-top: 3rem;
+    border-top: 1px solid var(--filet);
+}
+.site-footer-inner {
+    max-width: var(--large);
+    margin: 0 auto;
+    padding: 1.5rem 2rem 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    justify-content: space-between;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    color: var(--discret);
+}
+
+/* Téléphones */
+@media (max-width: 640px) {
+    body {
+        font-size: 1.0625rem;
+    }
+    .site-header-inner,
+    .site-footer-inner,
+    #content,
+    .note-head {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+    #content {
+        padding-top: 2rem;
+    }
+    h1, .title {
+        font-size: 2rem;
+    }
+    h2 {
+        font-size: 1.4rem;
+    }
+}

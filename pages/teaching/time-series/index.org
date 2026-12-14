@@ -6,15 +6,3 @@
 #+HTML_HEAD: <link rel="shortcut icon" href="../../favicon.ico" type="image/x-icon">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet.css">
 
-#+BEGIN_EXPORT html
-<ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
-  {<li style="display: inline;"><a href="../../">Accueil</a></li>,
-  <li style="display: inline;"><a href="../"><span style="text-decoration: underline;">Enseignement</span></a></li>, 
-  <li style="display: inline;"><a href="../../research">Recherche</a></li>, 
-  <li style="display: inline;"><a href="../../posts">Notes</a></li>}
-</ul>
-#+END_EXPORT
-
-\\
-\\
-\\

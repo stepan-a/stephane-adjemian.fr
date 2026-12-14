@@ -8,19 +8,8 @@
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../fontawesome/css/all.css" />
 
 #+BEGIN_EXPORT html
-<ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
-  {<li style="display: inline;"><a href="../../">Accueil</a></li>,
-  <li style="display: inline;"><a href="../"><span style="text-decoration: underline;">Enseignement</span></a></li>,
-  <li style="display: inline;"><a href="../../research">Recherche</a></li>,
-  <li style="display: inline;"><a href="../../posts">Notes</a></li>}
-</ul>
-<br/>
-<p style="text-align:center"><a href="https://github.com/stepan-a/growth" title="Sources sur Github"><i class="fab fa-github fa-lg"></i></a></p>
+<p class="page-source"><i class="fab fa-github"></i> <a href="https://github.com/stepan-a/growth">Sources du cours sur GitHub</a></p>
 #+END_EXPORT
-
-\\
-\\
-\\
 
 * Bibliographie
   - /Economic Growth/, R. Barro et X. Sala-i-Martin, McGraw-Hill 2003

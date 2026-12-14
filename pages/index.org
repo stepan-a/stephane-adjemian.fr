@@ -2,115 +2,45 @@
 #+AUTHOR:    Stéphane Adjemian
 #+EMAIL:     stephane.adjemian@univ-lemans.fr
 #+LANGUAGE:  en
-#+OPTIONS:   H:3 num:nil toc:nil \n:t @:t ::t |:t ^:t -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
+#+OPTIONS:   title:nil H:3 num:nil toc:nil \n:t @:t ::t |:t ^:t -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
 #+HTML_HEAD: <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="css/stylesheet.css">
-#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="css/grids.css">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="fontawesome/css/all.css" />
 
 #+BEGIN_EXPORT html
-<ul style="text-align:center; font-size:1.2rem; list-style-type:none; margin:0; padding:0;">
-  {<li style="display: inline;"><a href="teaching">Enseignement</a></li>, 
-  <li style="display: inline;"><a href="research">Recherche</a></li>, 
-  <li style="display: inline;"><a href="posts">Notes</a></li>}
-</ul>
-#+END_EXPORT
-
-#+BEGIN_EXPORT html
-<h1 style="text-align:center"> Stéphane Adjemian</h1>
-#+END_EXPORT
-
-
-\\
-
-#+BEGIN_EXPORT html
-<div class="org-center">
-   <a href="https://stephane-adjemian.fr/vitae/vitae.pdf"><img src="https://www.gravatar.com/avatar/1fc4b120db28c055f1a17e40f924f82d?s=200/" alt="Avatar" style="border-radius: 50%;width:200px"></a>
-</div>
-#+END_EXPORT
-
-\\
-
-#+BEGIN_CENTER
-[[./vitae/vitae.pdf][{vitae}]]\\
-#+END_CENTER
-
-\\
-
-#+BEGIN_CENTER
-[[http://ecodroit.univ-lemans.fr/][Department of Economics]], [[http://www.univ-lemans.fr][Le Mans Université]]. \\
-#+END_CENTER
-
-\\
-
-#+BEGIN_EXPORT html
-<div class="grid-container-3">
+<section class="home-hero">
+  <a href="./vitae/vitae.pdf"><img class="home-portrait" src="https://www.gravatar.com/avatar/1fc4b120db28c055f1a17e40f924f82d?s=400" alt="Stéphane Adjemian"></a>
   <div>
-    <a href="mailto:stephane.adjemian@univ-lemans.fr" title="Envoyer un courriel à stéphane.adjemian@univ-lemans.fr">
-      <i class="fa fa-envelope fa-lg"></i>
-    </a>
+    <h1>Stéphane Adjemian</h1>
+    <p class="home-affiliation"><a href="http://ecodroit.univ-lemans.fr/">Department of Economics</a>, <a href="http://www.univ-lemans.fr">Le Mans Université</a>. Member of the <a href="http://www.dynare.org">Dynare</a> Team.</p>
+    <p class="home-links">
+      <a href="./vitae/vitae.pdf"><i class="fa fa-file-alt"></i> Vitae</a>
+      <a href="mailto:stephane.adjemian@univ-lemans.fr"><i class="fa fa-envelope"></i> Email</a>
+      <a href="https://github.com/stepan-a"><i class="fab fa-github"></i> GitHub</a>
+      <a rel="me" href="https://scholar.google.com/citations?hl=fr&amp;user=jpzW62sAAAAJ"><i class="fa fa-graduation-cap"></i> Google Scholar</a>
+    </p>
+  </div>
+</section>
+
+<section class="home-addresses">
+  <div>
+    <h2>Le Mans Université</h2>
+    <p>Faculté de Droit, des Sciences Économiques et de Gestion<br>
+    Avenue Olivier Messiaen<br>
+    72085 Le Mans cedex 9</p>
+    <p class="home-links"><a href="mailto:stephane.adjemian@univ-lemans.fr"><i class="fa fa-envelope"></i> stephane.adjemian@univ-lemans.fr</a></p>
   </div>
   <div>
-    <a href="https://github.com/stepan-a" title="Mes dépôts Github">
-      <i class="fab fa-github fa-lg"></i>
-    </a>
+    <h2>Dynare, CEPREMAP</h2>
+    <p>École Normale Supérieure<br>
+    48 Boulevard Jourdan<br>
+    75014 Paris</p>
+    <p class="home-links"><a href="mailto:stepan@dynare.org"><i class="fa fa-envelope"></i> stepan@dynare.org</a> <a href="https://git.dynare.org/Dynare"><i class="fab fa-gitlab"></i> Dynare's Git repositories</a></p>
   </div>
-  <div>
-    <a rel="me" href="https://scholar.google.com/citations?hl=fr&user=jpzW62sAAAAJ" title="Google scholar">
-      <i class="fa fa-university fa-lg"></i>
-    </a>
-  </div>
-</div>
+</section>
+
+<section class="home-gpg">
+  <p><a href="./stepan.gpg-pub.asc">My GnuPG public key</a>, 8192R/C64CE77B<br>
+  <code>A4A0 7527 98F5 251D 239C  5AC1 A6D4 4CB9 C64C E77B</code></p>
+</section>
 #+END_EXPORT
-
-\\
-
-#+BEGIN_CENTER
-Université du Mans \\
-Faculté de Droit, des Sciences Économiques et de Gestion \\
-Avenue Olivier Messiaen \\
-72085 Le Mans cedex 9 \\
-#+END_CENTER
-
-\\
-\\
-\\
-
-#+BEGIN_CENTER
-Member of the [[http://www.dynare.org][Dynare]] Team. \\
-#+END_CENTER
-
-\\
-
-#+BEGIN_EXPORT html
-<div class="grid-container-2">
-  <div>
-    <a href="mailto:stepan@dynare.org" title="Send an email to stepan@dynare.org">
-      <i class="fa fa-envelope fa-lg"></i>
-    </a>
-  </div>
-  <div>
-    <a href="https://git.dynare.org/Dynare" title="Dynare's Git repositories">
-      <i class="fab fa-gitlab fa-lg"></i>
-    </a>
-  </div>
-</div>
-#+END_EXPORT
-
-\\
-
-#+BEGIN_CENTER
-CEPREMAP, École Normale Supérieure \\
-48 Boulevard Jourdan \\
-75014 Paris \\
-#+END_CENTER
-
-\\
-\\
-\\
-
-#+BEGIN_CENTER
-[[file:./stepan.gpg-pub.asc][My GnuPG public key]] \\
-8192R/C64CE77B \\
-A4A0 7527 98F5 251D 239C  5AC1 A6D4 4CB9 C64C E77B \\
-#+END_CENTER
