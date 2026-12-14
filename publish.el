@@ -235,10 +235,10 @@ Header always merge Vary Accept-Language
         </a>
       </ul>
     </div>
-    <div class=\"gitlab-repo\">
+    <div class=\"source-repo\">
       <ul style=\"text-align:center; margin:0; padding:0;\">
-        <a href=\"https://git.ithaca.fr/stepan/stephane-adjemian.fr\" title=\"stephane-adjemian.fr\">
-          <i class=\"fab fa-gitlab fa-lg\"></i>
+        <a href=\"https://github.com/stepan-a/stephane-adjemian.fr\" title=\"stephane-adjemian.fr\">
+          <i class=\"fab fa-github fa-lg\"></i>
         </a>
       </ul>
     </div>
