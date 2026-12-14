@@ -1,3 +1,7 @@
+# Listes des notes, écrites par notes-index.sh (make publish).
+pages/posts/index.org
+pages/en/posts/index.org
+
 # État de la construction incrémentale (cache d'org-publish, témoins babel),
 # voir le Makefile.
 .build/

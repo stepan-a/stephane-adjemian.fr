@@ -70,7 +70,10 @@ babel: $(BABEL_STAMPS)
 	./org-babel.sh $<
 	@mkdir -p $(@D) && touch $@
 
+# The notes indexes (pages/posts/index.org, pages/en/posts/index.org) are
+# written by notes-index.sh from the note directories; they are not versioned.
 publish: babel
+	@./notes-index.sh
 	@echo "org-publish: $(if $(REPUBLISH),every file (forced),files changed since the last publication)"
 	@$(EMACS) --batch --no-init --load publish.el --eval "(org-publish-all $(if $(REPUBLISH),t))"
 	@mkdir -p .build && touch $(PUBLISH_STAMP)

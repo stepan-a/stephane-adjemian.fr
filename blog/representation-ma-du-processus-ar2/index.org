@@ -2,7 +2,7 @@
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet-blog.css">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../fontawesome/css/all.css" />
 #+LANGUAGE: fr
-#+TITLE: Représentation MA d'un processus AR(2)
+#+TITLE: Représentation MA(∞) d'un processus AR(2) à racines réelles
 #+DATE: Février 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

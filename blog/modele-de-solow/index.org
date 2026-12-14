@@ -7,7 +7,7 @@
 #+HTML_HEAD: <script>hljs.highlightAll();</script>
 #+LANGUAGE: fr
 #+STARTUP: latexpreview
-#+TITLE: Modèle de Solow
+#+TITLE: Le modèle de Solow
 #+DATE: Février 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

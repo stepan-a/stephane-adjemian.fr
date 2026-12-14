@@ -2,7 +2,7 @@
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../css/stylesheet-blog.css">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../fontawesome/css/all.css" />
 #+LANGUAGE: en-GB
-#+TITLE: MA representation of an AR(2) process
+#+TITLE: MA(∞) representation of an AR(2) process
 #+DATE: February 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr
