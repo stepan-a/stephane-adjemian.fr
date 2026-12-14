@@ -126,11 +126,13 @@ if [ "$BRANCH" = master ]; then
     rsync --recursive --links --times --exclude=/.gitignore output/ "$TARGET/"
 else
     # Le brouillon est une copie du site sans les gros fichiers (articles,
-    # transparents) ni ce que les pages chargent par une adresse absolue
-    # (MathJax, scripts). Sans les .htaccess de redirection de langue, qui
-    # renverraient vers les notes publiées.
-    rsync --recursive --links --times --delete \
+    # transparents, tout le sous-module Font Awesome) ni ce que les pages
+    # chargent par une adresse absolue (MathJax, scripts). Sans les .htaccess
+    # de redirection de langue, qui renverraient vers les notes publiées.
+    rsync --recursive --links --times --delete --delete-excluded \
           --exclude=/.gitignore --exclude=.htaccess \
+          --include=/fontawesome/css/ --include=/fontawesome/webfonts/ \
+          --exclude=/fontawesome/* \
           --exclude=/papers --exclude=/thesis --exclude=/oldies \
           --exclude=/dynare --exclude=/mathjax --exclude=/js \
           output/ "$TARGET/"
