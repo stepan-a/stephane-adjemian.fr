@@ -44,7 +44,7 @@
 \\
 
 #+BEGIN_EXPORT html
-<div class="grid-container-4">
+<div class="grid-container-3">
   <div>
     <a href="mailto:stephane.adjemian@univ-lemans.fr" title="Envoyer un courriel à stéphane.adjemian@univ-lemans.fr">
       <i class="fa fa-envelope fa-lg"></i>
@@ -53,11 +53,6 @@
   <div>
     <a href="https://github.com/stepan-a" title="Mes dépôts Github">
       <i class="fab fa-github fa-lg"></i>
-    </a>
-  </div>
-  <div>
-    <a href="https://git.adjemian.eu/stepan" title="Mes dépôts Git">
-      <i class="fab fa-gitlab fa-lg"></i>
     </a>
   </div>
   <div>
