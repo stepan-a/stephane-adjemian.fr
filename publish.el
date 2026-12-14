@@ -140,6 +140,21 @@ LANG is \"fr\" or \"en\", SECTION one of teaching, research, notes or nil (home)
        (replace-regexp-in-string "</head>" (concat links "</head>") output t t)))
     (_ output)))
 
+(defun sa/blog-wide-math (output _backend info)
+  "Final-output filter: load the script that lets too wide inline formulas scroll."
+  (if (sa/blog-note info)
+      (replace-regexp-in-string
+       "</head>" "<script src=\"/js/formules-larges.js\" defer></script>\n</head>" output t t)
+    output))
+
+(defun sa/html-table-wrap (text backend _info)
+  "Table filter: put each table in a div.tableau, which scrolls horizontally
+when the table is wider than the screen (see base.css).  Scrolling the table
+itself would need display: block, which loses its table layout."
+  (if (org-export-derived-backend-p backend 'html)
+      (concat "<div class=\"tableau\">\n" text "</div>\n")
+    text))
+
 (defun sa/blog-copy-code (output _backend info)
   "Final-output filter: a button copying each code block to the clipboard.
 The markup is added client side, to the <pre> elements that hold a <code>,
@@ -326,6 +341,7 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/site-header
            :html-postamble sa/site-footer
+           :filter-table (sa/html-table-wrap)
            )
           ("blog"
            :base-directory "./blog"
@@ -340,8 +356,9 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
            :html-postamble sa/site-footer
-           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code)
+           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math)
            :filter-src-block (sa/html-python-code)
+           :filter-table (sa/html-table-wrap)
            )
           ;; English edition of the notes: same options, published under /en/posts/.
           ("blog-en"
@@ -357,8 +374,9 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
            :html-postamble sa/site-footer
-           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code)
+           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math)
            :filter-src-block (sa/html-python-code)
+           :filter-table (sa/html-table-wrap)
            )
           ;; For static files (untouched by emacs)
           ("static-pages"

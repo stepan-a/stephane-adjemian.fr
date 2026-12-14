@@ -376,6 +376,35 @@ pre code,
     .copie-boite > .copie-bouton { opacity: 1; }
 }
 
+/* Formules en ligne trop larges pour la colonne (js/formules-larges.js) ;
+   la copie pour les lecteurs d'écran, hors champ, ne doit pas non plus élargir
+   la page. */
+.formule-boite {
+    white-space: nowrap;
+}
+mjx-container.formule-large {
+    display: inline-block;
+    max-width: calc(100% - 0.75em);
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+mjx-assistive-mml {
+    max-width: 100%;
+}
+
+/* Ce qui défile horizontalement (tableaux, formules) : une ombre sur le bord
+   où il reste du contenu à voir. Les deux premiers fonds suivent le contenu et
+   masquent l'ombre quand on atteint le bord. */
+.tableau,
+mjx-container[display="true"],
+mjx-container.formule-large {
+    background:
+        linear-gradient(to right, var(--fond) 30%, rgba(251, 250, 247, 0)) left / 2.5rem 100% no-repeat local,
+        linear-gradient(to left, var(--fond) 30%, rgba(251, 250, 247, 0)) right / 2.5rem 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, rgba(31, 35, 40, 0.14), rgba(31, 35, 40, 0)) left / 0.8rem 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, rgba(31, 35, 40, 0.14), rgba(31, 35, 40, 0)) right / 0.8rem 100% no-repeat scroll;
+}
+
 /* Images et figures (div.figure, ou <figure> avec html5-fancy) */
 img {
     border: 0;
@@ -403,7 +432,20 @@ figcaption,
     text-align: center;
 }
 
-/* Tableaux : un filet sous l'en-tête et au pied du tableau. */
+/* Tableaux : un filet sous l'en-tête et au pied du tableau. publish.el met
+   chaque tableau dans un div.tableau : centré sur la colonne, il peut en
+   dépasser sur un grand écran, et défile horizontalement quand l'écran est
+   trop étroit au lieu de faire déborder la page. */
+.tableau {
+    width: max-content;
+    max-width: calc(100vw - 2.5rem);
+    margin: 1.5em 0 1.5em 50%;
+    transform: translateX(-50%);
+    overflow-x: auto;
+}
+.tableau > table {
+    margin: 0;
+}
 table {
     border-collapse: collapse;
     border-spacing: 0;
@@ -512,6 +554,12 @@ details.corrige[open] > summary {
     }
     #content {
         padding-top: 2rem;
+    }
+    .site-header nav {
+        gap: 0.4rem 1.25rem;
+    }
+    td, th {
+        padding: 0.3em 0.7em;
     }
     h1, .title {
         font-size: 2rem;

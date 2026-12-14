@@ -89,6 +89,7 @@ assets: htaccess
 	@rsync --recursive -avz assets/css output
 	@rsync --recursive -avz assets/highlight output
 	@rsync --recursive -avz assets/mathjax output
+	@rsync --recursive -avz assets/js output
 	@rsync --recursive -avz assets/images output
 	@rsync --recursive -avz assets/dynare output
 	@rsync --recursive -avz assets/papers output
