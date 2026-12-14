@@ -16,9 +16,10 @@
 # puck, pour que la note reste privée) est construite dans un second worktree
 # et mise en ligne sous /brouillons/<nom>/, protégé par un mot de passe et
 # exclu des moteurs de recherche (voir brouillons_htaccess). La note se lit à
-# /brouillons/<nom>/posts/<note>/ ; le journal donne son adresse. Supprimer la
-# branche sur puck (git push puck --delete brouillon/<nom>) retire le
-# brouillon du site. Le hook ne construit ces branches que si le dépôt de puck
+# /brouillons/<nom>/posts/<note>/ ; le journal donne son adresse, et les
+# pages /brouillons/posts/ et /brouillons/en/posts/ (où mène /brouillons/)
+# listent les notes de tous les brouillons en ligne. Supprimer la branche sur
+# puck (git push puck --delete brouillon/<nom>) retire le brouillon du site. Le hook ne construit ces branches que si le dépôt de puck
 # a ci.branches à brouillon/*.
 #
 # Variables : FORCE=1 refait tout, BUILD et TARGET changent le répertoire de
@@ -52,7 +53,72 @@ AuthUserFile $HTPASSWD
 Require valid-user
 Header always set X-Robots-Tag "noindex, nofollow"
 Options -Indexes
+RedirectMatch 302 ^/brouillons/?$ /brouillons/posts/
 EOF
+}
+
+# Listes des notes de tous les brouillons en ligne, une par langue
+# (/brouillons/posts/ et /brouillons/en/posts/), refaites à chaque mise en
+# ligne ou suppression d'un brouillon. Chaque brouillon décrit ses notes dans
+# son fichier .notes : langue, chemin, titre et date, séparés par des
+# tabulations (titre et date tirés du HTML produit par l'export).
+brouillons_listes() {
+    local lang dir ici notes titre autre autre_lang autre_label vide fichier tmp nom lignes
+    for lang in fr en; do
+        if [ "$lang" = fr ]; then
+            dir=$SITE/brouillons/posts ici=/brouillons/posts/ notes=/posts/ titre=Brouillons
+            autre=/brouillons/en/posts/ autre_lang=en autre_label=English
+            vide="Aucun brouillon en ligne."
+        else
+            dir=$SITE/brouillons/en/posts ici=/brouillons/en/posts/ notes=/en/posts/ titre=Drafts
+            autre=/brouillons/posts/ autre_lang=fr autre_label=Français
+            vide="No draft online."
+        fi
+        lignes=""
+        for fichier in "$SITE"/brouillons/*/.notes; do
+            [ -f "$fichier" ] || continue
+            nom=$(basename "$(dirname "$fichier")")
+            lignes+=$(awk -F'\t' -v lang="$lang" -v nom="$nom" '$1 == lang {
+                printf "<li><a href=\"/brouillons/%s/%s/\">%s</a> <span class=\"brouillon-meta\">· %s · %s</span></li>\n", nom, $2, $3, $4, nom }' "$fichier")$'\n'
+        done
+        mkdir -p "$dir"
+        tmp=$(mktemp "$dir/.index.XXXXXX")
+        {
+            cat <<EOF
+<!DOCTYPE html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>$titre</title>
+<link rel="stylesheet" type="text/css" href="/css/stylesheet.css">
+<script id="MathJax-script" async src="/mathjax/tex-mml-chtml.js"></script>
+</head>
+<body>
+<header class="site-header">
+<div class="site-header-inner">
+<a class="site-name" href="/">Stéphane Adjemian</a>
+<nav>
+<a href="$notes">Notes</a>
+<a href="$ici" aria-current="page">$titre</a>
+<a class="site-lang" href="$autre" lang="$autre_lang" hreflang="$autre_lang">$autre_label</a>
+</nav>
+</div>
+</header>
+<div id="content" class="content">
+<h1 class="title">$titre</h1>
+EOF
+            if [ -n "${lignes//$'\n'/}" ]; then
+                printf '<ul class="org-ul">\n%s</ul>\n' "$lignes"
+            else
+                printf '<p>%s</p>\n' "$vide"
+            fi
+            printf '</div>\n</body>\n</html>\n'
+        } > "$tmp"
+        chmod 644 "$tmp"
+        mv "$tmp" "$dir/index.html"
+    done
 }
 
 case $BRANCH in
@@ -66,12 +132,18 @@ case $BRANCH in
             echo "Nom de brouillon invalide : $NOM (minuscules, chiffres et tirets)" >&2
             exit 1
         fi
+        # posts/ et en/ portent les listes des brouillons.
+        if [ "$NOM" = posts ] || [ "$NOM" = en ]; then
+            echo "Nom de brouillon réservé : $NOM" >&2
+            exit 1
+        fi
         BUILD=${BUILD:-$CACHE/stephane-adjemian.fr-brouillons}
         TARGET=$SITE/brouillons/$NOM
         mkdir -p "$SITE/brouillons"
         brouillons_htaccess > "$SITE/brouillons/.htaccess"
         if [[ $REV =~ ^0+$ ]]; then
             rm -rf "$TARGET"
+            brouillons_listes
             echo "Brouillon $NOM retiré du site"
             exit 0
         fi
@@ -136,15 +208,22 @@ else
           --exclude=/papers --exclude=/thesis --exclude=/oldies \
           --exclude=/dynare --exclude=/mathjax --exclude=/js \
           output/ "$TARGET/"
+    : > "$TARGET/.notes"
     for dir in $(git diff --name-only master "$REV" -- blog blog-en |
                      cut -d/ -f1,2 | sort -u); do
-        [ -d "$dir" ] || continue
+        [ -f "$dir/index.org" ] || continue
         case $dir in
-            blog/*) chemin=posts/${dir#blog/} ;;
-            blog-en/*) chemin=en/posts/${dir#blog-en/} ;;
+            blog/*) lang=fr chemin=posts/${dir#blog/} ;;
+            blog-en/*) lang=en chemin=en/posts/${dir#blog-en/} ;;
         esac
+        page=output/$chemin/index.html
+        [ -f "$page" ] || continue
+        titre=$(sed -n 's:.*<h1 class="title">\(.*\)</h1>.*:\1:p' "$page" | head -1)
+        date=$(sed -n 's:.*<p class="note-meta">\([^<]*\) · .*:\1:p' "$page" | head -1)
+        printf '%s\t%s\t%s\t%s\n' "$lang" "$chemin" "$titre" "$date" >> "$TARGET/.notes"
         echo "Note : https://stephane-adjemian.fr/brouillons/$NOM/$chemin/"
     done
+    brouillons_listes
 fi
 
 echo "Déployé sur $TARGET"
