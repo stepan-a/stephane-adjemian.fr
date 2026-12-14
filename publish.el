@@ -25,6 +25,10 @@
 (setq org-publish-timestamp-directory (expand-file-name ".build/org-timestamps/" sa/root))
 
 (defconst sa/site-url "https://stephane-adjemian.fr")
+;; MathJax is served from the site (assets/mathjax/, deployed by `make
+;; assets`): no request to a third-party CDN.
+(require 'ox-html)
+(setf (alist-get 'path org-html-mathjax-options) '("/mathjax/tex-mml-chtml.js"))
 
 (defconst sa/blog-slugs
   '(("representation-ma-du-processus-ar2" . "ma-representation-of-an-ar2-process")

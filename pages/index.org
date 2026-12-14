@@ -9,7 +9,7 @@
 
 #+BEGIN_EXPORT html
 <section class="home-hero">
-  <a href="./vitae/vitae.pdf"><img class="home-portrait" src="https://www.gravatar.com/avatar/1fc4b120db28c055f1a17e40f924f82d?s=400" alt="Stéphane Adjemian"></a>
+  <a href="./vitae/vitae.pdf"><img class="home-portrait" src="./images/portrait.jpg" alt="Stéphane Adjemian"></a>
   <div>
     <h1>Stéphane Adjemian</h1>
     <p class="home-affiliation"><a href="http://ecodroit.univ-lemans.fr/">Department of Economics</a>, <a href="http://www.univ-lemans.fr">Le Mans Université</a>. Member of the <a href="http://www.dynare.org">Dynare</a> Team.</p>
