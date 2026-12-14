@@ -53,7 +53,8 @@ CODE_EN := $(filter-out ma-representation-of-an-ar2-process properties-of-the-ce
 # export itself executes no block (:eval no-export, see publish.el). Every
 # page depends on publish.el, so the export is forced when publish.el is newer
 # than the last publication, or when output/index.html is missing. FORCE=1
-# (make or CI variable) redoes everything. Never remove output/ without .build/.
+# (on the make command line, or in the environment of ithaca-ci.sh) redoes
+# everything. Never remove output/ without .build/.
 BABEL_STAMPS := $(patsubst %,.build/babel/blog/%.stamp,$(CODE_FR)) \
                 $(patsubst %,.build/babel/blog-en/%.stamp,$(CODE_EN))
 PUBLISH_STAMP := .build/publish.stamp
@@ -77,8 +78,8 @@ publish: babel
 always:
 
 # Language redirection rules, generated from publish.el into output/posts/ and
-# output/en/posts/ (dotfiles inside subdirectories are deployed by both rsync
-# and the CI's scp -r output/*; a top-level output/.htaccess would not be).
+# output/en/posts/ (dotfiles are deployed by the rsync of `make push` and of
+# ithaca-ci.sh).
 htaccess:
 	@$(EMACS) --batch --no-init --load publish.el --funcall sa/write-htaccess
 
