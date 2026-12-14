@@ -23,7 +23,7 @@
      The mod and steadystate files are provided without any documentation, but are (should be) human (macroeconomist or dynare user) readable. The steadystate file is called by dynare to compute the deterministic steady state of the non-linear model. Note that with recent version of dynare (>=4.2) it is possible to declare the analytical steady state directly in the mod file. The main limit of this new feature are that exceptions cannot be defined (for some values of the deep parameters a sensible steady state may not exist). The provided steadystate file uses persistent variables for speed improvements and defines a set of exceptions (for instance if the depreciation rate is found to be negative negative for some values of the deep parameters and/or calibrated/estimated steady state ratios): [[../dynare/codes/sw/sw.mod][sw.mod]], [[../dynare/codes/sw/sw_steadystate.m][sw_steadystate.m]].
 ** Documentation
 *** Priors in Dynare
-    [[https://dynare.adjemian.eu/prose/dynare-priors.pdf][{PDF}]] This unfinished note describes the prior densities used in Dynare. The sources are available [[https://git.adjemian.eu/Dynare/dynare-priors/][here]].
+    [[https://dynare.adjemian.eu/prose/dynare-priors.pdf][{PDF}]] This unfinished note describes the prior densities used in Dynare. The sources are available [[https://github.com/stepan-a/dynare-priors][here]].
 
 * Papers
 
