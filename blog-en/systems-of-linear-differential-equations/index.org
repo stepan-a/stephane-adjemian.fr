@@ -9,6 +9,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: Systems of linear differential equations
+#+ORIGINAL: systemes-d-equations-differentielles-lineaires
 #+DATE: September 2026
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

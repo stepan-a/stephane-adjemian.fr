@@ -8,6 +8,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: The Solow model in discrete time
+#+ORIGINAL: modele-de-solow-en-temps-discret
 #+DATE: August 2026
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

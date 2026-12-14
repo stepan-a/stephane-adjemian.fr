@@ -6,6 +6,7 @@
 #+HTML_HEAD: <script>hljs.highlightAll();</script>
 #+LANGUAGE: en-GB
 #+TITLE: Simulating the Solow model
+#+ORIGINAL: simulation-du-modele-de-solow
 #+DATE: February 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

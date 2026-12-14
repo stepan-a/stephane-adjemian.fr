@@ -11,11 +11,12 @@
 
 ;;; Bilingual blog (French notes under blog/, British-English notes under blog-en/).
 ;;;
-;;; `sa/blog-slugs' is the single source of truth for the French -> English slug
-;;; map.  It drives the language-switch link in the preamble, the canonical and
-;;; hreflang links in <head>, and the two generated .htaccess files
-;;; (`sa/write-htaccess').  The Makefile keeps its own lists of note directories
-;;; for babel and sed; `make check-slugs' compares them with this map.
+;;; A note is a directory of blog/ or blog-en/ holding an index.org.  An
+;;; English note that translates a French one says so in its header,
+;;; "#+ORIGINAL: <French directory>"; `sa/blog-slugs', the French -> English
+;;; map, is read from these keywords.  It drives the language-switch link in
+;;; the preamble, the canonical and hreflang links in <head>, and the two
+;;; generated .htaccess files (`sa/write-htaccess').
 
 (defconst sa/root (file-name-directory (or load-file-name buffer-file-name default-directory))
   "Root directory of the site sources.")
@@ -30,36 +31,48 @@
 (require 'ox-html)
 (setf (alist-get 'path org-html-mathjax-options) '("/mathjax/tex-mml-chtml.js"))
 
+(defun sa/blog-dir-notes (dir)
+  "Directory names of the notes in DIR (blog or blog-en), sorted."
+  (let ((root (expand-file-name dir sa/root)))
+    (sort (seq-filter (lambda (n) (file-exists-p (expand-file-name (concat n "/index.org") root)))
+                      (and (file-directory-p root)
+                           (directory-files root nil "\\`[^.]")))
+          #'string<)))
+
+(defun sa/org-keyword (file keyword)
+  "Value of the first #+KEYWORD: line of FILE, or nil."
+  (with-temp-buffer
+    (insert-file-contents file)
+    (let ((case-fold-search t))
+      (when (re-search-forward (format "^#\\+%s:[ \t]*\\(.*?\\)[ \t]*$" keyword) nil t)
+        (let ((v (match-string 1))) (and (not (string-empty-p v)) v))))))
+
 (defconst sa/blog-slugs
-  '(("representation-ma-du-processus-ar2" . "ma-representation-of-an-ar2-process")
-    ("simulation-du-modele-de-solow" . "simulating-the-solow-model")
-    ("modele-de-solow" . "the-solow-model")
-    ("representer-graphiquement-une-serie-temporelle-du-pib" . "plotting-a-gdp-time-series")
-    ("fonction-de-production-ces" . "properties-of-the-ces-production-function")
-    ("donnees-mankiw-romer-weil-1992" . "mankiw-romer-weil-1992-data")
-    ("modele-de-solow-en-temps-discret" . "the-solow-model-in-discrete-time")
-    ("equations-differentielles-du-premier-ordre" . "first-order-differential-equations")
-    ("systemes-d-equations-differentielles-lineaires" . "systems-of-linear-differential-equations")
-    ("biais-de-l-estimateur-mco-d-un-processus-ar1" . "ols-bias-in-an-ar1-process")
-    ("filtre-de-kalman" . "the-kalman-filter")
-    ("la-regle-d-or-confrontee-aux-donnees" . "the-golden-rule-and-the-data")
-    ("vitesses-de-convergence-propres-a-chaque-pays" . "country-specific-convergence-speeds")
-    ("vitesses-de-convergence-en-panel" . "convergence-speeds-in-a-panel"))
-  "French slug -> English slug of the blog notes.")
+  (mapcan (lambda (en)
+            (let ((fr (sa/org-keyword (expand-file-name (format "blog-en/%s/index.org" en) sa/root)
+                                      "ORIGINAL")))
+              (when fr
+                (unless (member fr (sa/blog-dir-notes "blog"))
+                  (error "blog-en/%s: #+ORIGINAL %s is not a note of blog/" en fr))
+                (list (cons fr en)))))
+          (sa/blog-dir-notes "blog-en"))
+  "French slug -> English slug of the translated notes, from the #+ORIGINAL keywords.")
 
 (defun sa/blog-translated-p (slug-en)
   "Non-nil if the English note SLUG-EN exists in blog-en/."
-  (file-exists-p (expand-file-name (format "blog-en/%s/index.org" slug-en) sa/root)))
+  (and slug-en
+       (file-exists-p (expand-file-name (format "blog-en/%s/index.org" slug-en) sa/root))))
 
 (defun sa/blog-note (info)
-  "Return (LANG SLUG-FR SLUG-EN) for the note being exported, nil for pages."
+  "Return (LANG SLUG-FR SLUG-EN) for the note being exported, nil for pages.
+SLUG-EN (or SLUG-FR) is nil for a note without translation (or original)."
   (let* ((file (plist-get info :input-file))
          (dir (and file (directory-file-name (file-name-directory file))))
          (slug (and dir (file-name-nondirectory dir)))
          (parent (and dir (file-name-nondirectory (directory-file-name (file-name-directory dir))))))
-    (cond ((and (equal parent "blog") (assoc slug sa/blog-slugs))
+    (cond ((and (equal parent "blog") (equal (file-name-nondirectory file) "index.org"))
            (list "fr" slug (cdr (assoc slug sa/blog-slugs))))
-          ((and (equal parent "blog-en") (rassoc slug sa/blog-slugs))
+          ((and (equal parent "blog-en") (equal (file-name-nondirectory file) "index.org"))
            (list "en" (car (rassoc slug sa/blog-slugs)) slug)))))
 
 (defun sa/page-place (info)
@@ -83,7 +96,7 @@ LANG is \"fr\" or \"en\", SECTION one of teaching, research, notes or nil (home)
        (and (sa/blog-translated-p en)
             (list (format "/en/posts/%s/?lang=en" en) "en" "English")))
       (`("en" ,fr ,_)
-       (list (format "/posts/%s/?lang=fr" fr) "fr" "Français"))
+       (and fr (list (format "/posts/%s/?lang=fr" fr) "fr" "Français")))
       (_ (cond ((equal rel "pages/posts/index.org") '("/en/posts/?lang=en" "en" "English"))
                ((equal rel "pages/en/posts/index.org") '("/posts/?lang=fr" "fr" "Français")))))))
 
@@ -134,7 +147,7 @@ LANG is \"fr\" or \"en\", SECTION one of teaching, research, notes or nil (home)
             (canonical (if (equal lang "fr") url-fr url-en))
             (links (concat
                     (format "<link rel=\"canonical\" href=\"%s\" />\n" canonical)
-                    (when (sa/blog-translated-p en)
+                    (when (and fr (sa/blog-translated-p en))
                       (format "<link rel=\"alternate\" hreflang=\"fr\" href=\"%s\" />\n<link rel=\"alternate\" hreflang=\"en\" href=\"%s\" />\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"%s\" />\n"
                               url-fr url-en url-en)))))
        (replace-regexp-in-string "</head>" (concat links "</head>") output t t)))

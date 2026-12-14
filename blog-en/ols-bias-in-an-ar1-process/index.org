@@ -9,6 +9,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: Bias of the least squares estimator of an AR(1) process
+#+ORIGINAL: biais-de-l-estimateur-mco-d-un-processus-ar1
 #+DATE: September 2026
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

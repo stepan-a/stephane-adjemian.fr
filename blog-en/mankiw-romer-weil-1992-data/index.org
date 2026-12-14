@@ -9,6 +9,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: Data for replicating the MRW (QJE, 1992) estimation
+#+ORIGINAL: donnees-mankiw-romer-weil-1992
 #+DATE: January 2023
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

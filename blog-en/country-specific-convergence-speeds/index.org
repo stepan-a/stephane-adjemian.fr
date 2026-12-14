@@ -9,6 +9,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: Country-specific convergence speeds
+#+ORIGINAL: vitesses-de-convergence-propres-a-chaque-pays
 #+DATE: September 2026
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

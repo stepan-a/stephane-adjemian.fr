@@ -9,6 +9,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: First-order differential equations
+#+ORIGINAL: equations-differentielles-du-premier-ordre
 #+DATE: September 2026
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

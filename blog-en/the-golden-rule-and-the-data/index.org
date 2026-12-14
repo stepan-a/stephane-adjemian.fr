@@ -9,6 +9,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: The golden rule and the data
+#+ORIGINAL: la-regle-d-or-confrontee-aux-donnees
 #+DATE: September 2026
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

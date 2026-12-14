@@ -1,4 +1,4 @@
-.PHONY: all babel publish htaccess push assets clean serve serve-apache check-slugs always
+.PHONY: all babel publish htaccess push assets clean serve serve-apache always
 
 all: publish assets clean
 
@@ -16,35 +16,16 @@ ifeq ($(OS),Darwin)
 	endif
 endif
 
-# Notes (directory names). The French -> English map lives in publish.el
-# (sa/blog-slugs); `make check-slugs` checks that these lists agree with it.
-NOTES_FR := representation-ma-du-processus-ar2 \
-            simulation-du-modele-de-solow \
-            modele-de-solow \
-            representer-graphiquement-une-serie-temporelle-du-pib \
-            fonction-de-production-ces \
-            donnees-mankiw-romer-weil-1992 \
-            modele-de-solow-en-temps-discret \
-            equations-differentielles-du-premier-ordre \
-            systemes-d-equations-differentielles-lineaires \
-            biais-de-l-estimateur-mco-d-un-processus-ar1 \
-            filtre-de-kalman \
-            la-regle-d-or-confrontee-aux-donnees \
-            vitesses-de-convergence-propres-a-chaque-pays \
-            vitesses-de-convergence-en-panel
-NOTES_EN := properties-of-the-ces-production-function ma-representation-of-an-ar2-process \
-            plotting-a-gdp-time-series mankiw-romer-weil-1992-data simulating-the-solow-model \
-            the-solow-model the-solow-model-in-discrete-time first-order-differential-equations \
-            systems-of-linear-differential-equations \
-            ols-bias-in-an-ar1-process \
-            the-kalman-filter \
-            the-golden-rule-and-the-data \
-            country-specific-convergence-speeds \
-            convergence-speeds-in-a-panel
+# Notes: the directories of blog/ (French) and blog-en/ (English) holding an
+# index.org. The French -> English correspondence is read by publish.el from
+# the #+ORIGINAL keyword of the English notes.
+NOTES_FR := $(patsubst blog/%/index.org,%,$(wildcard blog/*/index.org))
+NOTES_EN := $(patsubst blog-en/%/index.org,%,$(wildcard blog-en/*/index.org))
 
-# Notes with Python blocks, executed by babel before the export.
-CODE_FR := $(filter-out representation-ma-du-processus-ar2 fonction-de-production-ces,$(NOTES_FR))
-CODE_EN := $(filter-out ma-representation-of-an-ar2-process properties-of-the-ces-production-function,$(NOTES_EN))
+# Notes with Python or shell blocks, executed by babel before the export.
+CODE_RE := ^[[:space:]]*\#\+begin_src[[:space:]]+(python|bash|sh)([[:space:]]|$$)
+CODE_FR := $(patsubst blog/%/index.org,%,$(shell grep -liE '$(CODE_RE)' $(wildcard blog/*/index.org) /dev/null))
+CODE_EN := $(patsubst blog-en/%/index.org,%,$(shell grep -liE '$(CODE_RE)' $(wildcard blog-en/*/index.org) /dev/null))
 
 # Incremental build. Its state lives in .build/ (ignored by git): the
 # org-publish cache (see publish.el) and one stamp per note whose blocks have
@@ -118,14 +99,3 @@ serve-apache:
 	@mkdir -p /tmp/sa-httpd
 	/usr/sbin/apache2 -f $(CURDIR)/tools/httpd-local.conf -DFOREGROUND \
 	  -C "Define DOCROOT $(CURDIR)/output" -C "Define RUNDIR /tmp/sa-httpd"
-
-check-slugs:
-	@for n in $(NOTES_FR); do \
-	  test -f blog/$$n/index.org || echo "missing blog/$$n/index.org"; \
-	  grep -q "(\"$$n\" \\." publish.el || echo "$$n absent from sa/blog-slugs"; done
-	@for n in $(NOTES_EN); do \
-	  test -f blog-en/$$n/index.org || echo "missing blog-en/$$n/index.org"; \
-	  grep -q "\"$$n\")" publish.el || echo "$$n absent from sa/blog-slugs"; done
-	@for d in blog-en/*/; do n=$$(basename $$d); \
-	  echo " $(NOTES_EN) " | grep -q " $$n " || echo "$$n translated but absent from NOTES_EN"; done 2>/dev/null; true
-	@echo "check-slugs done"

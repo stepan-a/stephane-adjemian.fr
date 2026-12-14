@@ -8,6 +8,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: Properties of the CES production function
+#+ORIGINAL: fonction-de-production-ces
 #+DATE: October 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

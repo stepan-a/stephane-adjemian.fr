@@ -8,6 +8,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: Plotting a GDP time series
+#+ORIGINAL: representer-graphiquement-une-serie-temporelle-du-pib
 #+DATE: September 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr

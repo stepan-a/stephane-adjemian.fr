@@ -8,6 +8,7 @@
 #+LANGUAGE: en-GB
 #+STARTUP: latexpreview
 #+TITLE: The Solow model
+#+ORIGINAL: modele-de-solow
 #+DATE: February 2022
 #+AUTHOR: Stéphane Adjemian
 #+EMAIL: stephane.adjemian@univ-lemans.fr
