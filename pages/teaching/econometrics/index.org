@@ -1,7 +1,7 @@
 #+TITLE: Économétrie approfondie
 #+AUTHOR:    Stéphane Adjemian
 #+EMAIL:     stepan@adjemian.eu
-#+LANGUAGE:  en
+#+LANGUAGE:  fr
 #+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
 #+HTML_HEAD: <link rel="shortcut icon" href="../../favicon.ico" type="image/x-icon">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet.css">
