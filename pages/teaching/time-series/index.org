@@ -14,6 +14,7 @@
 * Bibliographie
   - /Time Series Analysis: Forecasting and Control/, G. E. P. Box et G. M. Jenkins, Holden-Day 1976
   - /Forecasting, Structural Time Series Models and the Kalman Filter/, A. C. Harvey, Cambridge University Press 1989
+  - /Time Series Analysis/, J. D. Hamilton, Princeton University Press 1994
 * Cours
   Les sources (transparents, sujets d'examen) sont disponibles sur [[https://github.com/stepan-a/time-series][Github]].
 ** *Introduction* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/introduction/][{html}]]
