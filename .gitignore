@@ -1,3 +1,6 @@
+# Identifiant et mot de passe des brouillons (voir ce fichier), jamais versionné.
+PASSWORD
+
 # Listes des notes, écrites par notes-index.sh (make publish).
 pages/posts/index.org
 pages/en/posts/index.org
