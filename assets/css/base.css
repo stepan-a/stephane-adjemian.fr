@@ -134,7 +134,12 @@
     box-sizing: border-box;
 }
 
+/* Sur un grand écran, la colonne réglée pour ~75 caractères par ligne
+   n'occupait qu'une étroite bande au centre : au-delà de 100 fois la taille
+   de police de l'utilisateur (1600 px pour 16 px), le texte, et la colonne
+   avec lui, grandissent avec la largeur de la fenêtre. */
 html {
+    font-size: max(100%, 100vw / 100);
     background-color: var(--fond);
     color: var(--encre);
     font-family: var(--serif);
