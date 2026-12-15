@@ -11,7 +11,7 @@
 /* Colonne un peu plus large que celle des pages : les formules en ligne
    rendent la justification difficile sur une colonne étroite. */
 :root {
-    --colonne: 50rem;
+    --colonne: max(50rem, 55vw);
 }
 
 body {

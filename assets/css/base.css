@@ -126,8 +126,12 @@
     --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
     --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "Roboto Mono", ui-monospace, monospace;
-    --colonne: 46rem;        /* largeur du texte */
-    --large: 65rem;          /* largeur de l'en-tête, du pied et de l'accueil */
+    /* largeur du texte : ~75 caractères par ligne, mais au moins la moitié
+       de la fenêtre, pour ne pas laisser une étroite bande au centre d'un
+       grand écran (le seuil, 1472 px pour 16 px, épargne les portables) */
+    --colonne: max(46rem, 50vw);
+    /* largeur de l'en-tête, du pied et de l'accueil */
+    --large: max(65rem, 70vw);
 }
 
 *, *::before, *::after {
