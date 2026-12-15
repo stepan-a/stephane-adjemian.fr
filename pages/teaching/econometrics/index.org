@@ -11,20 +11,30 @@
 <p class="page-source"><i class="fab fa-github"></i> <a href="https://github.com/stepan-a/econometrics">Sources du cours sur GitHub</a></p>
 #+END_EXPORT
 
+* Bibliographie
+  - /Econometrics/, P. Schmidt, Marcel Dekker 1976
+  - /Estimation and Inference in Econometrics/, R. Davidson et J. MacKinnon, Oxford University Press 1993
+  - /Econometric Analysis/, W. Greene, Pearson 2017
 * Cours
-
- 1. [[https://le-mans.adjemian.eu/econometrics/chapitre-1.pdf][Les MCO quand tout va bien]]
- 2. [[https://le-mans.adjemian.eu/econometrics/chapitre-2.pdf][Violations des conditions idéales]]
- 3. [[https://le-mans.adjemian.eu/econometrics/chapitre-3.pdf][Régresseurs aléatoires et variables instrumentales]]
- 4. [[https://le-mans.adjemian.eu/econometrics/chapitre-4.pdf][Hétéroscédasticité]]
-
+  Les sources (transparents, figures, exercices, sujets d'examen) sont disponibles sur [[https://github.com/stepan-a/econometrics][Github]].
+** *1. Les MCO quand tout va bien* [[https://le-mans.adjemian.eu/econometrics/chapitre-1.pdf][{pdf}]]
+   Le modèle linéaire sous les hypothèses idéales : estimateur des moindres carrés ordinaires et ses propriétés, estimateur du maximum de vraisemblance, distribution asymptotique des estimateurs, tests d'hypothèses (de Student, de Fisher, du rapport de vraisemblance, de significativité jointe) et estimation sous contraintes linéaires. Une annexe rappelle les notions de convergence et les lois utiles (normale, $\chi^2$, Student, Fisher).
+** *2. Violations des conditions idéales* [[https://le-mans.adjemian.eu/econometrics/chapitre-2.pdf][{pdf}]]
+   Ce qui se passe quand une hypothèse du premier chapitre tombe : erreurs non centrées, mauvaise spécification du modèle (variable omise), erreurs non gaussiennes (l'inférence repose alors sur le théorème central limite), multicolinéarité, erreurs non sphériques. Le chapitre se termine par les moindres carrés généralisés (MCG) et quasi-généralisés (MCQG).
+** *3. Régresseurs aléatoires et variables instrumentales* [[https://le-mans.adjemian.eu/econometrics/chapitre-3.pdf][{pdf}]]
+   Pourquoi les régresseurs sont aléatoires (erreurs de mesure, double causalité, variable omise) et ce que cela change : les MCO restent convergents si les régresseurs sont indépendants des erreurs, biaisés mais encore convergents avec une variable endogène retardée (AR(1)), et non convergents s'ils sont corrélés aux erreurs. Les variables instrumentales et les doubles moindres carrés corrigent ce problème ; le chapitre discute leurs conditions de validité, la suridentification, les instruments faibles, les erreurs de mesure et le test d'exogénéité de Durbin-Wu-Hausman.
+** *4. Hétéroscédasticité* [[https://le-mans.adjemian.eu/econometrics/chapitre-4.pdf][{pdf}]]
+   D'où vient l'hétéroscédasticité et ce qu'elle coûte, comment la détecter (tests de Breusch-Pagan, de White et de Goldfeld-Quandt) et comment la traiter : garder les MCO avec des écarts-types robustes (estimateur sandwich, HC0 à HC3), ou changer d'estimateur (moindres carrés pondérés, MCQG, maximum de vraisemblance). Le chapitre se termine par l'équation de salaire de Mincer.
+* Données et codes
+  Les figures et les estimations des transparents sont produites par des programmes Python, dans le répertoire [[https://github.com/stepan-a/econometrics/tree/master/routines][=routines=]] du dépôt (un sous-répertoire par chapitre). Les applications utilisent l'échantillon =wage1= du manuel de Wooldridge (Current Population Survey, 1976), pour estimer une équation de salaire de Mincer, et le quartet d'Anscombe (/The American Statistician/, 1973) ; ces données sont dans le répertoire [[https://github.com/stepan-a/econometrics/tree/master/data][=data=]]. Les scripts du répertoire [[https://github.com/stepan-a/econometrics/tree/master/exercices][=exercices=]] accompagnent la fiche d'exercices.
+* Notes
+  - [[../../posts/biais-de-l-estimateur-mco-d-un-processus-ar1][Biais de l'estimateur des moindres carrés d'un processus AR(1)]].
 * Travaux dirigés
-
- - [[https://le-mans.adjemian.eu/econometrics/fiche-exercices.pdf][Exercices]]
-
+  - Fiche d'exercices [[https://le-mans.adjemian.eu/econometrics/fiche-exercices.pdf][{pdf}]] et éléments de correction [[https://le-mans.adjemian.eu/econometrics/correction-exercices.pdf][{pdf}]].
 * Sujets d'examen
-
-  | Année | Sujet | Correction |
-  |-------+-------+------------|
-  |  2023 | [[https://le-mans.adjemian.eu/econometrics/partiel-2023.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/econometrics/correction-2023.pdf][{pdf}]]      |
-  |  2024 | [[https://le-mans.adjemian.eu/econometrics/partiel-2024.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/econometrics/correction-2024.pdf][{pdf}]]      |
+  | Année | Épreuve    | Sujet | Correction |
+  |-------+------------+-------+------------|
+  |  2023 | Partiel    | [[https://le-mans.adjemian.eu/econometrics/partiel-2023.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/econometrics/correction-2023.pdf][{pdf}]]      |
+  |  2024 | Partiel    | [[https://le-mans.adjemian.eu/econometrics/partiel-2024.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/econometrics/correction-2024.pdf][{pdf}]]      |
+  |  2025 | Partiel    | [[https://le-mans.adjemian.eu/econometrics/partiel-2025.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/econometrics/correction-2025.pdf][{pdf}]]      |
+  |  2026 | Rattrapage | [[https://le-mans.adjemian.eu/econometrics/rattrapage-2026.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/econometrics/correction-rattrapage-2026.pdf][{pdf}]]      |
