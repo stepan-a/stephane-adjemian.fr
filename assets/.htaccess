@@ -1,0 +1,13 @@
+# Copié à la racine du site par `make assets`.
+#
+# Le serveur n'annonçait aucune durée de validité : les navigateurs gardaient
+# alors les feuilles de style et les scripts plusieurs jours, voire des
+# semaines, sans revenir au serveur, et un visiteur pouvait voir une page
+# récente mise en forme par une feuille de style périmée. « no-cache » ne
+# supprime pas le cache : le navigateur redemande le fichier à chaque visite et
+# le serveur répond « 304 Not Modified », sans le renvoyer, s'il n'a pas changé.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|css|js)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

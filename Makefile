@@ -81,6 +81,7 @@ assets: htaccess
 	@rsync --recursive -avz assets/oldies output
 	@rsync assets/stepan.gpg-pub.asc output
 	@rsync assets/favicon.ico output
+	@rsync assets/.htaccess output
 
 clean:
 	@rm -rf output/posts/.ltx output/en/posts/.ltx
@@ -88,7 +89,7 @@ clean:
 	@for n in $(NOTES_EN); do rm -rf output/en/posts/$$n/.ltx; done
 
 push: publish assets clean
-	@rsync --recursive -avz --progress output/* puck:/puck/www/stephane-adjemian.fr
+	@rsync --recursive -avz --progress output/* output/.htaccess puck:/puck/www/stephane-adjemian.fr
 
 # python's http.server ignores .htaccess: no language redirection with `serve`.
 serve: publish assets clean
