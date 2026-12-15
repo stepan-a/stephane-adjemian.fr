@@ -92,7 +92,7 @@ brouillons_listes() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>$titre</title>
-<link rel="stylesheet" type="text/css" href="/css/stylesheet.css">
+<link rel="stylesheet" type="text/css" href="/css/stylesheet.css?v=2">
 <script id="MathJax-script" async src="/mathjax/tex-mml-chtml.js"></script>
 </head>
 <body>

@@ -160,6 +160,19 @@ LANG is \"fr\" or \"en\", SECTION one of teaching, research, notes or nil (home)
        "</head>" "<script src=\"/js/formules-larges.js\" defer></script>\n</head>" output t t)
     output))
 
+(defconst sa/css-version "2"
+  "Version appended to the stylesheet addresses (style.css?v=N).
+Increase it when a stylesheet change must reach the visitors who still hold
+the old file in their cache: a new address is fetched again.  Keep it in step
+with the @import of base.css in stylesheet.css and stylesheet-blog.css, and
+with the draft lists written by ithaca-ci.sh.")
+
+(defun sa/html-css-version (output _backend _info)
+  "Final-output filter: append ?v=`sa/css-version' to the stylesheet links."
+  (replace-regexp-in-string
+   "\\(href=\"\\(?:[^\"?]*/\\)?css/[A-Za-z0-9_-]+\\.css\\)\""
+   (concat "\\1?v=" sa/css-version "\"") output t))
+
 (defun sa/html-table-wrap (text backend _info)
   "Table filter: put each table in a div.tableau, which scrolls horizontally
 when the table is wider than the screen (see base.css).  Scrolling the table
@@ -354,6 +367,7 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/site-header
            :html-postamble sa/site-footer
+           :filter-final-output (sa/html-css-version)
            :filter-table (sa/html-table-wrap)
            )
           ("blog"
@@ -369,7 +383,7 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
            :html-postamble sa/site-footer
-           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math)
+           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math sa/html-css-version)
            :filter-src-block (sa/html-python-code)
            :filter-table (sa/html-table-wrap)
            )
@@ -387,7 +401,7 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
            :html-postamble sa/site-footer
-           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math)
+           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math sa/html-css-version)
            :filter-src-block (sa/html-python-code)
            :filter-table (sa/html-table-wrap)
            )

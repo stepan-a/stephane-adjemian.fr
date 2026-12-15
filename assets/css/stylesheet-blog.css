@@ -6,7 +6,7 @@
 ** Copyright © 2020, 2022, 2026 Stéphane Adjemian.
 */
 
-@import url(base.css);
+@import url(base.css?v=2);
 
 /* Colonne un peu plus large que celle des pages : les formules en ligne
    rendent la justification difficile sur une colonne étroite. */
