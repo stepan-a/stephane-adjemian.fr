@@ -5,4 +5,34 @@
 #+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
 #+HTML_HEAD: <link rel="shortcut icon" href="../../favicon.ico" type="image/x-icon">
 #+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../fontawesome/css/all.css" />
 
+#+BEGIN_EXPORT html
+<p class="page-source"><i class="fab fa-github"></i> <a href="https://github.com/stepan-a/time-series">Sources du cours sur GitHub</a></p>
+#+END_EXPORT
+
+* Bibliographie
+  - /Time Series Analysis: Forecasting and Control/, G. E. P. Box et G. M. Jenkins, Holden-Day 1976
+  - /Forecasting, Structural Time Series Models and the Kalman Filter/, A. C. Harvey, Cambridge University Press 1989
+* Cours
+  Les sources (transparents, sujets d'examen) sont disponibles sur [[https://github.com/stepan-a/time-series][Github]].
+** *Introduction* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/introduction/][{html}]]
+   Une introduction aux séries temporelles avec R.
+** *1. Processus stochastiques stationnaires* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/chapitre-1.pdf][{pdf}]]
+** *2. Modèles ARMA* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/chapitre-2.pdf][{pdf}]]
+** *3. Estimation des modèles ARMA* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/chapitre-3.pdf][{pdf}]]
+** *4. Modèles état-mesure et filtre de Kalman* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/chapitre-4.pdf][{pdf}]]
+* Codes
+  Le répertoire [[https://github.com/stepan-a/time-series/tree/master/codes/monte-carlo-ar1-biais.m][=codes/monte-carlo-ar1-biais.m=]] du dépôt contient des programmes Matlab qui évaluent par simulation (Monte-Carlo) le biais de l'estimateur des moindres carrés du paramètre autorégressif d'un processus AR(1), pour différentes tailles d'échantillon.
+* Notes
+  - [[../../posts/biais-de-l-estimateur-mco-d-un-processus-ar1][Biais de l'estimateur des moindres carrés d'un processus AR(1)]].
+  - [[../../posts/representation-ma-du-processus-ar2][Représentation MA(∞) d'un processus AR(2) à racines réelles]].
+  - [[../../posts/filtre-de-kalman][Le filtre de Kalman et le filtre de Hodrick-Prescott]].
+* Sujets d'examen
+  | Année | Épreuve    | Sujet | Correction |
+  |-------+------------+-------+------------|
+  |  2013 | Partiel    | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/partiel-05-2013.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/correction-partiel-05-2013.pdf][{pdf}]]      |
+  |  2017 | Partiel    | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/partiel-05-2017.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/correction-05-2017.pdf][{pdf}]]      |
+  |  2018 | Partiel    | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/partiel-05-2018.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/correction-05-2018.pdf][{pdf}]]      |
+  |  2026 | Examen     | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/partiel-05-2026.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/correction-05-2026.pdf][{pdf}]]      |
+  |  2026 | Rattrapage | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/rattrapage-2026.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/examens/correction-rattrapage-2026.pdf][{pdf}]]      |

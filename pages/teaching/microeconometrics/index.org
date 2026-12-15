@@ -1,0 +1,36 @@
+#+TITLE: Économétrie des variables qualitatives
+#+AUTHOR:    Stéphane Adjemian
+#+EMAIL:     stepan@adjemian.eu
+#+LANGUAGE:  fr
+#+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:nil skip:t d:t tags:not-in-toc creator:t timestamp:t author:t
+#+HTML_HEAD: <link rel="shortcut icon" href="../../favicon.ico" type="image/x-icon">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../fontawesome/css/all.css" />
+
+#+BEGIN_EXPORT html
+<p class="page-source"><i class="fab fa-github"></i> <a href="https://github.com/stepan-a/microeconometrics">Sources du cours sur GitHub</a></p>
+#+END_EXPORT
+
+* Bibliographie
+  - /Statistique et modèles économétriques/, C. Gouriéroux et A. Monfort, Economica 1989
+  - /Econometric Theory and Methods/, R. Davidson et J. MacKinnon, Oxford University Press 2004
+  - /Econometric Analysis/, W. Greene, Pearson 2018 (huitième édition)
+  - /Microeconometrics: Methods and Applications/, A. C. Cameron et P. K. Trivedi, Cambridge University Press 2005
+  - /Econometric Analysis of Cross Section and Panel Data/, J. Wooldridge, MIT Press 2010
+  - /Discrete Choice Methods with Simulation/, K. Train, Cambridge University Press 2009
+* Cours
+  Les sources (transparents, sujets d'examen) sont disponibles sur [[https://github.com/stepan-a/microeconometrics][Github]].
+** *1. Introduction* [[https://le-mans.adjemian.eu/microeconometrics/chapitre-1.pdf][{pdf}]]
+** *2. Estimation par maximum de vraisemblance* [[https://le-mans.adjemian.eu/microeconometrics/chapitre-2.pdf][{pdf}]]
+** *3. Algorithmes d'optimisation numérique* [[https://le-mans.adjemian.eu/microeconometrics/chapitre-3.pdf][{pdf}]]
+** *4. Modèles dichotomiques* [[https://le-mans.adjemian.eu/microeconometrics/chapitre-4.pdf][{pdf}]]
+* Données et codes
+  Les applications des transparents reposent sur deux bases de données de l'[[https://archive.ics.uci.edu][UCI Machine Learning Repository]], copiées dans le répertoire [[https://github.com/stepan-a/microeconometrics/tree/master/data][=data=]] du dépôt :
+   - [[https://archive.ics.uci.edu/dataset/2/adult][Adult]], extraite du recensement américain de 1994 : le revenu annuel dépasse-t-il 50 000 dollars ?
+   - [[https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients][Default of Credit Card Clients]] (Taïwan, 2005) : le titulaire d'une carte de crédit fait-il défaut ?
+  Les programmes, en Python, sont dans le répertoire [[https://github.com/stepan-a/microeconometrics/tree/master/codes][=codes=]] du dépôt : estimation des modèles Logit et Probit sur ces deux bases (=application_income.py= et =application_credit.py=), et calcul de l'erreur quadratique moyenne de l'estimateur du maximum de vraisemblance du paramètre d'une loi géométrique (=geometric_mle_mse.py=).
+* Sujets d'examen
+  | Année | Épreuve    | Sujet | Correction |
+  |-------+------------+-------+------------|
+  |  2026 | Partiel    | [[https://le-mans.adjemian.eu/microeconometrics/examens/partiel-05-2026.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/microeconometrics/examens/partiel-05-2026-corrige.pdf][{pdf}]]      |
+  |  2026 | Rattrapage | [[https://le-mans.adjemian.eu/microeconometrics/examens/rattrapage-06-2026.pdf][{pdf}]] | [[https://le-mans.adjemian.eu/microeconometrics/examens/rattrapage-06-2026-corrige.pdf][{pdf}]]      |
