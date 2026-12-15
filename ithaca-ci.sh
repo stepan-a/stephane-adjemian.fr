@@ -208,6 +208,12 @@ else
           --exclude=/papers --exclude=/thesis --exclude=/oldies \
           --exclude=/dynare --exclude=/mathjax --exclude=/js \
           output/ "$TARGET/"
+    # Les liens absolus vers les notes (menu « Notes », lien vers l'autre
+    # langue) restent dans le brouillon : sur le site publié, la note du
+    # brouillon n'existe pas encore.
+    find "$TARGET" -name '*.html' -exec sed -i \
+         -e "s|href=\"/posts/|href=\"/brouillons/$NOM/posts/|g" \
+         -e "s|href=\"/en/posts/|href=\"/brouillons/$NOM/en/posts/|g" {} +
     : > "$TARGET/.notes"
     for dir in $(git diff --name-only master "$REV" -- blog blog-en |
                      cut -d/ -f1,2 | sort -u); do
