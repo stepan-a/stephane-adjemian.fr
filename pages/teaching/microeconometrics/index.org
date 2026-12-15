@@ -21,9 +21,13 @@
 * Cours
   Les sources (transparents, sujets d'examen) sont disponibles sur [[https://github.com/stepan-a/microeconometrics][Github]].
 ** *1. Introduction* [[https://le-mans.adjemian.eu/microeconometrics/chapitre-1.pdf][{pdf}]]
+   Les variables qualitatives d'abord comme variables explicatives : indicatrices, modalité de référence, interprétation des coefficients, interactions et évaluation d'une politique. Puis comme variable expliquée : le modèle linéaire de probabilité et ses défauts (hétéroscédasticité, probabilités prédites hors de $[0,1]$, effets marginaux constants), qui motivent les modèles des chapitres suivants.
 ** *2. Estimation par maximum de vraisemblance* [[https://le-mans.adjemian.eu/microeconometrics/chapitre-2.pdf][{pdf}]]
+   Le principe du maximum de vraisemblance illustré sur une dizaine de lois (normale, Bernoulli, Poisson, exponentielle, géométrique, Gamma, log-normale, Pareto, binomiale négative, Cauchy, uniforme) : estimateurs, biais, information de Fisher, borne de Cramér-Rao et erreur quadratique moyenne. La loi uniforme illustre un cas où les résultats habituels ne s'appliquent pas.
 ** *3. Algorithmes d'optimisation numérique* [[https://le-mans.adjemian.eu/microeconometrics/chapitre-3.pdf][{pdf}]]
+   Quand l'estimateur n'a pas d'expression explicite, il faut maximiser numériquement la vraisemblance : méthodes de gradient, algorithmes de Newton-Raphson, BHHH, du score et de Levenberg-Marquardt, puis méthodes d'optimisation globale (grilles, recherche aléatoire et suites quasi-Monte-Carlo, recuit simulé, essaims de particules). Le chapitre se termine par des conseils pour programmer et vérifier un estimateur.
 ** *4. Modèles dichotomiques* [[https://le-mans.adjemian.eu/microeconometrics/chapitre-4.pdf][{pdf}]]
+   Les modèles Logit et Probit pour une variable expliquée binaire : formulation, estimation par maximum de vraisemblance et comparaison des deux modèles. Comme les coefficients ne s'interprètent pas directement, le chapitre présente les outils d'interprétation (odds ratios, effets marginaux et incrémentaux, élasticités, effets interdéciles), appliqués au défaut de paiement de titulaires de cartes de crédit et au revenu d'adultes américains (recensement de 1994).
 * Données et codes
   Les applications des transparents reposent sur deux bases de données de l'[[https://archive.ics.uci.edu][UCI Machine Learning Repository]], copiées dans le répertoire [[https://github.com/stepan-a/microeconometrics/tree/master/data][=data=]] du dépôt :
    - [[https://archive.ics.uci.edu/dataset/2/adult][Adult]], extraite du recensement américain de 1994 : le revenu annuel dépasse-t-il 50 000 dollars ?

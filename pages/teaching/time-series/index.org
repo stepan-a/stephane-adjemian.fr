@@ -19,9 +19,13 @@
 ** *Introduction* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/introduction/][{html}]]
    Une introduction aux séries temporelles avec R.
 ** *1. Processus stochastiques stationnaires* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/chapitre-1.pdf][{pdf}]]
+   Processus stochastiques et stationnarité au second ordre : espérance, fonction d'autocovariance et d'autocorrélation, contraintes que la matrice d'autocorrélation impose aux autocorrélations, autocorrélation partielle. Le chapitre introduit aussi la densité spectrale, qui décrit les cycles d'un processus, et l'opérateur retard.
 ** *2. Modèles ARMA* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/chapitre-2.pdf][{pdf}]]
+   Les processus moyenne mobile (MA), autorégressifs (AR) et leur combinaison ARMA($p$, $q$) : conditions de stationnarité (racines du polynôme retard autorégressif), d'inversibilité (racines du polynôme moyenne mobile), calcul de l'espérance et des autocovariances, fonction génératrice des autocovariances. Un tableau final compare les trois familles : conditions de stationnarité et d'inversibilité, forme de la fonction d'autocovariance.
 ** *3. Estimation des modèles ARMA* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/chapitre-3.pdf][{pdf}]]
+   Estimation par maximum de vraisemblance, exacte ou conditionnelle aux premières observations, des processus AR, MA et ARMA gaussiens, et lien avec les moindres carrés ; quasi-maximum de vraisemblance quand les innovations ne sont pas gaussiennes ; optimisation numérique. Le chapitre traite ensuite de l'inférence (distribution asymptotique de l'estimateur, tests de Wald, du rapport de vraisemblance et du multiplicateur de Lagrange) et du choix du modèle (approche de Box et Jenkins, autocorrélations empiriques, critères d'information).
 ** *4. Modèles état-mesure et filtre de Kalman* [[https://le-mans.adjemian.eu/s%C3%A9ries-temporelles/chapitre-4.pdf][{pdf}]]
+   La représentation état-mesure, qui couvre les modèles ARMA, les modèles à composantes inobservées (niveau local, tendance linéaire locale, saisonnalité) et bien d'autres. Le filtre de Kalman estime récursivement l'état inobservé et donne la vraisemblance du modèle ; le lisseur exploite aussi les observations futures. Le chapitre se termine par les prévisions et leurs intervalles.
 * Codes
   Le répertoire [[https://github.com/stepan-a/time-series/tree/master/codes/monte-carlo-ar1-biais.m][=codes/monte-carlo-ar1-biais.m=]] du dépôt contient des programmes Matlab qui évaluent par simulation (Monte-Carlo) le biais de l'estimateur des moindres carrés du paramètre autorégressif d'un processus AR(1), pour différentes tailles d'échantillon.
 * Notes
