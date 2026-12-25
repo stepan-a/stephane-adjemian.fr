@@ -73,7 +73,12 @@ assets: htaccess
 	@rsync --recursive -avz assets/css output
 	@rsync --recursive -avz assets/highlight output
 	@rsync --recursive -avz assets/mathjax output
+	@rsync --recursive -avz assets/pyodide output
 	@rsync --recursive -avz assets/js output
+# Submodule shared with the application https://dynare.adjemian.eu/prior/: only
+# the files used by the notes.
+	@mkdir -p output/priors
+	@rsync -avz $(addprefix assets/priors/web/,priors.css priors.js priors.json priors.py prior_specification.m) output/priors
 	@rsync --recursive -avz assets/images output
 	@rsync --recursive -avz assets/dynare output
 	@rsync --recursive -avz assets/papers output

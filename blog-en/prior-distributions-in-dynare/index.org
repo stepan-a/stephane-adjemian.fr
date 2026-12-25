@@ -1,0 +1,2730 @@
+#+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:t skip:t d:t tags:not-in-toc creator:t timestamp:nil author:nil title:nil html5-fancy:t
+#+HTML_DOCTYPE: html5
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../css/stylesheet-blog.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../css/theorems-en.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../fontawesome/css/all.css" />
+#+HTML_HEAD: <link rel="stylesheet" href="../../../highlight/styles/base16/solarized-light.min.css">
+#+HTML_HEAD: <script src="../../../highlight/highlight.min.js"></script>
+#+HTML_HEAD: <script>hljs.highlightAll();</script>
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../priors/priors.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../../posts/lois-a-priori-dans-dynare/note.css">
+#+HTML_HEAD: <script src="../../../priors/priors.js" data-pyodide="../../../pyodide/" defer></script>
+#+HTML_HEAD: <script src="../../../posts/lois-a-priori-dans-dynare/preuves.js" defer></script>
+#+LANGUAGE: en-GB
+#+STARTUP: latexpreview
+#+TITLE: Prior distributions in Dynare
+#+ORIGINAL: lois-a-priori-dans-dynare
+#+DATE: December 2026
+#+AUTHOR: Stéphane Adjemian
+#+EMAIL: stephane.adjemian@univ-lemans.fr
+
+#+BEGIN_QUOTE
+To estimate a model with the Bayesian approach in Dynare, a prior distribution
+must be declared for each parameter, most often through its mean and its
+standard deviation. This note describes the available distributions: gamma, type
+I and type II inverse gamma, beta, Weibull, truncated normal and uniform. For
+each of them, it derives the density, the moments and the mode, shows how Dynare
+goes from the declared moments to the hyperparameters, and explains when the
+distribution can be defined by any two of its characteristics (mean, standard
+deviation, mode or quantiles). Interactive charts show how the shape of each
+distribution changes. They are also gathered in a
+[[https://dynare.adjemian.eu/prior/][web application]], where the distribution can be chosen.
+#+END_QUOTE
+
+#+BEGIN_EXPORT html
+<div id="preuves"></div>
+#+END_EXPORT
+
+#+TOC: headlines 1
+
+* Declaring a prior distribution
+:PROPERTIES:
+:CUSTOM_ID: declaring
+:END:
+
+Prior distributions are declared in the =estimated_params= block of the =.mod=
+file. Each line gives the parameter, the name of the distribution, then its mean,
+its standard deviation and, if needed, a third and a fourth parameter which
+control the support:
+
+#+begin_src dynare :eval never
+estimated_params;
+  alpha,    BETA_PDF,      0.3,  0.05;
+  eta,      GAMMA_PDF,     1.5,  0.25, 1;
+  rho,      NORMAL_PDF,    0.8,  0.2,  0, 1;
+  stderr e, INV_GAMMA_PDF, 0.02, inf;
+end;
+#+end_src
+
+The note describes the development version of Dynare (the =master= branch), of which
+a /snapshot/ can be downloaded from the [[https://www.dynare.org/download/][Dynare website]]. The difference with
+the stable versions, up to version 7.2, mostly concerns the [[#truncated-normal][truncated normal distribution]].
+
+The role of the last two parameters depends on the distribution:
+
+| Distribution           | Keyword                           | Third parameter   | Fourth parameter  |
+|------------------------+-----------------------------------+-------------------+-------------------|
+| Gamma                  | =GAMMA_PDF=                       | shift $\delta$    |                   |
+| Inverse gamma, type I  | =INV_GAMMA_PDF=, =INV_GAMMA1_PDF= | shift $\delta$    |                   |
+| Inverse gamma, type II | =INV_GAMMA2_PDF=                  | shift $\delta$    |                   |
+| Beta                   | =BETA_PDF=                        | lower bound $a$   | upper bound $b$   |
+| Weibull                | =WEIBULL_PDF=                     | shift $\delta$    |                   |
+| Normal                 | =NORMAL_PDF=                      | truncation at $a$ | truncation at $b$ |
+| Uniform                | =UNIFORM_PDF=                     | lower bound $a$   | upper bound $b$   |
+
+Dynare expects a mean and a standard deviation, but we sometimes know more about
+the mode of the parameter, or about two quantiles: for example, an interval which
+contains the parameter with a probability of 90%. The
+[[#two-characteristics][next section]] explains how to define a distribution by two of these
+characteristics, whichever they are. This is what the charts of this note do: the
+last two values touched, which are framed, define the distribution, and all the
+others adjust. The dashed curve is a reference, which can be replaced by the
+current curve in order to compare two distributions. Below the chart is the
+corresponding Dynare declaration, preceded, if a computation is needed to obtain
+it, by the call to the MATLAB function [[../../../priors/prior_specification.m][=prior_specification.m=]], presented [[#prior-specification][below]].
+
+* Defining a distribution by two characteristics
+:PROPERTIES:
+:CUSTOM_ID: two-characteristics
+:END:
+
+Once its support is set, each of the distributions in this note has two
+hyperparameters. Two pieces of information are therefore needed to define it. We
+consider here the mean $\mu$, the standard deviation $\sigma$, the mode $m$ and the
+quantiles: $q_p$ is the quantile of order $p\in(0,1)$, defined by $F(q_p) = p$. We
+denote by $z_p = \Phi^{-1}(p)$ that of the standard normal distribution, which is
+negative if \(p < \frac{1}{2}\) and positive if \(p > \frac{1}{2}\).
+
+Choosing two of these characteristics amounts to writing a system of two
+equations in two unknowns. Nothing guarantees that it has a solution, nor that
+the solution is unique. Three arguments, proved in the [[#appendix][appendix]], are enough to
+deal with most cases.
+
+- The gamma, inverse gamma and Weibull distributions have a shape parameter and a
+  scale parameter. The ratio of two characteristics, measured from the lower bound
+  of the support, does not depend on the scale. A single equation then remains to be
+  solved, for the shape parameter.
+- Two quantiles cannot define two different distributions of the same family.
+- When the mean or the mode is given, it is often possible to bound the number of
+  distributions which have a given quantile, by counting the sign changes of a function.
+
+The tables of the following sections give, for each distribution and each pair,
+the existence condition and the solution (when the standard deviation is given, it
+is assumed to be finite). Under these conditions, the existence of a solution is
+proved. So are its uniqueness, and the absence of any solution when the condition
+does not hold, except for the pairs marked with an asterisk: for these, we have no
+proof, and the variations of the function to be inverted have only been studied
+numerically. This is the case, for all the distributions except the (non-truncated)
+normal and the uniform, of the standard deviation and a quantile. When a condition
+is only sufficient, or when there may be several solutions, the text says so. The
+charts then show only one of them: the least dispersed, if the standard deviation is
+not one of the two given characteristics.
+
+Dynare only accepts the first of these pairs directly, the mean and the standard
+deviation. For the others, we first compute the hyperparameters, then the mean and
+the standard deviation of the distribution, which we declare. There are two
+exceptions. For the truncated normal distribution, the hyperparameters themselves
+are declared, $\mu$ and $\sigma$, which are not the moments of the prior
+distribution. And an inverse gamma distribution with an infinite variance cannot in
+general be declared: with an infinite standard deviation, Dynare chooses the shape
+parameter itself.
+
+For the mode and the standard deviation, Dynare's MATLAB function
+=mode_and_variance_to_mean.m= does this computation, and returns the mean, for the
+gamma, inverse gamma and beta distributions. For example, for a gamma distribution
+(selected by the last argument, 1) with mode $1.5$ and standard deviation \(0.25\):
+
+#+begin_src dynare :eval never
+  eta, GAMMA_PDF, mode_and_variance_to_mean(1.5, 0.25^2, 1), 0.25;
+#+end_src
+
+** The =prior_specification.m= function
+:PROPERTIES:
+:CUSTOM_ID: prior-specification
+:END:
+
+The MATLAB function [[../../../priors/prior_specification.m][=prior_specification.m=]], which can be downloaded with this note, does
+these computations for all the distributions and all the pairs. It is not part of Dynare
+and does not need any /toolbox/. It takes the name of the distribution and two
+characteristics, and returns the two values to declare. For example, for a beta
+distribution with mode $0.8$ which gives a probability of 5% to the values
+greater than \(0.95\):
+
+#+begin_src matlab :eval never
+[m, s] = prior_specification(distribution='beta', ...
+                             mode=0.8, quantile=[0.95, 0.95]);
+#+end_src
+
+A quantile is given by a probability, then a value: ~quantile=[p, x]~ means
+that \(\mathbb P[X\leq x] = p\).
+
+| Keyword                      | Value                                                                              |
+|------------------------------+------------------------------------------------------------------------------------|
+| =distribution=               | =beta=, =gamma=, =inv_gamma1=, =inv_gamma2=, =weibull=, =normal= or =uniform=      |
+| =mean=, =std=, =mode=        | the mean, the standard deviation and the mode                                      |
+| =quantile=                   | =[p, x]=, or =[p1, x1; p2, x2]= for two quantiles                                  |
+| =interval=, =probability=    | =[x1, x2]= and its probability, the rest being split equally between the two sides |
+| =lower_bound=, =upper_bound= | the bounds of the support, if they are not the default ones                        |
+
+If no distribution has these two characteristics, or if they are not enough to determine
+the standard deviation, the function returns an error. It also does so when the
+distribution exists but is too concentrated to be computed accurately, for example if a
+quantile is almost equal to the mean. If several distributions have these
+characteristics, it displays a warning. Without any output argument, it displays the
+characteristics of the distribution and the line to copy into the =estimated_params= block.
+
+The ~mode=0.8~ syntax requires MATLAB R2021a or a more recent version. With Octave or an
+older MATLAB, the keywords must be written between quotes:
+
+#+begin_src matlab :eval never
+[m, s] = prior_specification('distribution', 'beta', ...
+                             'mode', 0.8, 'quantile', [0.95, 0.95]);
+#+end_src
+
+** Example: a 90% interval
+:PROPERTIES:
+:CUSTOM_ID: example-interval
+:END:
+
+Suppose that we want a prior distribution for a persistence parameter $\rho$,
+between 0 and 1, and that we believe it lies between $0.6$ and $0.95$ with a
+probability of 90%. Splitting the rest equally between the two sides, this gives two
+quantiles: $q_{0.05} = 0.6$ and $q_{0.95} = 0.95$.
+
+We first choose a family of distributions, according to the support. The
+[[#beta][beta distribution]] is suitable, since $\rho\in[0,1]$, and these two quantiles define one
+and only one distribution (proposition [[prop-beta-quantiles][27]]). We then compute its
+hyperparameters, and from them its mean and its standard deviation:
+
+#+begin_src matlab :eval never
+[m, s] = prior_specification(distribution='beta', ...
+                             interval=[0.6, 0.95], probability=0.9);
+#+end_src
+
+We obtain $\alpha\approx 10.01$ and $\beta\approx 2.45$, hence $\mu\approx 0.803$ and
+$\sigma\approx 0.108$, which we declare:
+
+#+begin_src dynare :eval never
+  rho, BETA_PDF, 0.8034, 0.1083;
+#+end_src
+
+The call can also be placed in the =.mod= file, before the =estimated_params= block, where
+the variables =m= and =s= can then be used:
+
+#+begin_src dynare :eval never
+estimated_params;
+  rho, BETA_PDF, m, s;
+end;
+#+end_src
+
+The interval says nothing about the family. A [[#truncated-normal][normal distribution truncated]] to $[0,1]$ has
+the same quantiles if $\mu\approx 0.791$ and $\sigma\approx 0.115$. These hyperparameters are
+what we declare, and not the moments of the distribution, \(\mu_{\star}\approx 0.782\) and
+\(\sigma_{\star}\approx 0.106\):
+
+#+begin_src dynare :eval never
+  rho, NORMAL_PDF, 0.7905, 0.1147, 0, 1;
+#+end_src
+
+The two distributions give the same probability to the interval, but their densities do not
+have the same shape: the mode is $0.861$ for the first and $0.791$ for the second, and the
+density vanishes at 1 for the beta distribution, but not for the truncated normal distribution.
+
+* Gamma distributions
+:PROPERTIES:
+:CUSTOM_ID: gamma
+:END:
+
+#+BEGIN_definition
+The gamma function is defined, for all $n > 0$, by
+\begin{equation*}
+\Gamma(n) = \int_0^{\infty}x^{n-1}e^{-x}\,\mathrm d x.
+\end{equation*}
+#+END_definition
+
+It is easily shown that $\Gamma(1) = 1$,
+\(\Gamma\left(\frac{1}{2}\right) = \sqrt{\pi}\) and
+$\Gamma(n) = (n-1)\Gamma(n-1)$ for all $n > 1$.
+
+#+NAME: def-gamma
+#+BEGIN_definition
+A positive real random variable follows a gamma distribution with parameters
+$\alpha > 0$ (shape) and $\beta > 0$ (scale) if and only if its density is
+\begin{equation*}
+f(x) = \mathcal C(\alpha,\beta)^{-1}\, x^{\alpha-1}e^{-\frac{x}{\beta}},
+\end{equation*}
+where \(\mathcal C(\alpha, \beta) = \Gamma(\alpha)\beta^{\alpha}\) is the constant
+of integration.
+#+END_definition
+
+We write $X\sim G(\alpha, \beta)$. In Dynare, this distribution is declared with the
+keyword =GAMMA_PDF=, through its mean and its standard deviation.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-gamma" data-loi="gamma"><noscript>This interactive chart needs JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-gamma-moments
+#+BEGIN_proposition
+If $X\sim G(\alpha, \beta)$, its mean and its variance are
+\begin{equation*}
+\mu = \alpha\beta
+\quad\text{and}\quad
+\sigma^2 = \alpha\beta^2.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+By definition, the mean is
+\begin{equation*}
+\begin{aligned}
+\mu &= \mathcal C(\alpha,\beta)^{-1}\int_{0}^{\infty}x^{\alpha}e^{-\frac{x}{\beta}}\,\mathrm d x
+= \mathcal C(\alpha,\beta)^{-1}\,\mathcal C(1+\alpha,\beta) \\
+&= \frac{\Gamma(1+\alpha)\beta^{1+\alpha}}{\Gamma(\alpha)\beta^{\alpha}}
+= \frac{\alpha\Gamma(\alpha)\beta^{1+\alpha}}{\Gamma(\alpha)\beta^{\alpha}}
+= \alpha\beta.
+\end{aligned}
+\end{equation*}
+The second-order moment is
+\begin{equation*}
+\begin{aligned}
+\mathbb E [X^2] &= \mathcal C(\alpha,\beta)^{-1}\int_{0}^{\infty}x^{\alpha+1}e^{-\frac{x}{\beta}}\,\mathrm d x
+= \mathcal C(\alpha,\beta)^{-1}\,\mathcal C(2+\alpha,\beta) \\
+&= \frac{(\alpha+1)\alpha\Gamma(\alpha)\beta^{2+\alpha}}{\Gamma(\alpha)\beta^{\alpha}}
+= \alpha(\alpha+1)\beta^2,
+\end{aligned}
+\end{equation*}
+hence the variance
+\(\mathbb V[X] = \alpha(\alpha+1)\beta^2 - \alpha^2\beta^2 = \alpha\beta^2\).
+#+END_details
+
+#+BEGIN_remarque
+Dynare computes the hyperparameters $\alpha$ and $\beta$ by inverting the
+formulas of [[prop-gamma-moments][proposition 1]]:
+\begin{equation*}
+\alpha = \frac{\mu^2}{\sigma^2}
+\quad\text{and}\quad
+\beta = \frac{\sigma^2}{\mu}.
+\end{equation*}
+#+END_remarque
+
+#+NAME: prop-gamma-mode
+#+BEGIN_proposition
+The mode of $X\sim G(\alpha, \beta)$ is
+\begin{equation*}
+m =
+\begin{cases}
+0 &\text{if } \alpha\leq 1, \\
+(\alpha-1)\beta &\text{otherwise.}
+\end{cases}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The derivative of the density is
+\begin{equation*}
+f'(x) = \mathcal{C}(\alpha,\beta)^{-1}\, x^{\alpha-1}e^{-\frac{x}{\beta}}
+\left(\frac{\alpha-1}{x}-\frac{1}{\beta}\right).
+\end{equation*}
+If $\alpha\leq 1$, it is negative for all \(x > 0\): the density is
+decreasing and the mode is zero. The density has a vertical asymptote at
+zero if \(\alpha < 1\); if $\alpha = 1$, the density and its slope there are
+finite, equal to $1/\beta$ and $-1/\beta^2$ respectively. If
+$\alpha > 1$, the derivative is non-negative if and only if
+\(x \leq (\alpha-1)\beta\), which is therefore the mode.
+#+END_details
+
+** Type I and type II gamma distributions
+:PROPERTIES:
+:CUSTOM_ID: gamma-types
+:END:
+
+#+BEGIN_definition
+Let $X > 0$ be a gamma random variable with shape $\frac{\nu}{2} > 0$ and
+scale $\frac{2}{s} > 0$. We say that $X$ follows a type II gamma distribution, and
+write
+\begin{equation*}
+X\sim G_2(\nu, s) \equiv G\left(\frac{\nu}{2}, \frac{2}{s}\right).
+\end{equation*}
+#+END_definition
+
+#+BEGIN_definition
+Let $Y = \sqrt{X}$ with \(X\sim G_2(\nu, s)\). We say that $Y$ follows a type I
+gamma distribution, and write \(Y\sim G_1(\nu, s)\).
+#+END_definition
+
+These distributions are not available in Dynare, but they are used to construct
+the inverse gamma distributions of the [[#inverse-gamma][next section]].
+
+#+NAME: prop-gamma12-densites
+#+BEGIN_proposition
+The densities of the type II and type I gamma distributions are respectively
+\begin{equation*}
+f_X(x) = \mathcal C\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}x^{\frac{\nu}{2}-1}e^{-\frac{sx}{2}}
+\quad\text{and}\quad
+f_Y(y) = \widetilde{\mathcal C}\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}y^{\nu-1}e^{-\frac{s}{2}y^2},
+\end{equation*}
+where \(\widetilde{\mathcal C}(\alpha,\beta) = \frac{1}{2}\,\mathcal C(\alpha,\beta)\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The density of the type II distribution is that of the gamma distribution, with
+\(\alpha = \nu/2\) and \(\beta = 2/s\). That of the type I distribution follows from
+the change of variable formula, with \(h(x) = \sqrt{x}\):
+\begin{equation*}
+f_Y(y) = f_X\left(h^{-1}(y)\right)\left|\frac{\mathrm d}{\mathrm d y}h^{-1}(y)\right|
+= \mathcal C\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}y^{\nu-2}e^{-\frac{s}{2}y^2}\times 2y,
+\end{equation*}
+and \(2\,\mathcal C\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1} = \widetilde{\mathcal C}\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}\).
+#+END_details
+
+#+NAME: prop-gamma2-moments
+#+BEGIN_proposition
+If \(X\sim G_2(\nu, s)\), its mean and its variance are
+\begin{equation*}
+\mu = \frac{\nu}{s}
+\quad\text{and}\quad
+\sigma^2 = \frac{2\nu}{s^2}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Replace $\alpha$ by $\nu/2$ and $\beta$ by $2/s$ in
+[[prop-gamma-moments][proposition 1]].
+#+END_details
+
+#+NAME: prop-gamma1-moments
+#+BEGIN_proposition
+If \(Y\sim G_1(\nu, s)\), its mean and its variance are
+\begin{equation*}
+\mu = \sqrt{\frac{2}{s}}\,\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}
+\quad\text{and}\quad
+\sigma^2 = \frac{\nu}{s} - \mu^2.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+With the change of variable $x = y^2$, the mean is
+\begin{equation*}
+\begin{aligned}
+\mu &= \widetilde{\mathcal C}\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}\int_0^{\infty}y^{\nu}e^{-\frac{s}{2}y^2}\,\mathrm dy
+= \mathcal C\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}\int_{0}^{\infty}x^{\frac{\nu+1}{2}-1}e^{-\frac{s}{2}x}\,\mathrm d x\\
+&= \frac{\Gamma\left(\frac{\nu+1}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu+1}{2}}}{\Gamma\left(\frac{\nu}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}}}
+= \sqrt{\frac{2}{s}}\,\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}.
+\end{aligned}
+\end{equation*}
+For the second-order moment, \(\mathbb E[Y^2] = \mathbb E[X]\) with
+\(X\sim G_2(\nu, s)\), that is $\nu/s$ by
+[[prop-gamma2-moments][proposition 4]].
+#+END_details
+
+** Chi-squared and exponential distributions
+:PROPERTIES:
+:CUSTOM_ID: chi-squared
+:END:
+
+Several distributions are special cases of the gamma distribution. The
+chi-squared distribution with $\nu$ degrees of freedom, $\chi^2(\nu)$, is a
+\(G\left(\frac{\nu}{2},2\right)\) distribution. It is not available in Dynare, but it
+can be obtained with a gamma distribution such that $\mu=\nu$ and
+\(\sigma^2 = 2\nu\): as soon as the variance is twice the mean, the prior
+distribution is a chi-squared distribution.
+
+The exponential distribution with mean $\lambda^{-1}$ is the
+\(G\left(1,\frac{1}{\lambda}\right)\) distribution. It is obtained with a gamma
+distribution whose mean is equal to its standard deviation. Declaring
+$\mu=\sigma$ therefore means choosing a distribution whose mode is zero.
+
+** Shifted gamma distribution
+:PROPERTIES:
+:CUSTOM_ID: shifted-gamma
+:END:
+
+By default, the support of the gamma distribution is the set of positive real
+numbers. Dynare allows it to be shifted, with the third parameter of the
+distribution. This is useful, for example, to estimate the elasticity of
+substitution of a CES production function while being certain a priori that this
+elasticity is greater than one (the Cobb-Douglas case). The density then has three
+parameters, $\alpha > 0$ (shape), $\beta > 0$ (scale) and $\delta\in\mathbb R$ (the
+lower bound of the support): for all $x > \delta$,
+\begin{equation*}
+f(x) = \mathcal C(\alpha, \beta)^{-1}(x-\delta)^{\alpha-1}e^{-\frac{x-\delta}{\beta}},
+\end{equation*}
+with the same constant of integration. The shift is added to the mean,
+\(\mu=\alpha\beta+\delta\), and to the mode, but does not change the variance.
+
+** Choosing two characteristics
+:PROPERTIES:
+:CUSTOM_ID: gamma-pairs
+:END:
+
+The values of $\mu$, $m$ and the quantiles are measured here from
+\(\delta\): if the distribution is shifted, $\mu$ is replaced by $\mu-\delta$, $m$ by
+$m-\delta$ and $q_p$ by $q_p-\delta$. We denote by \(\hat q_p(\alpha)\) the quantile of
+order $p$ of the $G(\alpha, 1)$ distribution. Its mean is $\alpha$, its standard
+deviation $\sqrt{\alpha}$ and its mode $\alpha-1$ if $\alpha > 1$.
+
+| Given                | Condition                                                             | Solution                                                        |
+|----------------------+-----------------------------------------------------------------------+-----------------------------------------------------------------|
+| $\mu$, $\sigma$      | none                                                                  | explicit: \(\alpha = \mu^2/\sigma^2\), \(\beta = \sigma^2/\mu\) |
+| $m$, $\sigma$        | $m > 0$                                                               | explicit (quadratic equation)                                   |
+| $\mu$, $m$           | \(0 < m < \mu\)                                                       | explicit: \(\alpha = \frac{\mu}{\mu-m}\), \(\beta = \mu-m\)     |
+| $q_{p_1}$, $q_{p_2}$ | \(q_{p_1} < q_{p_2}\) if \(p_1 < p_2\)                                | \(\hat q_{p_2}(\alpha)/\hat q_{p_1}(\alpha) = q_{p_2}/q_{p_1}\) |
+| $\mu$, $q_p$         | \(q_p < \mu\) if \(p\leq\frac{1}{2}\), \(q_p\leq M_p\,\mu\) otherwise | \(\hat q_p(\alpha)/\alpha = q_p/\mu\)                           |
+| $m$, $q_p$           | \(q_p > m\) if \(p\geq\frac{1}{2}\), \(q_p\geq c_p\,m\) otherwise     | \(\hat q_p(\alpha)/(\alpha-1) = q_p/m\)                         |
+| $\sigma$, $q_p$ (*)  | none                                                                  | \(\hat q_p(\alpha)/\sqrt{\alpha} = q_p/\sigma\)                 |
+
+In the last four cases, the equation must be solved numerically for $\alpha$, and
+$\beta$ is then computed from one of the two given values, according to
+[[prop-echelle][proposition 44]].
+
+#+NAME: prop-gamma-limites
+#+BEGIN_proposition
+When $\alpha$ tends to zero, \(\hat q_p(\alpha)/\alpha\) and
+\(\hat q_p(\alpha)/\sqrt{\alpha}\) tend to zero, and
+\(\hat q_{p_2}(\alpha)/\hat q_{p_1}(\alpha)\) tends to infinity if $p_1 < p_2$.
+When $\alpha$ tends to infinity,
+\begin{equation*}
+\frac{\hat q_p(\alpha)-\alpha}{\sqrt{\alpha}}\longrightarrow z_p.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let $F_{\alpha}$ be the cumulative distribution function of the $G(\alpha, 1)$
+distribution. Since $e^{-x}\leq e^{-t}\leq 1$ for $t\in[0,x]$,
+\begin{equation*}
+\frac{x^{\alpha}e^{-x}}{\Gamma(1+\alpha)}\leq F_{\alpha}(x)\leq\frac{x^{\alpha}}{\Gamma(1+\alpha)}.
+\end{equation*}
+The second inequality gives \(\hat q_p(\alpha)^{\alpha}\geq p\,\Gamma(1+\alpha)\).
+Let $r\in(p,1)$. When $\alpha$ tends to zero, $x = r^{1/\alpha}$ tends to zero
+and, by the first inequality, \(F_{\alpha}(r^{1/\alpha})\) eventually exceeds
+$p$, since its lower bound tends to \(r\): \(\hat q_p(\alpha)\leq r^{1/\alpha}\),
+which tends to zero faster than any power of $\alpha$. With
+$r\in(p_1,p_2)$, we also have
+\begin{equation*}
+\frac{\hat q_{p_2}(\alpha)}{\hat q_{p_1}(\alpha)}\geq\left(\frac{p_2\Gamma(1+\alpha)}{r}\right)^{\frac{1}{\alpha}},
+\end{equation*}
+which tends to infinity. Finally, a $G(\alpha,1)$ variable, centred and scaled,
+converges in distribution to $\mathcal N(0,1)$ when $\alpha$ tends to infinity (central
+limit theorem), and its quantiles converge to those of the normal distribution.
+#+END_details
+
+The conditions of the table follow.
+
+- *Mode and standard deviation.* If $\alpha > 1$, we have $\alpha = 1+m/\beta$ and
+  $\beta^2+m\beta-\sigma^2 = 0$. This equation has two real solutions of opposite
+  signs, and we keep the positive one:
+  \begin{equation*}
+  \beta = \frac{m}{2}\left(\sqrt{1+4\left(\frac{\sigma}{m}\right)^2}-1\right)
+  \quad\text{and}\quad
+  \alpha = 1 + \frac{2}{\sqrt{1+4\left(\frac{\sigma}{m}\right)^2}-1}.
+  \end{equation*}
+  If $m=0$, the standard deviation is not enough to identify the two hyperparameters: all
+  the values $\alpha\leq 1$ are suitable.
+- *Mean and mode.* The difference $\mu-m$ is equal to $\beta$, hence
+  $\alpha=\mu/\beta$.
+- *Two quantiles.* The ratio \(\hat q_{p_2}/\hat q_{p_1}\) goes from infinity to 1. It
+  therefore takes all the values greater than one, and only once by
+  [[prop-croisement][proposition 45]].
+- *Mean and quantile.* The ratio \(\hat q_p(\alpha)/\alpha\) goes from 0 to 1. Any
+  value between 0 and 1 is therefore suitable. If \(p > \frac{1}{2}\), the limit 1 is
+  reached from above, since \(z_p > 0\): the ratio goes through a
+  maximum $M_p > 1$. Between 1 and $M_p$, two distributions are suitable and no more, one
+  with little dispersion, the other very asymmetric; beyond, there is none.
+- *Mode and quantile.* The ratio \(\hat q_p(\alpha)/(\alpha-1)\) goes from infinity, when
+  $\alpha$ tends to one, to 1. If \(p < \frac{1}{2}\), the limit is reached from
+  below: the ratio goes through a minimum $c_p < 1$, and two distributions
+  are suitable between $c_p$ and 1.
+- *Standard deviation and quantile.* The ratio \(\hat q_p(\alpha)/\sqrt{\alpha}\) goes from 0 to
+  infinity: there is always a solution. It is unique if $p$ is less than about $0.98$;
+  beyond, there may be three.
+
+For the mean or the mode and a quantile, the number of solutions follows from
+[[prop-gamma-nombre][proposition 7]].
+
+#+NAME: prop-gamma-nombre
+#+BEGIN_proposition
+For the gamma distribution, there is at most one distribution with mean $\mu$ and quantile $q_p$ if
+\(q_p\leq\mu\), and at most two if \(q_p > \mu\). There is none if \(q_p\geq\mu\) and
+\(p\leq\frac{1}{2}\). There is at most one distribution with mode $m > 0$ and quantile $q_p$ if
+\(q_p\geq m\), and at most two if \(q_p < m\). There is none if \(q_p\leq m\) and
+\(p\geq\frac{1}{2}\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+We write the density up to a constant. For a given mean, $\beta=\mu/\alpha$ and the density
+of $U=X/\mu$ is proportional to $u^{\alpha-1}e^{-\alpha u}$. For a given mode, \(\beta=m/(\alpha-1)\)
+and that of $U=X/m$ is proportional to \(u^{\alpha-1}e^{-(\alpha-1)u}\). In both cases, it
+is proportional to
+\begin{equation*}
+u^{-r}e^{-k\varphi(u)}
+\quad\text{with}\quad
+\varphi(u) = u-1-\log u,
+\end{equation*}
+with $r=1$ and $k=\alpha$ in the first case, $r=0$ and $k=\alpha-1$ in the second. The function
+$\varphi$ decreases on $(0,1)$, increases on $(1,\infty)$, and \(\varphi(1)=0\). By
+[[prop-nombre][proposition 47]], it is enough to show that the ratio
+\begin{equation*}
+\rho_r(t) = \left(\frac{u_-}{u_+}\right)^{1-r}\frac{u_+-1}{1-u_-}
+\end{equation*}
+is increasing if $r=1$ and decreasing if $r=0$, where $u_-(t) < 1 < u_+(t)$ are the two solutions of
+$\varphi(u)=t$. It tends to 1 when $t$ tends to zero.
+
+Let $u_+=e^{x}$ and $u_-=e^{-y}$, with $x > 0$ and $y > 0$. Since
+\(\varphi(e^{x})-\varphi(e^{-x}) = 2(\sinh x-x) > 0\), we have \(\varphi(e^{-x}) < t\), hence $y > x$.
+Differentiating $\varphi(u_{\pm})=t$, we obtain \(u_{\pm}' = \frac{u_{\pm}}{u_{\pm}-1}\), hence
+\begin{equation*}
+\frac{\rho_1'}{\rho_1} = \frac{u_+}{(u_+-1)^2}-\frac{u_-}{(1-u_-)^2}
+= \frac{1}{4\sinh^2(x/2)}-\frac{1}{4\sinh^2(y/2)} > 0.
+\end{equation*}
+The ratio $\rho_1$ is therefore increasing, and greater than \(1\): $u_+-1 > 1-u_-$. It follows that
+\begin{equation*}
+\frac{\rho_0'}{\rho_0} = \frac{\rho_1'}{\rho_1}-\frac{1}{1-u_-}-\frac{1}{u_+-1}
+= \frac{1}{(u_+-1)^2}-\frac{1}{(1-u_-)^2} < 0,
+\end{equation*}
+and $\rho_0$ is decreasing.
+#+END_details
+
+The two impossible cases have a simple explanation. The mode of a gamma distribution is
+always smaller than its mean, because the distribution is skewed to the right. And a
+high quantile cannot be arbitrarily large relative to the
+mean: for $p=0.95$, $M_p\approx 5.83$. A gamma distribution with mean 1 therefore
+cannot put 5% of its mass beyond 6: stretching the tail while keeping
+the same mean forces mass to accumulate near zero, until the
+tail itself gets lighter. Similarly, for $p=0.05$, \(c_p\approx 0.35\): 5% of the
+mass cannot be below $0.3$ if the mode is equal to 1.
+
+* Inverse gamma distributions
+:PROPERTIES:
+:CUSTOM_ID: inverse-gamma
+:END:
+
+#+BEGIN_definition
+Let $X$ be a gamma random variable with shape $\alpha > 0$ and scale
+$\beta > 0$. The variable $Z = X^{-1}$ follows an inverse gamma distribution, denoted by
+$Z\sim IG(\alpha, \beta)$.
+#+END_definition
+
+#+NAME: prop-ig-densite
+#+BEGIN_proposition
+The density of $Z\sim IG(\alpha,\beta)$ is
+\begin{equation*}
+f(z) = \mathcal C (\alpha, \beta)^{-1}z^{-\alpha-1}e^{-\frac{1}{\beta z}},
+\end{equation*}
+where \(\mathcal C(\alpha, \beta) = \Gamma(\alpha)\beta^{\alpha}\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let $f_X$ be the density of the $G(\alpha,\beta)$ distribution and $h(x) = \frac{1}{x}$.
+By change of variable,
+\begin{equation*}
+f(z) = f_X\left(h^{-1}(z)\right)\left|\frac{\mathrm d}{\mathrm dz}h^{-1}(z)\right|
+= \mathcal C(\alpha, \beta)^{-1}\, z^{-\alpha+1}e^{-\frac{1}{\beta z}}\times\frac{1}{z^2}
+= \mathcal C(\alpha, \beta)^{-1} z^{-\alpha-1}e^{-\frac{1}{\beta z}}.
+\end{equation*}
+#+END_details
+
+#+NAME: prop-ig-moments
+#+BEGIN_proposition
+The mean and the variance of $Z\sim IG(\alpha,\beta)$ are
+\begin{equation*}
+\begin{aligned}
+\mu &= \frac{1}{\beta(\alpha-1)} &&\text{for all }\alpha > 1,\\
+\sigma^2 &= \frac{1}{\beta^2(\alpha-1)^2(\alpha-2)} &&\text{for all }\alpha > 2.
+\end{aligned}
+\end{equation*}
+#+END_proposition
+
+The mean is infinite if $\alpha\leq 1$ (the variance is then not
+defined), and the variance is infinite if \(1 < \alpha\leq 2\).
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+With the change of variable $u = 1/z$,
+\begin{equation*}
+\begin{aligned}
+\mu &= \mathcal C(\alpha, \beta)^{-1} \int_0^{\infty}z^{-\alpha}e^{-\frac{1}{\beta z}}\,\mathrm dz
+= \mathcal C(\alpha, \beta)^{-1} \int_0^{\infty}u^{\alpha-2}e^{-\frac{u}{\beta}}\,\mathrm du\\
+&= \mathcal C(\alpha, \beta)^{-1}\, \mathcal C(\alpha-1, \beta)
+= \frac{\Gamma(\alpha-1)\beta^{\alpha-1}}{(\alpha-1)\Gamma(\alpha-1)\beta^{\alpha}}
+= \frac{1}{(\alpha-1)\beta}
+\end{aligned}
+\end{equation*}
+and
+\begin{equation*}
+\begin{aligned}
+\mathbb E[Z^2] &= \mathcal C(\alpha, \beta)^{-1} \int_0^{\infty}z^{-\alpha+1}e^{-\frac{1}{\beta z}}\,\mathrm dz
+= \mathcal C(\alpha, \beta)^{-1} \int_0^{\infty}u^{\alpha-3}e^{-\frac{u}{\beta}}\,\mathrm du\\
+&= \mathcal C(\alpha, \beta)^{-1}\, \mathcal C(\alpha-2, \beta)
+= \frac{1}{(\alpha-2)(\alpha-1)\beta^2},
+\end{aligned}
+\end{equation*}
+so that
+\begin{equation*}
+\sigma^2 = \frac{1}{(\alpha-2)(\alpha-1)\beta^2} - \frac{1}{(\alpha-1)^2\beta^2}
+= \frac{(\alpha-1)-(\alpha-2)}{(\alpha-2)(\alpha-1)^2\beta^2}
+= \frac{1}{\beta^2(\alpha-1)^2(\alpha-2)}.
+\end{equation*}
+#+END_details
+
+These two equations can be solved for the shape and scale
+parameters:
+\begin{equation*}
+\alpha = 2 + \left(\frac{\mu}{\sigma}\right)^2
+\quad\text{and}\quad
+\beta = \frac{1}{\mu \left[1+\left(\frac{\mu}{\sigma}\right)^2\right]}.
+\end{equation*}
+Dynare does not offer this distribution, but the type I and type
+II inverse gamma distributions presented [[#inverse-gamma-types][below]].
+
+#+NAME: prop-ig-mode
+#+BEGIN_proposition
+The mode of $Z\sim IG(\alpha,\beta)$ is positive and smaller than
+the mean:
+\begin{equation*}
+m = \frac{1}{\beta(1+\alpha)}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The derivative of the density is
+\begin{equation*}
+f'(z) = \mathcal C(\alpha,\beta)^{-1}z^{-\alpha-2}e^{-\frac{1}{\beta z}}\left\{\frac{1}{\beta z}-(1+\alpha)\right\}.
+\end{equation*}
+On the positive real numbers, it only vanishes at
+\(z = \frac{1}{\beta(1+\alpha)}\), where it changes from positive to negative.
+#+END_details
+
+** Type I and type II inverse gamma distributions
+:PROPERTIES:
+:CUSTOM_ID: inverse-gamma-types
+:END:
+
+*** Type II
+:PROPERTIES:
+:CUSTOM_ID: inverse-gamma-2
+:END:
+
+#+BEGIN_definition
+Let $X > 0$ be a type II gamma random variable, \(X\sim G_2(\nu,s)\). The
+variable $Y = X^{-1}$ follows a type II inverse gamma distribution, denoted by
+\(Y\sim IG_2(\nu, s)\).
+#+END_definition
+
+#+NAME: prop-ig2-densite
+#+BEGIN_proposition
+The density of \(Y\sim IG_2(\nu, s)\) is
+\begin{equation*}
+f(y) = \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\frac{\nu}{2}-1}e^{-\frac{s}{2 y}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+This is [[prop-ig-densite][proposition 8]] with $\alpha=\nu/2$ and $\beta=2/s$.
+#+END_details
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-invgamma2" data-loi="invgamma2"><noscript>This interactive chart needs JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-ig2-moments
+#+BEGIN_proposition
+The mean and the variance of \(Y\sim IG_2(\nu, s)\) are
+\begin{equation*}
+\begin{aligned}
+\mu &= \frac{s}{\nu-2} &&\text{for all }\nu > 2,\\
+\sigma^2 &= \frac{2\mu^2}{\nu-4} &&\text{for all }\nu > 4.
+\end{aligned}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+This is [[prop-ig-moments][proposition 9]] with $\alpha=\nu/2$ and $\beta=2/s$.
+#+END_details
+
+In Dynare, this distribution is declared with the keyword =INV_GAMMA2_PDF=.
+The user gives $\mu$ and $\sigma$, and the hyperparameters are the
+solution of the two equations of [[prop-ig2-moments][proposition 12]]:
+\begin{equation*}
+s = 2\mu\left(1+\frac{\mu^2}{\sigma^2}\right)
+\quad\text{and}\quad
+\nu = 2\left(2+\frac{\mu^2}{\sigma^2}\right).
+\end{equation*}
+It is often used as a prior distribution for the variance of a structural
+shock or of a measurement error. It only differs from the inverse gamma
+distribution in the parameterisation of the shape and the scale: if the
+distribution is defined by its first two moments, this difference has no
+consequence.
+
+#+NAME: prop-ig2-mode
+#+BEGIN_proposition
+The mode of \(Y\sim IG_2(\nu, s)\) is
+\begin{equation*}
+m = \frac{s}{\nu+2}.
+\end{equation*}
+It is positive and smaller than the mean.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+This is [[prop-ig-mode][proposition 10]] with $\alpha=\nu/2$ and $\beta=2/s$.
+#+END_details
+
+*** Type I
+:PROPERTIES:
+:CUSTOM_ID: inverse-gamma-1
+:END:
+
+In practice, prior distributions are rather defined on standard deviations,
+that is on the square root of the variances, which motivates the following
+definition.
+
+#+BEGIN_definition
+Let $X > 0$ be a type I gamma random variable, \(X\sim G_1(\nu,s)\). The
+variable $Y = X^{-1}$ follows a type I inverse gamma distribution, denoted by
+\(Y\sim IG_1(\nu, s)\).
+#+END_definition
+
+#+NAME: prop-ig1-densite
+#+BEGIN_proposition
+The density of \(Y\sim IG_1(\nu, s)\) is
+\begin{equation*}
+f(y) = \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\nu-1}e^{-\frac{s}{2 y^2}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let $f_X$ be the density of the type I gamma distribution and $h(x) = 1/x$. By
+change of variable,
+\begin{equation*}
+\begin{aligned}
+f(y) &= f_X\left(h^{-1}(y)\right)\left|\frac{\mathrm d}{\mathrm dy}h^{-1}(y)\right|\\
+&= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\nu+1}e^{-\frac{s}{2 y^2}}\times\frac{1}{y^2}\\
+&= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\nu-1}e^{-\frac{s}{2 y^2}}.
+\end{aligned}
+\end{equation*}
+#+END_details
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-invgamma1" data-loi="invgamma1"><noscript>This interactive chart needs JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-ig1-moments
+#+BEGIN_proposition
+The mean and the variance of \(Y\sim IG_1(\nu, s)\) are
+\begin{equation*}
+\begin{aligned}
+\mu &= \sqrt{\frac{s}{2}}\,\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)} &&\text{for all }\nu > 1,\\
+\sigma^2 &= \frac{s}{\nu-2}-\mu^2 &&\text{for all }\nu > 2.
+\end{aligned}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+With the change of variable $x = 1/y^2$, the mean is
+\begin{equation*}
+\begin{aligned}
+\mu &= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}y^{-\nu}e^{-\frac{s}{2y^2}}\,\mathrm dy
+= \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty} x^{\frac{\nu-1}{2}-1}e^{-\frac{s}{2}x}\,\mathrm d x\\
+&= \frac{\Gamma\left(\frac{\nu-1}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu-1}{2}}}{\Gamma\left(\frac{\nu}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}}}
+= \sqrt{\frac{s}{2}}\,\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}
+\end{aligned}
+\end{equation*}
+and the second-order moment
+\begin{equation*}
+\begin{aligned}
+\mathbb E \left[Y^2\right] &= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}y^{-\nu+1}e^{-\frac{s}{2y^2}}\,\mathrm dy
+= \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}x^{\frac{\nu}{2}-2}e^{-\frac{s}{2}x}\,\mathrm dx\\
+&= \frac{\Gamma\left(\frac{\nu}{2}-1\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}-1}}{\Gamma\left(\frac{\nu}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}}}
+= \frac{s}{2}\, \frac{\Gamma\left(\frac{\nu}{2}-1\right)} {\frac{\nu-2}{2}\,\Gamma\left(\frac{\nu}{2}-1\right)}
+= \frac{s}{\nu-2}.
+\end{aligned}
+\end{equation*}
+#+END_details
+
+In Dynare, this distribution is declared with the keyword =INV_GAMMA1_PDF= or
+=INV_GAMMA_PDF=. The user gives $\mu$ and $\sigma$, and Dynare solves the
+equations of [[prop-ig1-moments][proposition 15]] for $\nu$ and $s$. There is no
+explicit solution: the MATLAB function =inverse_gamma_specification.m=
+first solves numerically, for $\nu$, the equation
+\begin{equation*}
+2\,\Gamma\left(\frac{\nu}{2}\right)^2\mu^2 = (\sigma^2 + \mu^2)(\nu-2)\,\Gamma\left(\frac{\nu-1}{2}\right)^2,
+\end{equation*}
+then computes \(s = (\sigma^2 + \mu^2)(\nu-2)\). If the variance is infinite, the
+solution is explicit:
+\begin{equation*}
+\nu = 2
+\quad\text{and}\quad
+s = \frac{2}{\pi}\mu^2.
+\end{equation*}
+
+#+NAME: prop-ig1-mode
+#+BEGIN_proposition
+The mode of \(Y\sim IG_1(\nu, s)\) is
+\begin{equation*}
+m = \sqrt{\frac{s}{\nu+1}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The derivative of the density,
+\begin{equation*}
+f'(y) \propto y^{-\nu-2}e^{-\frac{s}{2y^2}}\left(\frac{s}{y^2}-(\nu+1)\right),
+\end{equation*}
+is zero if and only if $y = m$, positive before and negative after.
+#+END_details
+
+The type I inverse gamma distribution is usually chosen for the standard deviation
+of a structural shock or of a measurement error, and the type II distribution for its
+variance. The reason is that, in a linear model with Gaussian
+disturbances, the normal (for the parameters) and inverse gamma
+(for the variance of the error) prior distribution is conjugate. This is no longer the
+case in a DSGE model, where choosing an inverse gamma distribution brings no
+computational advantage.
+
+** Shifted inverse gamma distributions
+:PROPERTIES:
+:CUSTOM_ID: shifted-inverse-gamma
+:END:
+
+As for the [[#shifted-gamma][gamma distribution]], the support of the type I and type II inverse
+gamma distributions can be shifted by giving a lower bound
+$\delta\in\mathbb R$, the third parameter of the distribution, zero by default. The
+prior distribution is then that of $X = \delta + Y$, with \(Y\sim IG_1(\nu,s)\) or
+\(Y\sim IG_2(\nu,s)\). Its density is, for all $x > \delta$,
+\begin{equation*}
+f(x) = \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}(x-\delta)^{-\nu-1}e^{-\frac{s}{2(x-\delta)^2}}
+\end{equation*}
+for type I, and
+\begin{equation*}
+f(x) = \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}(x-\delta)^{-\frac{\nu}{2}-1}e^{-\frac{s}{2(x-\delta)}}
+\end{equation*}
+for type II. The mean and the mode are shifted by $\delta$, the variance
+is unchanged. The hyperparameters are obtained by replacing $\mu$ by
+$\mu-\delta$ (or $m$ by $m-\delta$) in the previous formulas, which
+requires $\mu > \delta$ (or $m > \delta$). For type II,
+\begin{equation*}
+s = 2(\mu-\delta)\left(1+\frac{(\mu-\delta)^2}{\sigma^2}\right)
+\quad\text{and}\quad
+\nu = 2\left(2+\frac{(\mu-\delta)^2}{\sigma^2}\right).
+\end{equation*}
+For type I, $\nu$ is the solution of
+\begin{equation*}
+2\,\Gamma\left(\frac{\nu}{2}\right)^2(\mu-\delta)^2 = \left(\sigma^2 + (\mu-\delta)^2\right)(\nu-2)\,\Gamma\left(\frac{\nu-1}{2}\right)^2
+\end{equation*}
+and \(s = \left(\sigma^2 + (\mu-\delta)^2\right)(\nu-2)\). If the variance is
+infinite, $\nu=2$ and \(s=\frac{2}{\pi}(\mu-\delta)^2\) for type I, $\nu=4$ and
+\(s=2(\mu-\delta)\) for type II.
+
+For example, the following line defines a prior distribution for the standard deviation
+of a shock, with mean $0.02$ and infinite variance, which excludes the
+values smaller than \(0.005\):
+
+#+begin_src dynare :eval never
+  stderr e, INV_GAMMA_PDF, 0.02, inf, 0.005;
+#+end_src
+
+#+BEGIN_remarque
+The density of an inverse gamma distribution tends to zero, as do all its
+derivatives, at the lower bound of its support. Even without a shift, the prior
+distribution therefore already gives a negligible probability to the values close to zero. A positive
+$\delta$ moves this region to the right.
+#+END_remarque
+
+#+BEGIN_remarque
+Without a shift, an $IG_1(\nu,s)$ prior distribution for a standard deviation is equivalent to
+an $IG_2(\nu,s)$ prior distribution for the variance. This is no longer true with
+shifted distributions: if $X=\delta+Y$ with \(Y\sim IG_1(\nu,s)\), then
+\(X^2=\delta^2+2\delta Y+Y^2\) does not follow a shifted type II inverse gamma
+distribution if $\delta\neq 0$.
+#+END_remarque
+
+** Choosing two characteristics
+:PROPERTIES:
+:CUSTOM_ID: inverse-gamma-pairs
+:END:
+
+The locations ($\mu$, $m$ and $q_p$) are again measured from $\delta$. If
+$Y$ follows an inverse gamma distribution, $1/Y$ (for type II) or $1/Y^2$ (for type
+I) follows the \(G\left(\frac{\nu}{2},\frac{2}{s}\right)\) distribution. The quantiles
+follow, with the inversion swapping the orders $p$ and \(1-p\): for $s=2$,
+\begin{equation*}
+\hat q^{\,\mathrm{II}}_p(\nu) = \frac{1}{\hat q_{1-p}\left(\frac{\nu}{2}\right)}
+\quad\text{and}\quad
+\hat q^{\,\mathrm{I}}_p(\nu) = \frac{1}{\sqrt{\hat q_{1-p}\left(\frac{\nu}{2}\right)}},
+\end{equation*}
+where $\hat q_p$ is the quantile of the gamma distribution with unit scale. The conditions
+are the same for the two types.
+
+| Given                | Condition                                                             | Type I        | Type II                                                                  |
+|----------------------+-----------------------------------------------------------------------+---------------+--------------------------------------------------------------------------|
+| $\mu$, $\sigma$      | none                                                                  | numerical     | explicit                                                                 |
+| $m$, $\sigma$        | $m > 0$                                                               | numerical     | equation \eqref{eq:cubique}                                              |
+| $\mu$, $m$           | \(0 < m < \mu\)                                                       | numerical     | explicit: \(\nu = \frac{2(\mu+m)}{\mu-m}\), \(s = \frac{4\mu m}{\mu-m}\) |
+| $q_{p_1}$, $q_{p_2}$ | \(q_{p_1} < q_{p_2}\) if \(p_1 < p_2\)                                | numerical     | numerical                                                                |
+| $\mu$, $q_p$         | \(q_p < \mu\) if \(p\leq\frac{1}{2}\), \(q_p\leq M_p\,\mu\) otherwise | numerical (*) | numerical                                                                |
+| $m$, $q_p$           | \(q_p > m\) if \(p\geq\frac{1}{2}\), \(q_p\geq c_p\,m\) otherwise     | numerical     | numerical                                                                |
+| $\sigma$, $q_p$ (*)  | none                                                                  | numerical     | numerical                                                                |
+
+- *Mean and standard deviation.* For type I, the equation solved by Dynare has one
+  and only one solution (proposition [[prop-ig1-unique][17]]). If the standard deviation is infinite, all the
+  values of $\nu$ between 1 and 2 (or between 2 and 4 for type II) are suitable:
+  Dynare takes the largest, $\nu=2$ (or $\nu=4$).
+- *Mean and mode.* The mode must be smaller than the mean. For type II,
+  \(m/\mu = \frac{\nu-2}{\nu+2}\), hence the solution of the table, and the variance of the resulting distribution is finite if and only if $\nu > 4$,
+  that is if \(m > \mu/3\). Otherwise, this distribution cannot be declared in Dynare,
+  except in the limiting case \(m=\mu/3\).
+- *Two quantiles.* The quantiles of $1/Y$ or $1/Y^2$ are those of a gamma distribution:
+  we are back to the [[#gamma-pairs][previous case]].
+- *Mean and quantile.* The ratio $q_p/\mu$ goes from 0, when the mean becomes
+  infinite ($\nu$ tends to 1 or to 2), to 1 when $\nu$ tends to infinity. As
+  for the gamma distribution, it exceeds 1 if \(p > \frac{1}{2}\), up to a maximum $M_p$.
+  For $p=0.95$, it is equal to $2.63$ for type I and to $2.89$ for type II.
+- *Mode and quantile.* The ratio $q_p/m$ goes from infinity, when $\nu$ tends to zero,
+  to 1. It goes through a minimum $c_p < 1$ if \(p < \frac{1}{2}\): $0.71$ for type I
+  and $0.63$ for type II if $p=0.05$. An inverse gamma distribution has a very light left
+  tail, and therefore cannot put much mass far below
+  its mode.
+- *Standard deviation and quantile.* The ratio $q_p/\sigma$ goes from 0, when the variance
+  becomes infinite, to infinity: there is always a solution, unique if $p$ is
+  less than about $0.996$.
+
+#+NAME: prop-ig1-unique
+#+BEGIN_proposition
+For the type I inverse gamma distribution, the mean and the standard deviation define one
+and only one distribution, for all $\mu > 0$ and all finite $\sigma > 0$; so do the mean and
+the mode, if and only if \(0 < m < \mu\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let $a = \nu/2$. By [[prop-ig1-moments][proposition 15]],
+\begin{equation*}
+1+\frac{\sigma^2}{\mu^2} = \frac{\Gamma(a-1)\Gamma(a)}{\Gamma\left(a-\frac{1}{2}\right)^2}.
+\end{equation*}
+The derivative of the logarithm of the right-hand side is
+\(\psi(a-1)+\psi(a)-2\psi\left(a-\frac{1}{2}\right)\), where $\psi$, the derivative of
+$\log\Gamma$, is strictly concave: this derivative is negative. The right-hand side
+therefore decreases from infinity, when $a$ tends to 1, to 1, when $a$ tends to
+infinity, and takes each value greater than one only once. Similarly,
+\begin{equation*}
+\frac{m}{\mu} = \frac{\Gamma(a)}{\Gamma\left(a-\frac{1}{2}\right)\sqrt{a+\frac{1}{2}}},
+\end{equation*}
+and the derivative of its logarithm is
+\begin{equation*}
+\psi(a)-\psi\left(a-\tfrac{1}{2}\right)-\frac{1}{2a+1} > \frac{\psi'(a)}{2}-\frac{1}{2a+1} > \frac{1}{2a}-\frac{1}{2a+1} > 0,
+\end{equation*}
+since $\psi'$ is decreasing and $\psi'(a) > 1/a$. The ratio $m/\mu$ therefore
+increases from 0, when $a$ tends to $\frac{1}{2}$, to 1.
+#+END_details
+
+For the mean or the mode and a quantile, we have a result similar to that of the gamma
+distribution. It does not cover the mean and a quantile for type I: the mean then
+involves a ratio of two gamma functions, and the argument no longer applies.
+
+#+NAME: prop-ig-nombre
+#+BEGIN_proposition
+For the type II inverse gamma distribution, there is at most one distribution with mean $\mu$ and
+quantile $q_p$ if \(q_p\leq\mu\), and at most two if \(q_p > \mu\). There is none if
+\(q_p\geq\mu\) and \(p\leq\frac{1}{2}\). For both types, there is at most one distribution with
+mode $m$ and quantile $q_p$ if \(q_p\geq m\), and at most two if \(q_p < m\). There is
+none if \(q_p\leq m\) and \(p\geq\frac{1}{2}\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+For type II, let $U=\mu/Y$ for a given mean, with $s=\mu(\nu-2)$, and $U=m/Y$ for a given
+mode, with $s=m(\nu+2)$. For type I, let $U=(m/Y)^2$ for a given mode, with
+$s=m^2(\nu+1)$. By change of variable, the density of $U$ is proportional to
+$u^{-r}e^{-k\varphi(u)}$, where $\varphi(u)=u-1-\log u$, as for [[prop-gamma-nombre][proposition 7]], with
+
+- $r=0$ and $k=\frac{\nu}{2}-1$ for the mean and type II;
+- $r=2$ and $k=\frac{\nu}{2}+1$ for the mode and type II;
+- $r=\frac{3}{2}$ and $k=\frac{\nu+1}{2}$ for the mode and type I.
+
+The ratio \(\rho_r = \rho_1\left(\frac{u_+}{u_-}\right)^{r-1}\) is decreasing if $r=0$. It is
+increasing if $r\geq 1$, as the product of two increasing functions. Therefore
+[[prop-nombre][proposition 47]] applies to $U$. Since $U$ is a decreasing function of $Y$,
+the event $Y\leq q_p$ can be written $U\geq x$, where $x=\mu/q_p$, $m/q_p$ or \((m/q_p)^2\): $x$ is the
+quantile of order $1-p$ of $U$, and it is greater than 1 if and only if $q_p$ is smaller than
+$\mu$ or $m$.
+#+END_details
+
+*Mode and standard deviation, type II.* Substituting the expression of the mode into that of
+$\sigma^2$, we obtain a cubic equation in \(\nu\):
+\begin{equation}
+\label{eq:cubique}
+\varphi_{\kappa}(\nu) \equiv \nu^3 - (8+\kappa)\nu^2 + (20-4\kappa)\nu - 16 -4\kappa = 0,
+\end{equation}
+with \(\kappa = 2\left(\frac{m}{\sigma}\right)^2\).
+
+#+NAME: prop-ig2-cubique
+#+BEGIN_proposition
+For all $\kappa > 0$, equation \eqref{eq:cubique} has a unique real
+solution greater than four.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The roots of the second-degree polynomial $\varphi_{\kappa}'$ are
+\begin{equation*}
+\bar\nu_1(\kappa) = \frac{8+\kappa-\sqrt{\kappa^2+28\kappa+4}}{3}\leq 2
+\quad\text{and}\quad
+\bar\nu_2(\kappa) = \frac{8+\kappa+\sqrt{\kappa^2+28\kappa+4}}{3}\geq \frac{10}{3}
+\end{equation*}
+for all $\kappa\geq 0$. The coefficient of $\nu^2$ in $\varphi_{\kappa}'$ is
+equal to 3: $\varphi_{\kappa}'(\nu)$ is negative if and only if $\nu$ is
+between these two roots. Since \(\bar\nu_1(\kappa)\leq 2\), the function
+$\varphi_{\kappa}$ is, on $[4,\infty)$, either increasing, or decreasing
+then increasing, depending on whether $\bar\nu_2(\kappa)$ is smaller or greater than
+four. Now \(\varphi_{\kappa}(4) = -36\kappa < 0\), and $\varphi_{\kappa}(\nu)$ tends to
+infinity with \(\nu\): in both cases, $\varphi_{\kappa}$ vanishes once and
+only once beyond four. In the limiting case $\kappa=0$ (infinite
+variance), the root is equal to four.
+#+END_details
+
+Let \(\nu^{\star}(\kappa)\) be this root. The other hyperparameter is
+\(s^{\star} = m\left(\nu^{\star}(\kappa)+2\right)\), by inverting the formula of the mode
+(proposition [[prop-ig2-mode][13]]).
+
+*Mode and standard deviation, type I.* The same substitution gives
+\begin{equation*}
+\frac{\sigma^2}{m^2} = \frac{\nu+1}{\nu-2} - \frac{\nu+1}{2} \left(\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}\right)^2.
+\end{equation*}
+This ratio goes from infinity, when $\nu$ tends to 2, to 0. It is strictly
+decreasing, because $\frac{\sigma}{m} = \frac{\sigma}{\mu}\times\frac{\mu}{m}$ is the product of two
+positive and decreasing functions of $\nu$, by the proof of
+[[prop-ig1-unique][proposition 17]]. There is therefore always one and only one solution, which is computed
+numerically, and \(s = (\nu+1)m^2\). If the variance is
+infinite, Dynare takes $\nu = 2$, hence $s = 3m^2$.
+
+* Beta distributions
+:PROPERTIES:
+:CUSTOM_ID: beta
+:END:
+
+#+BEGIN_definition
+The beta function is defined, for $\alpha > 0$ and $\beta > 0$, by
+\begin{equation*}
+B(\alpha, \beta) = \int_0^1 x^{\alpha-1}(1-x)^{\beta-1}\,\mathrm dx.
+\end{equation*}
+#+END_definition
+
+#+NAME: prop-beta-gamma
+#+BEGIN_proposition
+The beta function can be written in terms of the gamma function:
+\begin{equation*}
+B(\alpha,\beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha+\beta)}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+By the definition of the gamma function,
+\begin{equation*}
+\Gamma(\alpha)\Gamma(\beta) = \int_{0}^{\infty}\!\!\int_{0}^{\infty} e^{-x-y} x^{\alpha-1}y^{\beta-1}\,\mathrm dx\,\mathrm dy.
+\end{equation*}
+Consider the change of variables $x = zt$, $y = z(1-t)$, with
+$z > 0$ and $t\in[0,1]$. Its Jacobian matrix is
+\begin{equation*}
+J(z,t) =
+\begin{pmatrix}
+t & z \\
+1-t & -z
+\end{pmatrix},
+\qquad
+\det J(z,t) = -tz-z(1-t) = -z.
+\end{equation*}
+We therefore have
+\begin{equation*}
+\begin{aligned}
+\Gamma(\alpha)\Gamma(\beta) &= \int_{0}^{\infty}\!\!\int_{0}^{1} e^{-z} (tz)^{\alpha-1}\left((1-t)z\right)^{\beta-1}z\,\mathrm dt\,\mathrm dz \\
+&= \int_{0}^{\infty} e^{-z} z^{\alpha+\beta-1}\,\mathrm dz \int_{0}^{1} t^{\alpha-1}(1-t)^{\beta-1}\,\mathrm dt
+= \Gamma(\alpha+\beta)\,B(\alpha,\beta).
+\end{aligned}
+\end{equation*}
+#+END_details
+
+#+NAME: prop-beta-densite
+#+BEGIN_proposition
+Let $X\sim G(\alpha, \gamma)$ and $Y\sim G(\beta, \gamma)$ be two independent
+random variables. The variable \(Z = \frac{X}{X+Y}\) follows a beta distribution,
+denoted by \(Z\sim \mathcal B(\alpha,\beta)\), whose density is, on $[0,1]$,
+\begin{equation*}
+f(z)=B(\alpha,\beta)^{-1}z^{\alpha-1}(1-z)^{\beta-1}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let $S = X+Y$. We characterise the joint distribution of $(S,Z)$ and show that these
+two variables are independent. Since $X$ and $Y$ are independent, and
+by [[prop-beta-gamma][proposition 20]],
+\begin{equation*}
+\begin{aligned}
+f_{X,Y}(x,y) &= \frac{1}{\Gamma(\alpha)\gamma^{\alpha}}x^{\alpha-1}e^{-\frac{x}{\gamma}} \times \frac{1}{\Gamma(\beta)\gamma^{\beta}}y^{\beta-1}e^{-\frac{y}{\gamma}}\\
+&= \frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}\,e^{-\frac{x+y}{\gamma}}\,B(\alpha,\beta)^{-1}x^{\alpha-1}y^{\beta-1}.
+\end{aligned}
+\end{equation*}
+The variable $S$ takes its values in $[0,\infty)$ and $Z$ in $[0,1]$. The
+change of variables is inverted by $x = sz$ and $y = s(1-z)$, with Jacobian
+matrix
+\begin{equation*}
+J(s,z) =
+\begin{pmatrix}
+z & s \\
+1-z & -s
+\end{pmatrix},
+\qquad
+\det J(s,z) = -zs-s(1-z) = -s.
+\end{equation*}
+The joint density of $(S,Z)$ is therefore
+\begin{equation*}
+\begin{aligned}
+f_{S,Z}(s,z) &= \frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}\,e^{-\frac{s}{\gamma}}\,B(\alpha,\beta)^{-1}(sz)^{\alpha-1}\left(s(1-z)\right)^{\beta-1}s\\
+&= \underbrace{\frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}\,s^{\alpha+\beta-1}e^{-\frac{s}{\gamma}}}_{f_S(s)}
+\times\underbrace{B(\alpha,\beta)^{-1}z^{\alpha-1}(1-z)^{\beta-1}}_{f_Z(z)}.
+\end{aligned}
+\end{equation*}
+It is separable in $s$ and \(z\): the two variables are independent. We
+recognise in $f_S$ the density of a $G(\alpha+\beta,\gamma)$ distribution, and $f_Z$ is
+the stated density.
+#+END_details
+
+In Dynare, this distribution is declared with the keyword =BETA_PDF=, through its
+mean and its standard deviation.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-beta" data-loi="beta"><noscript>This interactive chart needs JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-beta-moments
+#+BEGIN_proposition
+The mean and the variance of \(Z\sim \mathcal B(\alpha, \beta)\) are
+\begin{equation*}
+\mu = \frac{\alpha}{\alpha+\beta}
+\quad\text{and}\quad
+\sigma^2 = \frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The mean is
+\begin{equation*}
+\begin{aligned}
+\mu &= B(\alpha,\beta)^{-1}\int_0^1 z^{\alpha}(1-z)^{\beta-1}\,\mathrm dz
+= \frac{B(\alpha+1,\beta)}{B(\alpha,\beta)}\\
+&= \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}\,\frac{\alpha\Gamma(\alpha)\Gamma(\beta)}{(\alpha+\beta)\Gamma(\alpha+\beta)}
+= \frac{\alpha}{\alpha+\beta}.
+\end{aligned}
+\end{equation*}
+Similarly, the second-order moment is
+\begin{equation*}
+\mathbb E[Z^2] = \frac{B(\alpha+2,\beta)}{B(\alpha,\beta)}
+= \frac{(\alpha+1)\alpha}{(\alpha+\beta+1)(\alpha+\beta)},
+\end{equation*}
+so that the variance is
+\begin{equation*}
+\begin{aligned}
+\sigma^2 &= \frac{(\alpha+1)\alpha}{(\alpha+\beta+1)(\alpha+\beta)}-\frac{\alpha^2}{(\alpha+\beta)^2}\\
+&= \frac{(\alpha+1)(\alpha+\beta)\alpha-\alpha^2(\alpha+\beta+1)}{(\alpha+\beta+1)(\alpha+\beta)^2}
+= \frac{\alpha\beta}{(\alpha+\beta+1)(\alpha+\beta)^2}.
+\end{aligned}
+\end{equation*}
+#+END_details
+
+The hyperparameters follow from these two moments
+\begin{equation*}
+\alpha = \mu\left(\frac{\mu(1-\mu)}{\sigma^2}-1\right)
+\quad\text{and}\quad
+\beta = (1-\mu)\left(\frac{\mu(1-\mu)}{\sigma^2}-1\right),
+\end{equation*}
+which are positive if and only if \(\sigma^2 < \mu(1-\mu)\).
+
+#+NAME: prop-beta-mode
+#+BEGIN_proposition
+If $\alpha > 1$ and $\beta > 1$, the mode of the beta distribution is unique and equal to
+\begin{equation*}
+m = \frac{\alpha-1}{\alpha+\beta-2}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The derivative of the density,
+\begin{equation*}
+f'(z) \propto z^{\alpha-1}(1-z)^{\beta-1}\left[\frac{\alpha-1}{z}-\frac{\beta-1}{1-z}\right],
+\end{equation*}
+vanishes in $(0,1)$ if and only if the term in brackets is zero,
+that is if
+\begin{equation*}
+\frac{z}{\alpha-1} = \frac{1-z}{\beta-1}
+\quad\Leftrightarrow\quad
+z = \frac{\alpha-1}{\alpha+\beta-2}.
+\end{equation*}
+This term is decreasing in \(z\): the density is increasing before this point
+and decreasing after.
+#+END_details
+
+In the other cases, the mode is at the edge of the support:
+- if $\alpha=\beta=1$, the beta distribution is the uniform distribution, and every point is a
+  mode;
+- if $\alpha < 1$, the density is not finite at 0, which is a mode; if
+  $\beta < 1$, it is not finite at 1, which is a mode; if both
+  hyperparameters are smaller than one, the distribution therefore has two modes, 0 and 1;
+- if $\alpha=1$ and $\beta > 1$, the density is decreasing and the mode is 0,
+  where the density is finite;
+- if $\beta=1$ and $\alpha > 1$, the density is increasing and the mode is 1,
+  where the density is finite.
+
+** Generalised beta distribution
+:PROPERTIES:
+:CUSTOM_ID: generalised-beta
+:END:
+
+By default, the support of the beta distribution is the interval $[0,1]$. In Dynare,
+another interval $[a,b]$ can be chosen, with
+\(-\infty < a < b < \infty\), by giving its two bounds (the third and
+fourth parameters of the distribution).
+
+#+BEGIN_definition
+Let \(Z\sim\mathcal B(\alpha,\beta)\). The variable $X = a+(b-a)Z$ follows a
+generalised beta distribution on $[a,b]$, denoted by \(\mathcal B_{[a,b]}(\alpha,\beta)\).
+#+END_definition
+
+#+NAME: prop-betag-densite
+#+BEGIN_proposition
+The density of \(X\sim\mathcal B_{[a,b]}(\alpha,\beta)\) is, for all
+$x\in[a,b]$,
+\begin{equation*}
+f(x) = \frac{(x-a)^{\alpha-1}(b-x)^{\beta-1}}{B(\alpha,\beta)(b-a)^{\alpha+\beta-1}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let $f_Z$ be the density of \(Z\sim\mathcal B(\alpha,\beta)\). By change of
+variable, with \(z = \frac{x-a}{b-a}\) and \(1-z = \frac{b-x}{b-a}\),
+\begin{equation*}
+f(x) = f_Z\left(\frac{x-a}{b-a}\right)\frac{1}{b-a}
+= B(\alpha,\beta)^{-1}\left(\frac{x-a}{b-a}\right)^{\alpha-1}\left(\frac{b-x}{b-a}\right)^{\beta-1}\frac{1}{b-a},
+\end{equation*}
+and the powers of $b-a$ are collected.
+#+END_details
+
+#+NAME: prop-betag-moments
+#+BEGIN_proposition
+The mean and the variance of \(X\sim\mathcal B_{[a,b]}(\alpha,\beta)\) are
+\begin{equation*}
+\mu = a+(b-a)\frac{\alpha}{\alpha+\beta}
+\quad\text{and}\quad
+\sigma^2 = (b-a)^2\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}
+\end{equation*}
+and, if $\alpha > 1$ and $\beta > 1$, its mode is
+\begin{equation*}
+m = a+(b-a)\frac{\alpha-1}{\alpha+\beta-2}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+This is a direct consequence of propositions [[prop-beta-moments][22]] and [[prop-beta-mode][23]], since $X$ is an
+increasing affine function of $Z$.
+#+END_details
+
+The hyperparameters are obtained by applying the formulas of the beta distribution to
+the mean and the variance of $Z$, \(\frac{\mu-a}{b-a}\) and
+\(\frac{\sigma^2}{(b-a)^2}\):
+\begin{equation*}
+\alpha = \frac{\mu-a}{b-a}\left(\frac{(\mu-a)(b-\mu)}{\sigma^2}-1\right)
+\quad\text{and}\quad
+\beta = \frac{b-\mu}{b-a}\left(\frac{(\mu-a)(b-\mu)}{\sigma^2}-1\right),
+\end{equation*}
+which are positive if and only if \(a < \mu < b\) and
+\(\sigma^2 < (\mu-a)(b-\mu)\). This computation is done by the MATLAB function
+=beta_specification.m=.
+
+This distribution is useful, for example, as a prior distribution for a correlation,
+which belongs to \([-1,1]\):
+
+#+begin_src dynare :eval never
+  corr e, u, BETA_PDF, 0, 0.3, -1, 1;
+#+end_src
+
+With a zero mean on this interval,
+\(\alpha=\beta=\frac{1}{2}\left(\frac{1}{\sigma^2}-1\right)\), that is
+\(\alpha=\beta\approx 5.06\) in this example. The density is symmetric
+around zero, and it has a unique mode, at zero, if and only if
+\(\sigma < 1/\sqrt{3}\). If \(\sigma=1/\sqrt{3}\), we obtain the uniform distribution on
+$[-1,1]$, and if $\sigma$ is larger, the density is finite neither at $-1$ nor
+at $1$. This can be checked on the @@html:<a href="#loi-beta">chart</a>@@, by setting $a=-1$, $b=1$ and
+$\mu = 0$ and then increasing $\sigma$.
+
+#+BEGIN_remarque
+The bounds of the generalised beta distribution rescale the distribution, they do not
+truncate it: contrary to the case of the [[#truncated-normal][truncated normal distribution]],
+the mean and the standard deviation declared by the user are indeed the moments
+of the prior distribution.
+#+END_remarque
+
+** Choosing two characteristics
+:PROPERTIES:
+:CUSTOM_ID: beta-pairs
+:END:
+
+The beta distribution has no scale parameter, since its bounds are given:
+[[prop-echelle][proposition 44]] does not apply. We go back to the interval $[0,1]$ by
+replacing $\mu$, $m$ and $q_p$ by \(\frac{\mu-a}{b-a}\), \(\frac{m-a}{b-a}\) and
+\(\frac{q_p-a}{b-a}\), and $\sigma$ by \(\frac{\sigma}{b-a}\). The mode must be
+strictly inside the support, which requires $\alpha > 1$ and \(\beta > 1\): if it
+is at the edge, infinitely many distributions have the same mode, and it does not provide
+the necessary information.
+
+| Given                | Condition                                                                       | Solution                                                                        |
+|----------------------+---------------------------------------------------------------------------------+---------------------------------------------------------------------------------|
+| $\mu$, $\sigma$      | \(\sigma^2 < \mu(1-\mu)\)                                                       | explicit                                                                        |
+| $m$, $\sigma$        | \(\sigma < \frac{1}{\sqrt{12}}\)                                                | cubic equation \eqref{eq:beta-cubique}                                          |
+| $\mu$, $m$           | \(\frac{1}{2} < \mu < m\) or \(m < \mu < \frac{1}{2}\)                          | explicit: \(\alpha = 1+mk\), \(\beta = 1+(1-m)k\), \(k = \frac{2\mu-1}{m-\mu}\) |
+| $q_{p_1}$, $q_{p_2}$ | \(q_{p_1} < q_{p_2}\) if \(p_1 < p_2\)                                          | numerical                                                                       |
+| $\mu$, $q_p$         | sufficient: $q_p-\mu$ and $p-(1-\mu)$ of the same sign                          | numerical                                                                       |
+| $m$, $q_p$           | sufficient: $q_p-m$ and $p-q_p$ of the same sign                                | numerical                                                                       |
+| $\sigma$, $q_p$ (*)  | sufficient: \(\mu_- < p < 1-\mu_-\), \(\mu_- = \frac{1-\sqrt{1-4\sigma^2}}{2}\) | numerical                                                                       |
+
+#+NAME: prop-beta-mode-variance
+#+BEGIN_proposition
+For all $m\in(0,1)$, there is a beta distribution with mode $m$ and standard deviation
+$\sigma$, with $\alpha > 1$ and $\beta > 1$, if and only if \(\sigma < 1/\sqrt{12}\),
+the standard deviation of the uniform distribution. It is unique, with \(\alpha=1+mk\) and
+\(\beta=1+(1-m)k\), where $k > 0$ is the solution of
+\begin{equation}
+\label{eq:beta-cubique}
+(1+mk)\left(1+(1-m)k\right) = \sigma^2(k+2)^2(k+3).
+\end{equation}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The beta distributions with mode $m$ are those for which \(\alpha-1 = mk\) and
+\(\beta-1 = (1-m)k\), with $k=\alpha+\beta-2 > 0$ (proposition [[prop-beta-mode][23]]). Equation
+\eqref{eq:beta-cubique} is obtained by substituting these expressions into that of
+the variance. The derivative of the logarithm of the variance with respect to $k$ is
+\begin{equation*}
+\frac{m}{1+mk}+\frac{1-m}{1+(1-m)k}-\frac{2}{k+2}-\frac{1}{k+3}.
+\end{equation*}
+Since \(x\mapsto\frac{x}{1+xk}\) is concave, the sum of the first two terms
+is smaller than its value at \(m=\frac{1}{2}\), \(\frac{2}{k+2}\): the derivative is
+negative. The variance therefore decreases from $1/12$ (for $k=0$) to zero.
+#+END_details
+
+*Mean and mode.* The equality \(\mu = \frac{1+mk}{k+2}\) gives
+\(k(m-\mu) = 2\mu-1\). We need \(k > 0\): the mean must be between the middle of the
+support and the mode, because a unimodal beta distribution is skewed towards the edge
+furthest from its mode. If \(\mu=m=\frac{1}{2}\), all the symmetric distributions
+are suitable, and the two given values amount to only one.
+
+#+NAME: prop-beta-quantiles
+#+BEGIN_proposition
+For all \(0 < p_1 < p_2 < 1\) and \(0 < q_1 < q_2 < 1\), there is one and only one beta
+distribution of which $q_1$ and $q_2$ are the quantiles of orders $p_1$ and $p_2$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Uniqueness comes from [[prop-croisement][proposition 45]]. For existence, let us fix $\alpha$. When
+$\beta$ increases from zero to infinity, $F(q_1)$ increases continuously from 0 to 1: there
+is a unique $\beta(\alpha)$ such that $F(q_1)=p_1$. When $\alpha$ tends to zero,
+so does $\beta(\alpha)$, otherwise the mass would concentrate at zero and $F(q_1)$ would tend
+to 1. All the mass then goes to the two edges of the support, and $F(q_2)$ tends to
+$F(q_1) = p_1$. When $\alpha$ tends to infinity, the variance tends to zero, and the
+distribution necessarily concentrates at $q_1$, since \(F(q_1)=p_1\in(0,1)\): $F(q_2)$ tends
+to 1. By continuity, $F(q_2)$ therefore takes the value $p_2\in(p_1,1)$.
+#+END_details
+
+For the pairs made of a quantile and another characteristic, we fix
+the latter: one degree of freedom remains, and we look at the values
+taken by $F(q_p)$.
+
+- *Mean and quantile.* Let $\alpha=\mu k$ and $\beta=(1-\mu)k$. When $k$ tends
+  to zero, the mass goes to the edges of the support, with a probability $1-\mu$ at zero,
+  and $F(q_p)$ tends to $1-\mu$. When $k$ tends to infinity, the distribution concentrates
+  at $\mu$, and $F(q_p)$ tends to 0 if \(q_p < \mu\), to 1 if \(q_p > \mu\). All the
+  intermediate values of $p$ are suitable.
+- *Mode and quantile.* With \(\alpha = 1+mk\) and \(\beta=1+(1-m)k\), $F(q_p)$ goes from $q_p$
+  (the uniform distribution, $k=0$) to 0 or 1 depending on whether $q_p$ is smaller or greater than $m$.
+- *Standard deviation and quantile.* The mean can vary between $\mu_-$ and $1-\mu_-$, the two
+  values for which \(\mu(1-\mu)=\sigma^2\). At these two ends, the mass goes to the
+  edges of the support, and $F(q_p)$ tends to $1-\mu_-$ and $\mu_-$. Of course, we need
+  \(\sigma < \frac{1}{2}\).
+
+When these sufficient conditions do not hold, there is in general no
+solution, and sometimes two. When they do, the solution is unique, except in
+rare cases for the standard deviation and a quantile, where there are three. The following proposition
+proves it for the mean and for the mode.
+
+#+NAME: prop-beta-nombre
+#+BEGIN_proposition
+For the beta distribution on $[0,1]$, if the mean (or the mode) and a quantile satisfy the
+sufficient condition of the table, there is one and only one distribution. There are never more than
+two distributions, unless the mean (or the mode) and the median are given and equal to \(\frac{1}{2}\): all the
+symmetric distributions are then suitable.
+
+If the sufficient condition does not hold, and if $p\neq 1-\mu$ (or $p\neq q_p$), there can be a solution in one case only.
+With \(\mu < \frac{1}{2}\), we need \(q_p\geq\mu\) and \(\frac{1}{2} < p < 1-\mu\). With
+\(m < \frac{1}{2}\), we need \(q_p\leq m\) and \(q_p < p < \frac{1}{2}\). The cases \(\mu > \frac{1}{2}\) and
+\(m > \frac{1}{2}\) follow by replacing $X$ by $1-X$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let $c$ be the mean or the mode, depending on which is given. With
+\begin{equation*}
+\varphi(u) = c\log\frac{c}{u}+(1-c)\log\frac{1-c}{1-u},
+\end{equation*}
+the density is proportional to \(\frac{e^{-k\varphi(u)}}{u(1-u)}\) if $c=\mu$, with
+$\alpha=\mu k$ and $\beta=(1-\mu)k$, and to $e^{-k\varphi(u)}$ if $c=m$, with $\alpha=1+mk$ and
+$\beta=1+(1-m)k$, where $k > 0$. Since \(\varphi'(u)=\frac{u-c}{u(1-u)}\), the function $\varphi$ decreases on
+$(0,c)$, increases on $(c,1)$, and tends to infinity at both edges. Let
+$u_-(t) < c < u_+(t)$ be the solutions of $\varphi(u)=t$, $d_+=u_+-c$ and $d_-=c-u_-$. The ratio
+$\rho$ of [[prop-nombre][proposition 47]] is
+\begin{equation*}
+\rho = \frac{d_+}{d_-}\ \text{if } c=\mu,
+\quad
+\rho = \frac{u_-(1-u_-)}{u_+(1-u_+)}\,\frac{d_+}{d_-}\ \text{if } c=m.
+\end{equation*}
+
+If $c=\frac{1}{2}$, $\varphi$ is symmetric and $\rho=1$. Suppose that $c < \frac{1}{2}$, and let
+$A=c(1-c)$ and $B=1-2c > 0$, so that \(u(1-u) = A+B(u-c)-(u-c)^2\). The derivative of
+\(\varphi(c+d)-\varphi(c-d)\) with respect to $d$ is
+\begin{equation*}
+\frac{d}{A+Bd-d^2}-\frac{d}{A-Bd-d^2} < 0,
+\end{equation*}
+hence \(\varphi(c+d) < \varphi(c-d)\) for \(0 < d < c\), and $d_+ > d_-$. Moreover,
+$d_{\pm}' = \frac{u_{\pm}(1-u_{\pm})}{d_{\pm}}$.
+
+/Mode./ A direct computation gives
+\begin{equation*}
+\left(\log\frac{u_{\pm}(1-u_{\pm})}{d_{\pm}}\right)' = -1-\frac{A}{d_{\pm}^2},
+\quad\text{hence}\quad
+\frac{\rho'}{\rho} = \frac{A}{d_+^2}-\frac{A}{d_-^2} < 0.
+\end{equation*}
+The ratio $\rho$ is decreasing.
+
+/Mean./ We have \((\log d_{\pm})' = \frac{A}{d_{\pm}^2}\pm\frac{B}{d_{\pm}}-1\), hence
+\begin{equation*}
+\frac{\rho'}{\rho} = \left(\frac{1}{d_+}+\frac{1}{d_-}\right)\left(B-A\left(\frac{1}{d_-}-\frac{1}{d_+}\right)\right).
+\end{equation*}
+This ratio is increasing if the second factor is positive, that is if $d_- > D(d_+)$, with
+\(D(d)=\frac{Ad}{A+Bd}\). Now
+\begin{equation*}
+\frac{\mathrm d}{\mathrm dd}\Big(\varphi(c+d)-\varphi(c-D(d))\Big)
+= \frac{d}{A+Bd-d^2}\left(1-\frac{A}{A+Bd}\right) > 0.
+\end{equation*}
+This difference, which is zero at $d=0$, is therefore positive: \(\varphi(c-D(d_+)) < \varphi(c+d_+) = t\),
+and $D(d_+) < d_-$.
+
+The maximum number of solutions, counted with their multiplicity, is then given by
+[[prop-nombre][proposition 47]]. We also know the limits of $F(q_p)$ when $k$ tends to zero and
+to infinity (the latter is $\frac{1}{2}$ if $q_p=c$, where the distribution concentrates). If the sufficient condition holds, $p$ is strictly between these two
+limits, and the number of solutions is odd: there is one. Otherwise, $p$ is not between
+them if $q_p\neq c$, and this number is even: there is none when the maximum is one. The only
+remaining cases are those of the statement, where the maximum is two, and those where $q_p=c$ and $p$ is between the
+two limits.
+#+END_details
+
+For example, a beta distribution with mean \(\frac{1}{2}\) is
+symmetric: its median is also \(\frac{1}{2}\), and none can have a median of
+$0.6$.
+
+* Weibull distributions
+:PROPERTIES:
+:CUSTOM_ID: weibull
+:END:
+
+#+BEGIN_definition
+A positive real random variable follows a Weibull distribution with parameters
+$\alpha > 0$ (shape) and $\beta > 0$ (scale) if and only if its density
+is
+\begin{equation*}
+f(x) = \frac{\alpha}{\beta}\left(\frac{x}{\beta}\right)^{\alpha-1}e^{-\left(\frac{x}{\beta}\right)^{\alpha}}.
+\end{equation*}
+#+END_definition
+
+We write \(X\sim \mathcal W(\alpha, \beta)\). In Dynare, this distribution is declared
+with the keyword =WEIBULL_PDF=, through its mean and its standard deviation.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-weibull" data-loi="weibull"><noscript>This interactive chart needs JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-weibull-exp
+#+BEGIN_proposition
+\(X\sim \mathcal W(\alpha, \beta)\) if and only if
+\(U = \left(\frac{X}{\beta}\right)^{\alpha}\) follows an exponential distribution
+with unit mean, $U\sim G(1,1)$. The cumulative distribution function of $X$ is
+\begin{equation*}
+F(x) = 1-e^{-\left(\frac{x}{\beta}\right)^{\alpha}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let \(h(x)=\left(\frac{x}{\beta}\right)^{\alpha}\), which is increasing on the
+positive real numbers. If $U\sim G(1,1)$, with density $f_U(u) = e^{-u}$, the density of
+\(X = h^{-1}(U)\) is
+\begin{equation*}
+f(x) = f_U\left(h(x)\right) h'(x)
+= e^{-\left(\frac{x}{\beta}\right)^{\alpha}}\,\frac{\alpha}{\beta}\left(\frac{x}{\beta}\right)^{\alpha-1},
+\end{equation*}
+which is the density of the Weibull distribution. The converse is obtained by the
+inverse change of variable. Finally,
+\begin{equation*}
+F(x) = \mathbb P\left[U\leq h(x)\right] = \int_0^{h(x)}e^{-u}\,\mathrm du = 1-e^{-h(x)}.
+\end{equation*}
+#+END_details
+
+If $\alpha=1$, the Weibull distribution is therefore the exponential distribution with mean
+$\beta$, $G(1,\beta)$. If $\alpha=2$, comparing the densities shows that
+it is a type I gamma distribution, \(G_1\left(2, \frac{2}{\beta^2}\right)\), also
+known as the Rayleigh distribution.
+
+#+NAME: prop-weibull-moments
+#+BEGIN_proposition
+The mean and the variance of \(X\sim \mathcal W(\alpha, \beta)\) are
+\begin{equation*}
+\mu = \beta\,\Gamma\left(1+\frac{1}{\alpha}\right)
+\quad\text{and}\quad
+\sigma^2 = \beta^2\left[\Gamma\left(1+\frac{2}{\alpha}\right)-\Gamma\left(1+\frac{1}{\alpha}\right)^2\right].
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+By [[prop-weibull-exp][proposition 29]], \(X = \beta U^{\frac{1}{\alpha}}\) with
+$U\sim G(1,1)$. For all $r > 0$, the moment of order $r$ is therefore
+\begin{equation*}
+\mathbb E\left[X^r\right] = \beta^r\int_0^{\infty}u^{\frac{r}{\alpha}}e^{-u}\,\mathrm du
+= \beta^r\,\Gamma\left(1+\frac{r}{\alpha}\right).
+\end{equation*}
+The mean is obtained with $r=1$, and the variance by subtracting the square of
+the mean from the second-order moment ($r=2$).
+#+END_details
+
+Unlike for the inverse gamma distributions, all the moments are finite whatever
+the values of $\alpha$ and $\beta$. The prior variance must therefore
+be finite.
+
+The ratio of the variance to the square of the mean does not depend on the
+scale parameter: the shape parameter is the solution of
+\begin{equation}
+\label{eq:weibull-forme}
+\frac{\Gamma\left(1+\frac{2}{\alpha}\right)}{\Gamma\left(1+\frac{1}{\alpha}\right)^2} = 1+\frac{\sigma^2}{\mu^2}.
+\end{equation}
+
+#+NAME: prop-weibull-unique
+#+BEGIN_proposition
+For all $\mu > 0$ and all $\sigma > 0$, equation
+\eqref{eq:weibull-forme} has a unique solution $\alpha > 0$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let $u = 1/\alpha$ and let $\varphi$ be the logarithm of the left-hand side:
+\begin{equation*}
+\varphi(u) = \log\Gamma(1+2u)-2\log\Gamma(1+u).
+\end{equation*}
+Its derivative is
+\begin{equation*}
+\varphi'(u) = 2\left[\psi(1+2u)-\psi(1+u)\right],
+\end{equation*}
+where $\psi$, the derivative of $\log\Gamma$, is increasing on the positive real numbers
+since $\log\Gamma$ is strictly convex. Hence $\varphi'(u) > 0$ for all
+$u > 0$. We have $\varphi(0)=0$ and, since $\psi(x)-\log x$ tends to zero when
+$x$ tends to infinity, $\varphi'(u)$ tends to $2\log 2 > 0$, so that
+$\varphi(u)$ tends to infinity with $u$. The function $\varphi$ is therefore a
+continuous and increasing bijection from $(0,\infty)$ to $(0,\infty)$, and takes
+once and only once the value
+\(\log\left(1+\frac{\sigma^2}{\mu^2}\right) > 0\).
+#+END_details
+
+There is no explicit solution for $\alpha$. Dynare's MATLAB function
+=weibull_specification.m= numerically solves the logarithm of
+equation \eqref{eq:weibull-forme}, then computes the scale parameter
+from the mean:
+\begin{equation*}
+\beta = \frac{\mu}{\Gamma\left(1+\frac{1}{\alpha}\right)}.
+\end{equation*}
+The proof of [[prop-weibull-unique][proposition 31]] shows that the shape parameter is
+a decreasing function of $\sigma/\mu$. Since $\alpha=1$ if $\mu=\sigma$, it
+is greater than one if and only if \(\sigma < \mu\).
+
+#+NAME: prop-weibull-mode
+#+BEGIN_proposition
+The mode of \(X\sim \mathcal W(\alpha, \beta)\) is
+\begin{equation*}
+m =
+\begin{cases}
+0 &\text{if } \alpha\leq 1, \\
+\beta\left(\frac{\alpha-1}{\alpha}\right)^{\frac{1}{\alpha}} &\text{otherwise.}
+\end{cases}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The derivative of the density is
+\begin{equation*}
+f'(x) = \frac{f(x)}{x}\left\{(\alpha-1)-\alpha\left(\frac{x}{\beta}\right)^{\alpha}\right\}.
+\end{equation*}
+If $\alpha\leq 1$, it is negative for all \(x > 0\): the density is
+decreasing and the mode is zero (with a vertical asymptote if
+$\alpha < 1$, whereas the density is $1/\beta$ at zero if $\alpha=1$). If
+$\alpha > 1$, it is non-negative if and only if
+\(\left(\frac{x}{\beta}\right)^{\alpha} \leq \frac{\alpha-1}{\alpha}\), that is
+$x\leq m$.
+#+END_details
+
+As for the [[#shifted-gamma][gamma distribution]], the support of the distribution can be shifted. With a
+lower bound $\delta\in\mathbb R$, the density is, for all $x > \delta$,
+\begin{equation*}
+f(x) = \frac{\alpha}{\beta}\left(\frac{x-\delta}{\beta}\right)^{\alpha-1}e^{-\left(\frac{x-\delta}{\beta}\right)^{\alpha}}.
+\end{equation*}
+The mean and the mode are shifted by $\delta$, the variance is unchanged, and
+the hyperparameters are obtained by replacing $\mu$ by $\mu-\delta$ in the
+previous formulas.
+
+** Choosing two characteristics
+:PROPERTIES:
+:CUSTOM_ID: weibull-pairs
+:END:
+
+The locations ($\mu$, $m$ and $q_p$) are measured from $\delta$. The cumulative
+distribution function can be inverted explicitly: the quantile of order $p$ is
+\begin{equation*}
+q_p = \beta L_p^{\frac{1}{\alpha}}
+\quad\text{with}\quad
+L_p = -\log(1-p).
+\end{equation*}
+This is what makes this distribution simpler than the previous ones: we have an
+explicit expression for the ratio $R$ of equation \eqref{eq:rapport}, which we write as
+a function of $u=1/\alpha$. We denote by $\gamma\approx 0.577$ the Euler constant.
+
+| Given                | Condition                                                                               | Solution                                                                                                           |
+|----------------------+-----------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------|
+| $\mu$, $\sigma$      | none                                                                                    | equation \eqref{eq:weibull-forme}                                                                                  |
+| $m$, $\sigma$        | $m > 0$                                                                                 | numerical                                                                                                          |
+| $\mu$, $m$           | \(0 < m\leq 1.046\,\mu\)                                                                | \((1-u)^u/\Gamma(1+u) = m/\mu\)                                                                                    |
+| $q_{p_1}$, $q_{p_2}$ | \(q_{p_1} < q_{p_2}\) if \(p_1 < p_2\)                                                  | explicit: \(\alpha = \frac{\log(L_{p_2}/L_{p_1})}{\log(q_{p_2}/q_{p_1})}\), \(\beta = q_{p_1}L_{p_1}^{-1/\alpha}\) |
+| $\mu$, $q_p$         | \(q_p < \mu\) if \(L_p\leq e^{-\gamma}\) ($p\leq 0.43$), \(q_p\leq M_p\,\mu\) otherwise | \(L_p^u/\Gamma(1+u) = q_p/\mu\)                                                                                    |
+| $m$, $q_p$           | \(q_p > m\) if $L_p\geq 1$ ($p\geq 0.63$), \(q_p\geq c_p\,m\) otherwise                 | \(\left(\frac{L_p}{1-u}\right)^u = q_p/m\)                                                                         |
+| $\sigma$, $q_p$ (*)  | none                                                                                    | numerical                                                                                                          |
+
+#+NAME: prop-weibull-paires
+#+BEGIN_proposition
+For the Weibull distribution, the equations of the table which relate $\mu$ and $m$, $\mu$ and
+$q_p$, or $m$ and $q_p$ have a solution if and only if the condition given there
+holds. It is unique, except if \(1 < m/\mu < 1.046\), if \(1 < q_p/\mu < M_p\) or if
+\(c_p < q_p/m < 1\): there are then two.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The logarithms of the three ratios are
+\begin{equation*}
+\begin{aligned}
+\log\frac{q_p}{\mu} &= u\log L_p-\log\Gamma(1+u), && u > 0,\\
+\log\frac{m}{\mu} &= u\log(1-u)-\log\Gamma(1+u), && u\in(0,1),\\
+\log\frac{q_p}{m} &= u\log L_p-u\log(1-u), && u\in(0,1).
+\end{aligned}
+\end{equation*}
+They are zero at $u=0$. Since $\log\Gamma$ is strictly convex and
+\(u\log(1-u)\) is strictly concave, the first two are strictly concave
+and the third strictly convex.
+
+The first has derivative \(\log L_p+\gamma\) at zero, and tends to $-\infty$ with $u$. If
+\(\log L_p\leq-\gamma\), it therefore decreases from 0 to $-\infty$, and takes each negative
+value once. Otherwise, it increases up to a maximum \(\log M_p > 0\), reached when
+\(\psi(1+u) = \log L_p\), then decreases to \(-\infty\): it takes twice the values
+between 0 and this maximum, and once the negative or zero values.
+
+The second behaves in the same way, its derivative at zero being $\gamma > 0$ and its
+limit at $u=1$ being $-\infty$. Its maximum, computed numerically, is
+\(\log 1.046\), for $\alpha\approx 6.5$.
+
+The third has derivative \(\log L_p\) at zero and tends to infinity when $u$ tends
+to 1. If $L_p\geq 1$, it increases from 0 to infinity. Otherwise, it decreases down to a
+minimum \(\log c_p < 0\), then increases to infinity.
+#+END_details
+
+For the mode and the standard deviation, the equation to solve is
+\begin{equation*}
+\frac{\sigma^2}{m^2} = \frac{\Gamma(1+2u)-\Gamma(1+u)^2}{(1-u)^{2u}},
+\end{equation*}
+then \(\beta = m(1-u)^{-u}\). The ratio $\sigma/m$ goes from 0 (when $u$ tends to zero) to
+infinity (when $u$ tends to 1 and the mode to zero). There is therefore always a solution, and the
+following proposition shows that it is unique. For the standard deviation and a quantile, $q_p/\sigma$ goes
+from infinity to \(0\): there is also always a solution, unique if $p$ is less than
+about $0.98$.
+
+#+NAME: prop-weibull-mode-sigma
+#+BEGIN_proposition
+For the Weibull distribution, the ratio $\sigma/m$ is a strictly increasing function of
+\(u=1/\alpha\in(0,1)\): for all $m > 0$ and $\sigma > 0$, there is one and only one distribution with mode
+$m$ and standard deviation $\sigma$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let \(V(u)=\Gamma(1+2u)-\Gamma(1+u)^2\). We have \(\log\frac{\sigma^2}{m^2} = \log V(u)-2u\log(1-u)\),
+and the second term is strictly increasing. It is therefore enough that $V$ be so too. Let
+$u_0\approx 0.231$ be the solution of $\psi(1+2u_0)=0$.
+
+If $u\geq u_0$, \(\psi(1+2u)\geq 0\) and \(\psi(1+2u) > \psi(1+u)\), hence
+\begin{equation*}
+V'(u) = 2\left(\psi(1+2u)\Gamma(1+2u)-\psi(1+u)\Gamma(1+u)^2\right) > 2\psi(1+2u)V(u)\geq 0.
+\end{equation*}
+
+If $u < u_0$, we write \(V=\Gamma(1+u)^2(e^h-1)\), with
+\(h(u)=\log\Gamma(1+2u)-2\log\Gamma(1+u)\). We have $h(0)=0$ and
+\(h'(u)=2\left(\psi(1+2u)-\psi(1+u)\right) > 0\). Moreover, since $\psi'$ is decreasing,
+\begin{equation*}
+h''(u) = 4\psi'(1+2u)-2\psi'(1+u) > 4\psi'\left(\tfrac{3}{2}\right)-2\psi'(1) = \frac{5\pi^2}{3}-16 > 0.
+\end{equation*}
+The function $h'$ is therefore increasing, hence $h(u)\leq u\,h'(u)$. Since \(\frac{e^h}{e^h-1} > \frac{1}{h}\),
+\begin{equation*}
+\frac{V'(u)}{V(u)} = 2\psi(1+u)+\frac{h'(u)e^{h(u)}}{e^{h(u)}-1} > 2\psi(1)+\frac{h'(u)}{h(u)}\geq -2\gamma+\frac{1}{u} > 0,
+\end{equation*}
+since $1/u > 4$ and \(2\gamma < 1.2\).
+#+END_details
+
+Unlike that of the gamma and inverse gamma distributions, the mode of a Weibull distribution
+can be greater than its mean, but only just, because the distribution is only slightly
+skewed to the left when $\alpha$ is large. For the quantiles, $M_p\approx 4.67$ if
+$p=0.95$, and $c_p\approx 0.29$ if $p=0.05$.
+
+* Normal distributions
+:PROPERTIES:
+:CUSTOM_ID: normal
+:END:
+
+#+BEGIN_definition
+A real random variable follows a normal distribution with parameters
+$\mu\in\mathbb R$ and $\sigma > 0$ if and only if its density is
+\begin{equation*}
+f(x) = \frac{1}{\sigma}\,\phi\left(\frac{x-\mu}{\sigma}\right)
+\quad\text{with}\quad
+\phi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-\frac{z^2}{2}}.
+\end{equation*}
+#+END_definition
+
+We write \(X\sim \mathcal N(\mu, \sigma^2)\), and denote by
+\(\Phi(z) = \int_{-\infty}^z\phi(u)\,\mathrm du\) the cumulative distribution function of the
+standard normal distribution, $\mathcal N(0,1)$. In Dynare, this distribution is declared
+with the keyword =NORMAL_PDF=.
+
+The constant of integration is related to the gamma function. With the change
+of variable $u=z^2$,
+\begin{equation*}
+\int_{-\infty}^{\infty}e^{-\frac{z^2}{2}}\,\mathrm dz
+= 2\int_{0}^{\infty}e^{-\frac{z^2}{2}}\,\mathrm dz
+= \int_{0}^{\infty}u^{\frac{1}{2}-1}e^{-\frac{u}{2}}\,\mathrm du
+= \mathcal C\left(\frac{1}{2},2\right) = \sqrt{2\pi}.
+\end{equation*}
+The same change of variable shows that if \(Z\sim\mathcal N(0,1)\), then
+\(Z^2\sim G\left(\frac{1}{2},2\right)\), a chi-squared distribution with one degree of
+freedom.
+
+#+NAME: prop-normale-moments
+#+BEGIN_proposition
+If \(X\sim \mathcal N(\mu, \sigma^2)\), its mean, its median and its mode are
+equal to $\mu$, and its variance is $\sigma^2$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let \(Z=\frac{X-\mu}{\sigma}\sim\mathcal N(0,1)\). The density $\phi$ is symmetric
+around zero, so that $\mathbb E[Z]=0$ and the median of $Z$ is
+zero, and its unique maximum is at zero. By the moments of the
+chi-squared distribution with one degree of freedom, \(\mathbb V[Z]=\mathbb E[Z^2]=1\). The results
+follow from $X=\mu+\sigma Z$.
+#+END_details
+
+The hyperparameters are therefore the mean and the standard deviation given by
+the user: there is no system of equations to solve.
+
+** Truncated normal distribution
+:PROPERTIES:
+:CUSTOM_ID: truncated-normal
+:END:
+
+The support of the normal distribution is the set of real numbers. Dynare allows it to be
+truncated, with a lower bound $a$ and an upper bound $b$ (the
+third and fourth parameters of the distribution, which are by default $-\infty$
+and $\infty$). For example, the following line restricts the parameter to
+the interval \([0,1]\):
+
+#+begin_src dynare :eval never
+  rho, NORMAL_PDF, 0.8, 0.2, 0, 1;
+#+end_src
+
+Contrary to the gamma, inverse gamma and Weibull distributions, the bounds do not
+shift the distribution: part of the support is removed, and the shape of the
+density is unchanged on the remaining part.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-normale" data-loi="normale"><noscript>This interactive chart needs JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+BEGIN_remarque
+This section only applies to the development version of Dynare (the =master=
+branch, see the [[#declaring][beginning of the note]]). Up to version 7.2 (September 2026), the bounds are
+enforced, but the prior density is that of the non-truncated distribution: its
+integral over $[a,b]$ is smaller than one. The moments displayed are also those of the
+non-truncated distribution, and the MATLAB functions whose name starts with =truncated_normal=
+do not exist.
+#+END_remarque
+
+In this chart, the hyperparameters $\mu$ and $\sigma$ are the values
+declared in Dynare, and the moments $\mu_\star$ and $\sigma_\star$ those of the
+truncated distribution. At their extreme positions, the sliders of $a$ and $b$
+remove the truncation.
+
+#+BEGIN_definition
+Let \(X\sim\mathcal N(\mu,\sigma^2)\) and \(-\infty\leq a < b\leq\infty\). The distribution of
+$X$ given \(a\leq X\leq b\) is a truncated normal distribution, denoted by
+\(\mathcal N_{[a,b]}(\mu,\sigma^2)\).
+#+END_definition
+
+In what follows, we write
+\begin{equation*}
+z_a = \frac{a-\mu}{\sigma},\quad z_b = \frac{b-\mu}{\sigma}
+\quad\text{and}\quad
+P = \Phi(z_b)-\Phi(z_a),
+\end{equation*}
+where $P > 0$ is the probability of the interval $[a,b]$ under the non-truncated distribution.
+
+#+NAME: prop-tn-densite
+#+BEGIN_proposition
+Let \(Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\). The density and the cumulative
+distribution function of $Y$ are, for all $y\in[a,b]$,
+\begin{equation*}
+f(y) = \frac{1}{\sigma P}\,\phi\left(\frac{y-\mu}{\sigma}\right)
+\quad\text{and}\quad
+F(y) = \frac{\Phi\left(\frac{y-\mu}{\sigma}\right)-\Phi(z_a)}{P}.
+\end{equation*}
+The density is zero outside $[a,b]$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+By definition of a conditional probability, for all $y\in[a,b]$,
+\begin{equation*}
+F(y) = \mathbb P\left[X\leq y \mid a\leq X\leq b\right] = \frac{\mathbb P\left[a\leq X\leq y\right]}{\mathbb P\left[a\leq X\leq b\right]},
+\end{equation*}
+which gives the cumulative distribution function and, by differentiation, the density.
+#+END_details
+
+#+BEGIN_remarque
+The constant $P$ does not depend on the estimated parameter. Omitting it would change
+neither the mode nor the posterior distribution, but the integral of the prior density
+would be $P < 1$, and the logarithm of the marginal density of the data would be
+underestimated by $-\log P$. The normalisation is therefore necessary to compare
+models.
+#+END_remarque
+
+#+NAME: prop-tn-moments
+#+BEGIN_proposition
+The mean and the variance of \(Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\) are
+\begin{equation*}
+\begin{aligned}
+\mu_{\star} &= \mu + \sigma\,\frac{\phi(z_a)-\phi(z_b)}{P},\\
+\sigma_{\star}^2 &= \sigma^2\left[1+\frac{z_a\phi(z_a)-z_b\phi(z_b)}{P}-\left(\frac{\phi(z_a)-\phi(z_b)}{P}\right)^2\right],
+\end{aligned}
+\end{equation*}
+where $\phi(z)$ and $z\phi(z)$ are zero if $z=\pm\infty$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let \(Z=\frac{Y-\mu}{\sigma}\), whose density is $\phi(z)/P$ on $[z_a,z_b]$.
+Since $\phi'(z)=-z\phi(z)$,
+\begin{equation*}
+\mathbb E[Z] = \frac{1}{P}\int_{z_a}^{z_b}z\phi(z)\,\mathrm dz = \frac{\phi(z_a)-\phi(z_b)}{P}
+\end{equation*}
+and, integrating by parts,
+\begin{equation*}
+\begin{aligned}
+\mathbb E\left[Z^2\right] &= -\frac{1}{P}\int_{z_a}^{z_b}z\phi'(z)\,\mathrm dz
+= \frac{1}{P}\left(z_a\phi(z_a)-z_b\phi(z_b)+\int_{z_a}^{z_b}\phi(z)\,\mathrm dz\right)\\
+&= 1+\frac{z_a\phi(z_a)-z_b\phi(z_b)}{P}.
+\end{aligned}
+\end{equation*}
+The results follow from \(\mu_{\star}=\mu+\sigma\,\mathbb E[Z]\) and
+\(\sigma_{\star}^2=\sigma^2\left(\mathbb E[Z^2]-\mathbb E[Z]^2\right)\).
+#+END_details
+
+The mean is greater than $\mu$ if the bound closest to $\mu$ is the
+lower bound, smaller than $\mu$ if it is the upper bound, and equal to
+$\mu$ if the truncation is symmetric around $\mu$.
+
+#+NAME: prop-tn-variance
+#+BEGIN_proposition
+If at least one of the bounds is finite, \(\sigma_{\star} < \sigma\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let \(e = \mathbb E[Z] = \frac{\phi(z_a)-\phi(z_b)}{P}\). The variance of
+[[prop-tn-moments][proposition 37]] can be written
+\begin{equation*}
+\frac{\sigma_{\star}^2}{\sigma^2} = 1 - \frac{(e-z_a)\phi(z_a)+(z_b-e)\phi(z_b)}{P}.
+\end{equation*}
+Since $Z$ takes its values in $[z_a,z_b]$, we have \(z_a < e < z_b\). The two
+terms of the numerator are therefore non-negative, and the one associated with
+a finite bound is positive.
+#+END_details
+
+#+BEGIN_remarque
+In Dynare, the mean and the standard deviation declared by the user are the
+hyperparameters $\mu$ and $\sigma$, that is the moments of the /non-truncated/
+distribution, and not those of the prior distribution. This is a difference with the
+other distributions, for which the declared moments are those of the prior
+distribution. The prior moments displayed by Dynare are $\mu_{\star}$ and
+$\sigma_{\star}$, which can be compared with the posterior moments. They are
+computed by the MATLAB function =truncated_normal_moments.m=.
+#+END_remarque
+
+In the previous example, we declare a mean of $0.8$ and a standard deviation
+of $0.2$, but those of the prior distribution are \(\mu_\star\approx 0.743\) and
+\(\sigma_\star\approx 0.159\).
+
+If the distribution is only truncated from below ($b=\infty$),
+\begin{equation*}
+\begin{aligned}
+\mu_{\star} &= \mu + \sigma\lambda,\\
+\sigma_{\star}^2 &= \sigma^2\left[1-\lambda(\lambda-z_a)\right],
+\end{aligned}
+\quad\text{with}\quad
+\lambda = \frac{\phi(z_a)}{1-\Phi(z_a)}.
+\end{equation*}
+If moreover $a=\mu$, we obtain the half-normal distribution, for which
+\(\lambda=\sqrt{2/\pi}\):
+\begin{equation*}
+\begin{aligned}
+\mu_{\star} &= \mu + \sigma\sqrt{\frac{2}{\pi}} \approx \mu + 0.798\,\sigma,\\
+\sigma_{\star} &= \sigma\sqrt{1-\frac{2}{\pi}} \approx 0.603\,\sigma.
+\end{aligned}
+\end{equation*}
+The moments of the prior distribution can therefore be quite different from the declared
+moments. If both bounds are finite, the truncated normal distribution converges
+to the uniform distribution on $[a,b]$ when $\sigma$ tends to infinity.
+
+#+NAME: prop-tn-mode
+#+BEGIN_proposition
+The mode of \(Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\) is
+\begin{equation*}
+m =
+\begin{cases}
+a &\text{if } \mu < a, \\
+\mu &\text{if } a\leq\mu\leq b, \\
+b &\text{if } \mu > b.
+\end{cases}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+On $[a,b]$, the density is proportional to that of the normal distribution, which is
+increasing before $\mu$ and decreasing after.
+#+END_details
+
+#+NAME: prop-tn-quantile
+#+BEGIN_proposition
+For all $p\in(0,1)$, the quantile of order $p$ of
+\(Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\) is
+\begin{equation*}
+F^{-1}(p) = \mu + \sigma\,\Phi^{-1}\left(\Phi(z_a)+pP\right).
+\end{equation*}
+If $U$ follows a uniform distribution on $(0,1)$, then
+\(F^{-1}(U)\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The quantile is obtained by inverting the cumulative distribution function of
+[[prop-tn-densite][proposition 36]]. For the second part,
+\begin{equation*}
+\mathbb P\left[F^{-1}(U)\leq y\right]=\mathbb P\left[U\leq F(y)\right]=F(y).
+\end{equation*}
+#+END_details
+
+The median is obtained with $p=1/2$. Dynare uses the second part of the
+proposition to draw from the prior distribution. Contrary to a rejection
+method, where draws are made from $\mathcal N(\mu,\sigma^2)$ until a value
+in $[a,b]$ is obtained, the cost does not depend on $P$.
+
+#+BEGIN_remarque
+These formulas are inaccurate if the interval is far in the upper
+tail of the non-truncated distribution, because $\Phi(z_a)$ and $\Phi(z_b)$ are then
+both rounded to one. In this case (if $z_a > 0$), Dynare uses the
+symmetry of the normal distribution, \(P = \Phi(-z_a)-\Phi(-z_b)\), to go back to the
+lower tail, where the probabilities are computed accurately.
+#+END_remarque
+
+*** Declaring the moments of the truncated distribution
+:PROPERTIES:
+:CUSTOM_ID: truncated-normal-moments
+:END:
+
+One may prefer to define the prior distribution by its own moments, $\mu_{\star}$
+and $\sigma_{\star}$. The two equations of [[prop-tn-moments][proposition 37]] must then be solved
+numerically for $\mu$ and $\sigma$. Dynare does not provide a function for this,
+but [[#prior-specification][=prior_specification.m=]] can be used. For example, for a prior distribution on
+$[0,1]$, with mean $0.8$ and standard deviation $0.1$, we write:
+
+#+begin_src matlab :eval never
+[m, s] = prior_specification(distribution='normal', mean=0.8, std=0.1, ...
+                             lower_bound=0, upper_bound=1);
+#+end_src
+
+The function returns the hyperparameters, \(\mu\approx 0.810\) and
+\(\sigma\approx 0.110\), and not the given moments: these are indeed the values to
+declare.
+
+#+begin_src dynare :eval never
+  rho, NORMAL_PDF, 0.8103, 0.1098, 0, 1;
+#+end_src
+
+There is not always a solution: proposition [[prop-tn-frontiere][41]] gives the condition
+which the two moments must satisfy.
+
+** Choosing two characteristics
+:PROPERTIES:
+:CUSTOM_ID: normal-pairs
+:END:
+
+*** Without truncation
+:PROPERTIES:
+:CUSTOM_ID: normal-pairs-simple
+:END:
+
+The quantile of order $p$ is \(q_p=\mu+z_p\sigma\), and all the solutions are
+explicit.
+
+| Given                  | Condition                                         | Solution                                                                              |
+|------------------------+---------------------------------------------------+---------------------------------------------------------------------------------------|
+| $\mu$ or $m$, $\sigma$ | none                                              | immediate                                                                             |
+| $q_{p_1}$, $q_{p_2}$   | \(q_{p_1} < q_{p_2}\) if \(p_1 < p_2\)            | \(\sigma = \frac{q_{p_2}-q_{p_1}}{z_{p_2}-z_{p_1}}\), \(\mu = q_{p_1}-z_{p_1}\sigma\) |
+| $\mu$ or $m$, $q_p$    | $q_p-\mu$ and $z_p$ non-zero and of the same sign | \(\sigma = \frac{q_p-\mu}{z_p}\)                                                      |
+| $\sigma$, $q_p$        | none                                              | \(\mu = q_p-z_p\sigma\)                                                               |
+| $\mu$, $m$             | impossible                                        |                                                                                       |
+
+The mean and the mode are equal: giving both of them amounts to giving only
+one piece of information, or to contradicting oneself. For the same reason, the median,
+for which \(p=\frac{1}{2}\) and $z_p=0$, complements neither of them.
+
+*** With truncation
+:PROPERTIES:
+:CUSTOM_ID: normal-pairs-truncated
+:END:
+
+We look for the parameters $\mu$ and $\sigma$ to declare, given characteristics of the
+truncated distribution: $\mu_{\star}$, $\sigma_{\star}$, $m$ and $q_p$. Truncation limits the
+possible dispersion. When $\sigma$ tends to infinity with $\mu/\sigma^2$ constant, the truncated
+normal distribution converges to an exponential distribution truncated to $[a,b]$, with density
+proportional to $e^{\theta x}$, with $\theta\in\mathbb R$ (the uniform distribution if $\theta=0$): these
+distributions are the boundary of the family.
+
+#+NAME: prop-tn-frontiere
+#+BEGIN_proposition
+Let $\mu_{\star}\in(a,b)$, and let \(\sigma_E(\mu_{\star})\) be the standard deviation of the
+exponential distribution truncated to $[a,b]$ with mean $\mu_{\star}$. There is a normal distribution
+truncated to $[a,b]$ with mean $\mu_{\star}$ and standard deviation $\sigma_{\star}$ if and only
+if \(\sigma_{\star} < \sigma_E(\mu_{\star})\), and it is unique. If $b=\infty$, the limiting distribution is the shifted exponential distribution, and \(\sigma_E(\mu_{\star}) = \mu_{\star}-a\).
+
+Similarly, let \(a < q_1 < q_2 < b\) and let $F_E$ be the cumulative distribution function of the
+truncated exponential distribution such that \(F_E(q_1)=p_1\). There is a truncated normal distribution
+of which $q_1$ and $q_2$ are the quantiles of orders $p_1$ and $p_2$ if and only if
+\(p_2 > F_E(q_2)\), and it is unique. If $b=\infty$, this condition can be written
+\begin{equation*}
+\frac{\log(1-p_2)}{\log(1-p_1)} > \frac{q_2-a}{q_1-a}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The density is proportional to \(e^{\theta_1x+\theta_2x^2}\), with \(\theta_1=\mu/\sigma^2\) and
+\(\theta_2=-\frac{1}{2\sigma^2} < 0\). In this exponential family, the derivative of
+\(\mathbb E[g(X)]\) with respect to $\theta_1$ is the covariance of $g(X)$ and $X$, and with
+respect to $\theta_2$ that of $g(X)$ and $X^2$. For a given $\theta_2$, the mean is therefore
+increasing in $\theta_1$, and goes from $a$ to \(b\): one and only one value \(\theta_1(\theta_2)\) gives
+the mean $\mu_{\star}$. When $\theta_2$ varies while this mean is held constant, the
+derivative of the second-order moment is
+\begin{equation*}
+\mathbb V[X^2]-\frac{\mathrm{Cov}(X,X^2)^2}{\mathbb V[X]} > 0,
+\end{equation*}
+by the Cauchy-Schwarz inequality. The variance is therefore strictly increasing in
+$\theta_2$. It tends to zero when $\theta_2$ tends to $-\infty$, since
+\(\sigma_{\star}\leq\sigma\), and to that of the exponential distribution when $\theta_2$ tends to zero.
+If $b=\infty$, this is the shifted exponential distribution, whose standard deviation is $\mu_{\star}-a$.
+
+For the quantiles, for a given $\theta_2$, $F(q_1)$ is decreasing in $\theta_1$ and goes from 1 to 0:
+only one value of $\theta_1$ gives $F(q_1)=p_1$. When $\theta_2$ varies while this equality
+is maintained, $F(q_2)$ is continuous and never takes the same value twice,
+by [[prop-croisement][proposition 45]]: it is monotonic. It tends to 1 when $\theta_2$ tends
+to $-\infty$, as the distribution concentrates at $q_1$, and to $F_E(q_2)$ when $\theta_2$ tends to
+zero. If $b=\infty$, \(1-F_E(x) = (1-p_1)^{\frac{x-a}{q_1-a}}\).
+#+END_details
+
+The second part means that two quantiles cannot be set as far apart as we
+like. On $[0,\infty)$, for example, if 5% of the mass is below $0.1$, the
+95% quantile must be smaller than \(0.1\times\frac{\log 0.05}{\log 0.95}\approx 5.84\).
+
+| Given                           | Condition                                                                                                                                                                |
+|---------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| $\mu_{\star}$, $\sigma_{\star}$ | \(\sigma_{\star} < \sigma_E(\mu_{\star})\)                                                                                                                               |
+| $q_{p_1}$, $q_{p_2}$            | \(p_2 > F_E(q_{p_2})\), where \(F_E(q_{p_1})=p_1\)                                                                                                                       |
+| $m$, $\sigma_{\star}$           | \(\sigma_{\star} < \frac{b-a}{\sqrt{12}}\) (none if only one bound is finite)                                                                                            |
+| $\mu_{\star}$, $m$              | $\mu_{\star}$ strictly between $m$ and \(\frac{a+b}{2}\) (\(\mu_{\star} > m\) if $b=\infty$)                                                                             |
+| $\mu_{\star}$, $q_p$ (*)        | sufficient: $q_p-\mu_{\star}$ and \(p-F_E(q_p)\) of the same sign, $F_E$ having mean $\mu_{\star}$                                                                       |
+| $m$, $q_p$                      | sufficient: $q_p-m$ and \(p-\frac{q_p-a}{b-a}\) of the same sign (\(q_p > m\) if $b=\infty$)                                                                             |
+| $\sigma_{\star}$, $q_p$ (*)     | sufficient: $p$ between $F_E(q_p)$ and $F_E'(q_p)$, the two distributions with standard deviation $\sigma_{\star}$ (\(p < 1-e^{-(q_p-a)/\sigma_{\star}}\) if $b=\infty$) |
+
+We assume here that $a$ is finite; the case $a=-\infty$ follows by symmetry. No
+solution is explicit. The mode must be strictly between $a$ and \(b\): we
+then have $\mu=m$, and only $\sigma$ remains to be found. If it is at the edge, all the values
+of $\mu$ beyond this edge give the same mode. In the three rows where it appears,
+the conditions are obtained by varying $\sigma$ from zero, where the distribution concentrates at
+$m$, to infinity, where it becomes uniform on $[a,b]$ (or spreads out to infinity if one bound
+is infinite). Thus, if the mode is in the middle of the interval, so is the mean,
+whatever \(\sigma\): the two given values are redundant.
+
+#+NAME: prop-tn-mode-fixe
+#+BEGIN_proposition
+Let us fix the mode $m\in(a,b)$ of a normal distribution truncated to $[a,b]$, so that $\mu=m$. When
+$\sigma$ increases, $\sigma_{\star}$ is strictly increasing. So is the gap $|\mu_{\star}-m|$, unless
+$m$ is in the middle of $[a,b]$, where \(\mu_{\star}=m\) for all $\sigma$.
+
+If the mode and a quantile satisfy the sufficient condition of the table, there is one and
+only one distribution. If $m$ is closer to $a$ than to $b$, there are other solutions, at most
+two, only if \(q_p\leq m\) and \(\frac{q_p-a}{b-a}\leq p < \frac{1}{2}\) (the lower bound is zero if $b=\infty$).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let \(Y=X-m\) and \(\theta=\frac{1}{2\sigma^2}\): the density of $Y$ is proportional to
+$e^{-\theta y^2}$ on \([a-m, b-m]\). The derivative of \(\mathbb E[g(Y)]\) with respect to $\theta$ is
+\(-\mathrm{Cov}(g(Y),Y^2)\). By symmetry, we can assume that $m-a\leq b-m$. Let
+$E=\mathbb E[Y]$, $Z=Y-E$, $V=\mathbb V[Y]=\sigma_{\star}^2$ and $\kappa=\mathbb E[Z^3]$. Since
+$Y^2=Z^2+2EZ+E^2$,
+\begin{equation*}
+\frac{\mathrm dE}{\mathrm d\theta} = -(\kappa+2EV)
+\quad\text{and}\quad
+\frac{\mathrm dV}{\mathrm d\theta} = -\left(\mathbb V[Z^2]+2E\kappa\right).
+\end{equation*}
+
+If $m$ is in the middle, the density is even: $E=0$, and $V$ is strictly decreasing in
+$\theta$. Otherwise, $E > 0$, since the density is even and the interval extends further to the
+right of zero. Moreover, if $b$ is finite, $E$ is smaller than the middle $e > 0$ of the interval, because the density
+is higher at $e-z$ than at $e+z$ for $z > 0$. Let us show that $\kappa > 0$. Let $f$ be the density of
+$Y$ and \(\delta(z)=f(E+z)-f(E-z)\) for $z > 0$. As long as $E-z$ belongs to the interval, so does
+$E+z$, and \(|E+z| > |E-z|\), hence \(\delta(z) < 0\). Beyond, $f(E-z)=0$ and
+\(\delta(z)\geq 0\). The function $\delta$ therefore changes sign only once, at $z_0$. Now
+\(\int_0^{\infty}z\,\delta(z)\,\mathrm dz = \mathbb E[Z] = 0\), hence
+\begin{equation*}
+\kappa = \int_0^{\infty}z^3\delta(z)\,\mathrm dz = \int_0^{\infty}z(z^2-z_0^2)\,\delta(z)\,\mathrm dz > 0.
+\end{equation*}
+Both derivatives are therefore negative, and $E$ and $V$ are strictly increasing in
+$\sigma$.
+
+For the mode and a quantile, we apply [[prop-nombre][proposition 47]] to $X$, with
+\(\varphi(u)=(u-m)^2\) and $k=\theta$. The ratio $\rho$ is equal to 1 as long as both solutions of
+$\varphi(u)=t$ belong to $[a,b]$, then to 0 if $m$ is closer to \(a\): it is
+decreasing. If \(q_p\geq m\), or if \(p\geq\frac{1}{2}\), there is therefore at most one solution, and
+otherwise at most two. When $\sigma$ tends to infinity, $F(q_p)$ tends to
+\(\frac{q_p-a}{b-a}\) (zero if $b=\infty$); when $\sigma$ tends to zero, to 0 if \(q_p < m\) and
+to 1 if \(q_p > m\). We conclude as for the beta distribution, also counting the zero at
+$\theta=0$ if \(p=\frac{q_p-a}{b-a}\) (proposition [[prop-beta-nombre][28]]).
+#+END_details
+
+When the truncation is negligible, or when the distribution is centred in the middle of $[a,b]$,
+the mean, the mode and the median are equal, or almost, whatever $\sigma$. Two
+of them are then not enough to define the distribution: the standard deviation or another
+quantile must be given.
+
+In the rows with a quantile and $\mu_{\star}$ or $\sigma_{\star}$, we fix this moment
+and follow the value of $F(q_p)$. If $\mu_{\star}$ is fixed, we go from a distribution concentrated
+at $\mu_{\star}$ to the exponential distribution with the same mean. If $\sigma_{\star}$ is fixed, with
+\(\sigma_{\star} < \frac{b-a}{\sqrt{12}}\), we go from an increasing exponential distribution to a
+decreasing exponential distribution, mirror images of each other, with cumulative distribution functions
+$F_E$ and $F_E'$. All the intermediate values of $p$ are reached. As for the
+beta distribution, when a sufficient condition does not hold, there is in general no
+solution, and sometimes two.
+
+* Uniform distributions
+:PROPERTIES:
+:CUSTOM_ID: uniform
+:END:
+
+#+BEGIN_definition
+A real random variable follows a uniform distribution on the interval $[a,b]$,
+with \(-\infty < a < b < \infty\), if and only if its density is
+\begin{equation*}
+f(x) =
+\begin{cases}
+\frac{1}{b-a} &\text{if } a\leq x\leq b, \\
+0 &\text{otherwise.}
+\end{cases}
+\end{equation*}
+#+END_definition
+
+We write \(X\sim \mathcal U(a, b)\). The cumulative distribution function is
+\(F(x) = \frac{x-a}{b-a}\) for all $x\in[a,b]$. In Dynare, this distribution is
+declared with the keyword =UNIFORM_PDF=.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-uniforme" data-loi="uniforme"><noscript>This interactive chart needs JavaScript.</noscript></div>
+#+END_EXPORT
+
+If \(U\sim\mathcal U(0,1)\), then \(a+(b-a)U\sim\mathcal U(a,b)\). The uniform distribution
+on $[0,1]$ is the $\mathcal B(1,1)$ [[#beta][beta distribution]], and the uniform distribution on $[a,b]$
+is the limit of the [[#truncated-normal][truncated normal distribution]] on the same interval when $\sigma$ tends
+to infinity.
+
+#+NAME: prop-uniforme-moments
+#+BEGIN_proposition
+The mean and the variance of \(X\sim \mathcal U(a, b)\) are
+\begin{equation*}
+\mu = \frac{a+b}{2}
+\quad\text{and}\quad
+\sigma^2 = \frac{(b-a)^2}{12}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let \(U\sim\mathcal U(0,1)\). We have
+\begin{equation*}
+\mathbb E[U] = \int_0^1u\,\mathrm du = \frac{1}{2}
+\quad\text{and}\quad
+\mathbb E\left[U^2\right] = \int_0^1u^2\,\mathrm du = \frac{1}{3},
+\end{equation*}
+so that \(\mathbb V[U] = \frac{1}{3}-\frac{1}{4} = \frac{1}{12}\). The results
+follow from $X = a+(b-a)U$.
+#+END_details
+
+These two equations can be solved for the bounds:
+\begin{equation}
+\label{eq:uniforme-bornes}
+a = \mu - \sqrt{3}\,\sigma
+\quad\text{and}\quad
+b = \mu + \sqrt{3}\,\sigma.
+\end{equation}
+
+The user can declare this distribution in two ways: either give the
+bounds, as third and fourth parameters, leaving the mean and the standard
+deviation empty; or give the mean and the standard deviation,
+in which case Dynare computes the bounds with equation
+\eqref{eq:uniforme-bornes}, in the MATLAB function
+=uniform_specification.m=. The following two lines thus define, up to the
+rounding of the standard deviation, the same uniform distribution on \([0,1]\):
+
+#+begin_src dynare :eval never
+  rho, UNIFORM_PDF, , , 0, 1;
+  rho, UNIFORM_PDF, 0.5, 0.288675;
+#+end_src
+
+Dynare returns an error if the mean or the standard deviation is given together with the
+two bounds. With the second approach, the resulting bounds must be checked
+for admissibility. For example, the lower bound is negative if
+\(\mu < \sqrt{3}\,\sigma\), which makes no sense if the parameter is a standard
+deviation.
+
+The density is constant: any value of $[a,b]$ is a mode.
+
+#+BEGIN_remarque
+If all the prior distributions are uniform, the posterior density is
+proportional to the likelihood on the support of the prior distribution. The
+posterior mode is then the maximum likelihood estimator under the
+constraint that the parameters belong to this support. The bounds
+matter: the posterior density is zero outside $[a,b]$, whatever
+the information provided by the data. And, as long as the likelihood
+is negligible outside $[a,b]$, widening the interval reduces the marginal
+density of the data, which is proportional to $\frac{1}{b-a}$, without
+changing the posterior distribution.
+#+END_remarque
+
+#+BEGIN_remarque
+A uniform prior distribution is informative. First, it makes it possible to compare
+the probabilities of any two intervals $[a_1,b_1]$ and $[a_2,b_2]$
+included in \([a,b]\):
+\begin{equation*}
+\frac{\mathbb P\left[X\in[a_1,b_1]\right]}{\mathbb P\left[X\in[a_2,b_2]\right]} = \frac{b_1-a_1}{b_2-a_2}.
+\end{equation*}
+With this distribution, we assert, before observing the data, that the
+parameter is twice as likely to be in an interval which is twice
+as long, and that two intervals of the same length are equally likely wherever
+they are in $[a,b]$. Someone who knew nothing about the parameter, except
+that it belongs to $[a,b]$, could not assert this. Second, a uniform
+distribution is not invariant to a change of parameterisation. For example, if
+the prior distribution of a standard deviation $X$ is $\mathcal U(0,b)$, the density of
+the prior distribution which it implies for the variance, $V=X^2$, is
+\begin{equation*}
+f_V(v) = \frac{1}{b}\left|\frac{\mathrm d}{\mathrm dv}\sqrt{v}\right| = \frac{1}{2b\sqrt{v}}
+\end{equation*}
+for all $v\in(0,b^2]$, which is decreasing, with a vertical asymptote at
+zero.
+#+END_remarque
+
+** Choosing two characteristics
+:PROPERTIES:
+:CUSTOM_ID: uniform-pairs
+:END:
+
+The unknowns are here the bounds. The quantile of order $p$ is \(q_p = a+p(b-a)\): everything
+is linear, and it is enough to find the length $w=b-a$.
+
+| Given                | Condition                                                     | Solution                                                       |
+|----------------------+---------------------------------------------------------------+----------------------------------------------------------------|
+| $\mu$, $\sigma$      | none                                                          | \(w = \sqrt{12}\,\sigma\), \(a = \mu-\frac{w}{2}\)             |
+| $q_{p_1}$, $q_{p_2}$ | \(q_{p_1} < q_{p_2}\) if \(p_1 < p_2\)                        | \(w = \frac{q_{p_2}-q_{p_1}}{p_2-p_1}\), \(a = q_{p_1}-p_1w\)  |
+| $\mu$, $q_p$         | $q_p-\mu$ and \(p-\frac{1}{2}\) non-zero and of the same sign | \(w = \frac{q_p-\mu}{p-\frac{1}{2}}\), \(a = \mu-\frac{w}{2}\) |
+| $\sigma$, $q_p$      | none                                                          | \(w = \sqrt{12}\,\sigma\), \(a = q_p-pw\)                      |
+| $m$ and another      | impossible                                                    |                                                                |
+
+The median is equal to the mean: as for the normal distribution, these two given values amount to
+only one. And the mode provides no information, since any value of the support
+is a mode.
+
+* Appendix: general results
+:PROPERTIES:
+:CUSTOM_ID: appendix
+:END:
+
+These results are used to study the pairs of characteristics in the previous
+sections.
+
+The first result concerns the gamma, inverse gamma and Weibull distributions. Their
+second hyperparameter only sets the scale: $X = \delta + \lambda Y$, where
+$\lambda > 0$ and where the distribution of $Y$ only depends on a shape parameter
+$\alpha$. (The scale $\lambda$ is $\beta$ for the gamma and Weibull distributions,
+$s$ for the type II inverse gamma distribution, $\sqrt{s}$ for the type I one.)
+
+#+NAME: prop-echelle
+#+BEGIN_proposition
+Let $u > 0$ and $v > 0$ be the desired values of two characteristics of
+$X-\delta$, and let \(\hat u(\alpha)\) and \(\hat v(\alpha)\) be these characteristics for
+$Y$. The suitable distributions are those for which
+\begin{equation}
+\label{eq:rapport}
+R(\alpha) \equiv \frac{\hat v(\alpha)}{\hat u(\alpha)} = \frac{v}{u}
+\quad\text{and}\quad
+\lambda = \frac{u}{\hat u(\alpha)}.
+\end{equation}
+There is therefore one if and only if $v/u$ belongs to the image of $R$, which
+is an interval, and it is unique if $R$ is strictly monotonic.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The mean, the standard deviation, the mode and the quantiles of $X-\delta=\lambda Y$ are
+those of $Y$ multiplied by $\lambda$. The system can therefore be written
+\(\lambda\hat u(\alpha) = u\) and \(\lambda\hat v(\alpha) = v\). We eliminate $\lambda$ by
+dividing the second equation by the first. The image of $R$ is an interval
+because $R$ is continuous.
+#+END_details
+
+We thus go from two equations to a single one, which is solved by bisection
+when there is no explicit solution. It is enough to study the function $R$
+to know what is possible: its limits give existence, by the
+intermediate value theorem, and its variations give uniqueness.
+
+The second result shows that two quantiles determine the distribution.
+
+#+NAME: prop-croisement
+#+BEGIN_proposition
+In each of the gamma, type I inverse gamma, type II inverse
+gamma, beta and normal (truncated or not) families, and for a given support, two
+different distributions cannot have the same quantiles of orders $p_1$ and $p_2$,
+with $p_1\neq p_2$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+Let $f$ and $g$ be the densities of two different distributions of the same family, and
+$F$ and $G$ their cumulative distribution functions. If they have the same two
+quantiles, $F-G$ vanishes at these two points, and also at the two ends of the
+support. By Rolle's theorem, its derivative $f-g$ therefore vanishes at least
+three times inside the support. Now, up to a constant, \(\log(f/g)\) is
+of the form $c_1\log y + c_2y$ for the gamma distributions, $c_1\log y + c_2y^{-1}$ or
+$c_1\log y + c_2y^{-2}$ for the inverse gamma distributions (where $y = x-\delta$), and
+$c_1\log(x-a) + c_2\log(b-x)$ for the beta distributions. The derivative of each of these
+functions vanishes at most once: \(\log(f/g)\) vanishes at most
+twice, hence a contradiction. For the normal distributions, \(\log(f/g)\) is a
+second-degree polynomial, which has at most two roots.
+#+END_details
+
+The Weibull distribution is not in this list, but its hyperparameters
+can be written explicitly as functions of two quantiles.
+
+The last two results are used when one of the given values is the mean or the mode, and
+the other a quantile. The first is a classical one: it is Descartes' rule of signs, extended
+from polynomials to Laplace transforms.
+
+#+NAME: prop-laplace
+#+BEGIN_proposition
+Let $h$ be a piecewise continuous function on $(0,\infty)$, which is not zero everywhere and
+which changes sign $n$ times, and let $I$ be an open interval on which the integral
+\begin{equation*}
+H(k) = \int_0^{\infty}h(t)e^{-kt}\,\mathrm dt
+\end{equation*}
+converges absolutely. Then $H$ has at most $n$ zeros in $I$, counted with their multiplicity.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+By induction on $n$. If $n=0$, $h$ keeps the same sign and $H$ does not vanish. Otherwise, let
+$t_1$ be the first point where $h$ changes sign. The zeros of $H$ are those of
+\begin{equation*}
+G(k) = e^{kt_1}H(k),
+\quad\text{and}\quad
+G'(k) = e^{kt_1}\int_0^{\infty}(t_1-t)h(t)e^{-kt}\,\mathrm dt.
+\end{equation*}
+(We can differentiate under the integral sign, since $I$ is open.) The function \((t_1-t)h(t)\)
+changes sign $n-1$ times, so $G'$ has at most $n-1$ zeros. By Rolle's theorem, $G$ has
+at most $n$ of them, still counting multiplicities.
+#+END_details
+
+We now consider a family of distributions indexed by $k$, whose density is
+proportional to \(w(u)e^{-k\varphi(u)}\) on an interval, with $w > 0$. The function $\varphi$ is
+strictly decreasing, then strictly increasing, with a minimum equal to zero at $c$. For $t > 0$, we
+denote by $u_-(t) < c < u_+(t)$ the solutions of $\varphi(u)=t$, and
+\begin{equation*}
+W_{\pm}(t) = \frac{w(u_{\pm}(t))}{|\varphi'(u_{\pm}(t))|},
+\quad
+\rho(t) = \frac{W_-(t)}{W_+(t)},
+\end{equation*}
+with $W_-(t)=0$ or $W_+(t)=0$ if the corresponding solution does not exist. We assume that
+$\rho(t)$ tends to 1 when $t$ tends to zero.
+
+#+NAME: prop-nombre
+#+BEGIN_proposition
+Let $F_k$ be the cumulative distribution function of the distribution with index $k$, $x$ an interior point of the support and
+$p\in(0,1)$. We count the values of $k$ such that \(F_k(x)=p\), with their multiplicity.
+
+If $\rho$ is increasing, there is at most one if \(x\leq c\), and at most two if \(x > c\). There
+is none if \(x\geq c\) and \(p\leq\frac{1}{2}\).
+
+If $\rho$ is decreasing, there is at most one if \(x\geq c\), and at most two if \(x < c\). There
+is none if \(x\leq c\) and \(p\geq\frac{1}{2}\).
+
+There is a single exception: if $\rho$ is constant, $x=c$ and $p=\frac{1}{2}$, all the values of $k$
+are suitable.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Proof
+#+END_summary
+The equation $F_k(x)=p$ can be written
+\begin{equation*}
+(1-p)\int_{u < x}w(u)e^{-k\varphi(u)}\,\mathrm du-p\int_{u > x}w(u)e^{-k\varphi(u)}\,\mathrm du = 0.
+\end{equation*}
+With the change of variable $t=\varphi(u)$ on each side of $c$, the left-hand side becomes
+\(\int_0^{\infty}h(t)e^{-kt}\,\mathrm dt\). By [[prop-laplace][proposition 46]], it is enough to
+count the sign changes of $h$.
+
+If $t > \varphi(x)$, $u_-(t) < x < u_+(t)$ and
+\begin{equation*}
+h(t) = (1-p)W_-(t)-pW_+(t),
+\end{equation*}
+which has the sign of \(\rho(t)-\frac{p}{1-p}\). If $t < \varphi(x)$, $u_-(t)$ and $u_+(t)$ are on the same side
+of \(x\): $h=(1-p)(W_-+W_+)$ is positive if $x > c$, and $h=-p(W_-+W_+)$ is negative if $x < c$.
+
+Suppose that $\rho$ is increasing, hence greater than or equal to 1. Beyond $\varphi(x)$, $h$ is negative then
+positive, or keeps the same sign. If $x\leq c$, $h$ therefore changes sign at most once. If $x > c$, it
+is first positive, and changes sign at most twice. If $x\geq c$ and $p\leq\frac{1}{2}$,
+\(\frac{p}{1-p}\leq 1\leq\rho\) and $h$ is never negative. The case where $\rho$ is decreasing follows
+by replacing $u$ by $-u$ and $p$ by $1-p$. Finally, $h$ is zero everywhere only in the exception
+of the statement.
+#+END_details
+
+
+* References
+:PROPERTIES:
+:CUSTOM_ID: references
+:END:
+
+The syntax of the =estimated_params= block is described in the Dynare manual: Adjemian,
+S., Juillard, M., Karamé, F., Mutschler, W., Pfeifer, J., Ratto, M., Rion, N. and
+Villemot, S. (2026), /Dynare: Reference Manual, Version 7/, Dynare Working Papers 87,
+CEPREMAP.
+
+On the properties of the distributions, the classic reference is Johnson, N. L., Kotz, S. and
+Balakrishnan, N., /Continuous Univariate Distributions/, second edition, Wiley, in two
+volumes (1994 and 1995). For the moments of the truncated normal distribution, see Barr, D. R. and
+Sherrill, E. T. (1999), "Mean and Variance of Truncated Normal Distributions",
+/The American Statistician/, 53(4), pp. 357-361, [[https://doi.org/10.1080/00031305.1999.10474490][doi:10.1080/00031305.1999.10474490]].
+
+On the Bayesian approach in econometrics, see Bauwens, L., Lubrano, M. and Richard,
+J.-F. (2000), /Bayesian Inference in Dynamic Econometric Models/, Oxford University
+Press, [[https://doi.org/10.1093/acprof:oso/9780198773122.001.0001][doi:10.1093/acprof:oso/9780198773122.001.0001]]. Its application to DSGE models is
+presented by An, S. and Schorfheide, F. (2007), "Bayesian Analysis of DSGE
+Models", /Econometric Reviews/, 26(2-4), pp. 113-172, [[https://doi.org/10.1080/07474930701220071][doi:10.1080/07474930701220071]].
+The choice of the prior distributions in these models is the subject of Del Negro, M. and Schorfheide,
+F. (2008), "Forming Priors for DSGE Models (and How It Affects the Assessment of
+Nominal Rigidities)", /Journal of Monetary Economics/, 55(7), pp. 1191-1208,
+[[https://doi.org/10.1016/j.jmoneco.2008.09.006][doi:10.1016/j.jmoneco.2008.09.006]].

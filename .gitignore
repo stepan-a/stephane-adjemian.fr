@@ -60,3 +60,7 @@ blog-en/*/*.aux
 blog-en/*/*.log
 blog-en/*/solow-transition.tex
 blog-en/plotting-a-gdp-time-series/gdppc-en.py
+
+# Modules Python des notes, exécutés ou testés sur place.
+blog/*/__pycache__/
+blog-en/*/__pycache__/

@@ -1,0 +1,2727 @@
+#+OPTIONS:   H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:nil -:t f:t *:t TeX:t LaTeX:t skip:t d:t tags:not-in-toc creator:t timestamp:nil author:nil title:nil html5-fancy:t
+#+HTML_DOCTYPE: html5
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/stylesheet-blog.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../css/theorems-fr.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../fontawesome/css/all.css" />
+#+HTML_HEAD: <link rel="stylesheet" href="../../highlight/styles/base16/solarized-light.min.css">
+#+HTML_HEAD: <script src="../../highlight/highlight.min.js"></script>
+#+HTML_HEAD: <script>hljs.highlightAll();</script>
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="../../priors/priors.css">
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="note.css">
+#+HTML_HEAD: <script src="../../priors/priors.js" data-pyodide="../../pyodide/" defer></script>
+#+HTML_HEAD: <script src="preuves.js" defer></script>
+#+LANGUAGE: fr
+#+STARTUP: latexpreview
+#+TITLE: Les lois a priori dans Dynare
+#+DATE: Décembre 2026
+#+AUTHOR: Stéphane Adjemian
+#+EMAIL: stephane.adjemian@univ-lemans.fr
+
+#+BEGIN_QUOTE
+Pour estimer un modèle par l'approche bayésienne avec Dynare, il faut
+déclarer une loi a priori pour chaque paramètre, le plus souvent par son
+espérance et son écart type. Cette note décrit les lois disponibles\nbsp{}:
+gamma, gamma inverse de types I et II, bêta, Weibull, normale tronquée et
+uniforme. Pour chacune, elle établit la densité, les moments et le mode,
+montre comment Dynare passe des moments déclarés aux hyperparamètres, et
+explique quand on peut la définir par deux caractéristiques quelconques
+(espérance, écart type, mode ou quantiles). Des graphiques interactifs
+permettent de voir comment chaque loi se déforme. Ils sont aussi réunis dans
+une [[https://dynare.adjemian.eu/prior/][application web]], où l'on choisit la loi.
+#+END_QUOTE
+
+#+BEGIN_EXPORT html
+<div id="preuves"></div>
+#+END_EXPORT
+
+#+TOC: headlines 1
+
+* Déclarer une loi a priori
+:PROPERTIES:
+:CUSTOM_ID: declarer
+:END:
+
+Les lois a priori se déclarent dans le bloc =estimated_params= du fichier
+=.mod=. Chaque ligne donne le paramètre, le nom de la loi, puis son
+espérance, son écart type et, si besoin, un troisième et un quatrième
+paramètres qui règlent le support\nbsp{}:
+
+#+begin_src dynare :eval never
+estimated_params;
+  alpha,    BETA_PDF,      0.3,  0.05;
+  eta,      GAMMA_PDF,     1.5,  0.25, 1;
+  rho,      NORMAL_PDF,    0.8,  0.2,  0, 1;
+  stderr e, INV_GAMMA_PDF, 0.02, inf;
+end;
+#+end_src
+
+La note décrit la version de développement de Dynare (la branche =master=), dont on
+peut télécharger un instantané (/snapshot/) sur le [[https://www.dynare.org/download/][site de Dynare]]. La différence avec
+les versions stables, jusqu'à la version 7.2, concerne surtout la [[#normale-tronquee][loi normale tronquée]].
+
+Le rôle des deux derniers paramètres dépend de la loi\nbsp{}:
+
+| Loi                     | Mot-clé                             | Troisième paramètre    | Quatrième paramètre    |
+|-------------------------+-------------------------------------+------------------------+------------------------|
+| Gamma                   | =GAMMA_PDF=                         | décalage $\delta$      |                        |
+| Gamma inverse, type I   | =INV_GAMMA_PDF=, =INV_GAMMA1_PDF=   | décalage $\delta$      |                        |
+| Gamma inverse, type II  | =INV_GAMMA2_PDF=                    | décalage $\delta$      |                        |
+| Bêta                    | =BETA_PDF=                          | borne inférieure $a$   | borne supérieure $b$   |
+| Weibull                 | =WEIBULL_PDF=                       | décalage $\delta$      |                        |
+| Normale                 | =NORMAL_PDF=                        | troncature en $a$      | troncature en $b$      |
+| Uniforme                | =UNIFORM_PDF=                       | borne inférieure $a$   | borne supérieure $b$   |
+
+Dynare attend une espérance et un écart type, mais on connaît parfois mieux
+le mode du paramètre, ou deux quantiles\nbsp{}: par exemple, un intervalle qui
+contient le paramètre avec une probabilité de 90\nbsp{}%. La
+[[#deux-caracteristiques][section suivante]] explique comment définir une loi par deux de ces
+caractéristiques, quelles qu'elles soient. C'est ce que font les graphiques de
+cette note\nbsp{}: les deux dernières valeurs touchées, qui sont encadrées,
+définissent la loi, et toutes les autres s'ajustent. La courbe en tirets est une référence, que
+l'on peut remplacer par la courbe courante pour comparer deux lois. Sous le graphique, on
+trouve la déclaration Dynare correspondante, précédée, s'il faut un calcul pour l'obtenir, de
+l'appel de la fonction MATLAB [[../../priors/prior_specification.m][=prior_specification.m=]], présentée [[#prior-specification][plus bas]].
+
+* Définir une loi par deux caractéristiques
+:PROPERTIES:
+:CUSTOM_ID: deux-caracteristiques
+:END:
+
+Une fois son support fixé, chacune des lois de cette note a deux
+hyperparamètres. Il faut donc deux informations pour la définir. On considère
+ici l'espérance $\mu$, l'écart type $\sigma$, le mode $m$ et les quantiles\nbsp{}:
+$q_p$ est le quantile d'ordre $p\in(0,1)$, défini par $F(q_p) = p$. On note
+$z_p = \Phi^{-1}(p)$ celui de la loi normale centrée réduite, négatif si
+\(p < \frac{1}{2}\) et positif si \(p > \frac{1}{2}\).
+
+Se donner deux de ces caractéristiques, c'est écrire un système de deux
+équations à deux inconnues. Rien ne garantit qu'il ait une solution, ni
+qu'elle soit unique. Trois arguments, démontrés en [[#annexe][annexe]], suffisent pour traiter
+la plupart des cas.
+
+- Les lois gamma, gamma inverses et de Weibull ont un paramètre de forme et un paramètre
+  d'échelle. Le rapport de deux caractéristiques, mesurées à partir de la borne
+  inférieure du support, ne dépend pas de l'échelle. Il reste donc à résoudre une seule
+  équation, pour le paramètre de forme.
+- Deux quantiles ne peuvent pas définir deux lois différentes d'une même famille.
+- Quand l'espérance ou le mode est donné, on peut souvent borner le nombre de lois qui
+  ont un quantile donné, en comptant les changements de signe d'une fonction.
+
+Les tableaux des sections suivantes donnent, pour chaque loi et chaque paire,
+la condition d'existence et la solution (l'écart type donné est supposé fini).
+Sous ces conditions, l'existence d'une solution est démontrée. Son unicité, et
+l'absence de solution quand la condition n'est pas satisfaite, le sont aussi, sauf
+pour les paires marquées d'un astérisque\nbsp{}: pour elles, nous n'avons pas de
+démonstration, et les variations de la fonction à inverser ont seulement été étudiées
+numériquement. C'est le cas, pour toutes les lois sauf les lois normale (non tronquée) et uniforme, de
+l'écart type et d'un quantile. Quand une
+condition est seulement suffisante, ou quand il peut y avoir plusieurs solutions,
+le texte le précise. Les graphiques n'en montrent alors qu'une\nbsp{}: la moins
+dispersée, si l'écart type n'est pas l'une des deux données.
+
+Dynare n'accepte directement que la première de ces paires, l'espérance et
+l'écart type. Pour les autres, on calcule d'abord les hyperparamètres, puis
+l'espérance et l'écart type de la loi, que l'on déclare. Il y a deux exceptions.
+Pour la loi normale tronquée, on déclare les hyperparamètres eux-mêmes, $\mu$ et
+$\sigma$, qui ne sont pas les moments de la loi a priori. Et une loi gamma inverse
+dont la variance est infinie ne peut en général pas être déclarée\nbsp{}: avec un
+écart type infini, Dynare choisit lui-même le paramètre de forme.
+
+Pour le mode et l'écart type, la fonction MATLAB =mode_and_variance_to_mean.m= de
+Dynare fait ce calcul, et renvoie l'espérance, pour les lois gamma, gamma inverses et
+bêta. Par exemple, pour une loi gamma (que sélectionne le dernier argument, 1) de mode
+$1{,}5$ et d'écart type \(0{,}25\)\nbsp{}:
+
+#+begin_src dynare :eval never
+  eta, GAMMA_PDF, mode_and_variance_to_mean(1.5, 0.25^2, 1), 0.25;
+#+end_src
+
+** La fonction =prior_specification.m=
+:PROPERTIES:
+:CUSTOM_ID: prior-specification
+:END:
+
+La fonction MATLAB [[../../priors/prior_specification.m][=prior_specification.m=]], à télécharger avec cette note, fait ces calculs
+pour toutes les lois et toutes les paires. Elle ne fait pas partie de Dynare et n'a besoin
+d'aucune /toolbox/. On lui donne le nom de la loi et deux caractéristiques, et elle renvoie
+les deux valeurs à déclarer. Par exemple, pour une loi bêta de mode $0{,}8$ qui donne une
+probabilité de 5\nbsp{}% aux valeurs supérieures à \(0{,}95\)\nbsp{}:
+
+#+begin_src matlab :eval never
+[m, s] = prior_specification(distribution='beta', ...
+                             mode=0.8, quantile=[0.95, 0.95]);
+#+end_src
+
+Un quantile est donné par une probabilité, puis une valeur\nbsp{}: ~quantile=[p, x]~ signifie
+que \(\mathbb P[X\leq x] = p\).
+
+| Mot-clé                          | Valeur                                                                                                           |
+|----------------------------------+------------------------------------------------------------------------------------------------------------------|
+| =distribution=                   | =beta=, =gamma=, =inv_gamma1=, =inv_gamma2=, =weibull=, =normal= ou =uniform=                      |
+| =mean=, =std=, =mode=            | l'espérance, l'écart type et le mode                                                                             |
+| =quantile=                       | =[p, x]=, ou =[p1, x1; p2, x2]= pour deux quantiles                                                              |
+| =interval=, =probability=        | =[x1, x2]= et sa probabilité, le reste étant réparti également de part et d'autre                                |
+| =lower_bound=, =upper_bound=     | les bornes du support, si ce ne sont pas celles par défaut                                                       |
+
+Si aucune loi n'a ces deux caractéristiques, ou si elles ne suffisent pas à déterminer l'écart
+type, la fonction renvoie une erreur. Elle le fait aussi quand la loi existe, mais qu'elle est trop
+concentrée pour être calculée avec précision, par exemple si un quantile est presque égal à
+l'espérance. Si plusieurs lois ont ces caractéristiques, elle affiche un avertissement. Sans argument de sortie, elle affiche les caractéristiques de
+la loi et la ligne à copier dans le bloc =estimated_params=.
+
+La syntaxe ~mode=0.8~ demande MATLAB R2021a ou une version plus récente. Avec Octave ou un
+MATLAB plus ancien, il faut écrire les mots-clés entre apostrophes\nbsp{}:
+
+#+begin_src matlab :eval never
+[m, s] = prior_specification('distribution', 'beta', ...
+                             'mode', 0.8, 'quantile', [0.95, 0.95]);
+#+end_src
+
+** Exemple\nbsp{}: un intervalle à 90\nbsp{}%
+:PROPERTIES:
+:CUSTOM_ID: exemple-intervalle
+:END:
+
+Supposons que l'on veuille une loi a priori pour un paramètre de persistance
+$\rho$, compris entre 0 et 1, et que l'on pense qu'il est entre $0{,}6$ et
+$0{,}95$ avec une probabilité de 90\nbsp{}%. En répartissant le reste également de part et
+d'autre, cela donne deux quantiles\nbsp{}: $q_{0{,}05} = 0{,}6$ et $q_{0{,}95} = 0{,}95$.
+
+On choisit d'abord une famille de lois, d'après le support. La [[#beta][loi bêta]] convient,
+puisque $\rho\in[0,1]$, et ces deux quantiles définissent une loi et une seule
+(proposition [[prop-beta-quantiles][27]]). On calcule ensuite ses hyperparamètres, puis son espérance et son
+écart type\nbsp{}:
+
+#+begin_src matlab :eval never
+[m, s] = prior_specification(distribution='beta', ...
+                             interval=[0.6, 0.95], probability=0.9);
+#+end_src
+
+On obtient $\alpha\approx 10{,}01$ et $\beta\approx 2{,}45$, d'où $\mu\approx 0{,}803$ et
+$\sigma\approx 0{,}108$, que l'on déclare\nbsp{}:
+
+#+begin_src dynare :eval never
+  rho, BETA_PDF, 0.8034, 0.1083;
+#+end_src
+
+On peut aussi placer l'appel dans le fichier =.mod=, avant le bloc =estimated_params=, et y
+utiliser les variables =m= et =s=\nbsp{}:
+
+#+begin_src dynare :eval never
+estimated_params;
+  rho, BETA_PDF, m, s;
+end;
+#+end_src
+
+L'intervalle ne dit rien de la famille. Une [[#normale-tronquee][loi normale tronquée]] à $[0,1]$ a les mêmes
+quantiles si $\mu\approx 0{,}791$ et $\sigma\approx 0{,}115$. Ce sont ces hyperparamètres que l'on
+déclare, et non les moments de la loi, \(\mu_{\star}\approx 0{,}782\) et
+\(\sigma_{\star}\approx 0{,}106\)\nbsp{}:
+
+#+begin_src dynare :eval never
+  rho, NORMAL_PDF, 0.7905, 0.1147, 0, 1;
+#+end_src
+
+Les deux lois donnent la même probabilité à l'intervalle, mais pas la même forme à la
+densité\nbsp{}: le mode est $0{,}861$ pour la première et $0{,}791$ pour la seconde, et la densité s'annule
+en 1 pour la loi bêta, mais pas pour la loi normale tronquée.
+
+* Lois gamma
+:PROPERTIES:
+:CUSTOM_ID: gamma
+:END:
+
+#+BEGIN_definition
+La fonction gamma est définie, pour tout $n > 0$, par
+\begin{equation*}
+\Gamma(n) = \int_0^{\infty}x^{n-1}e^{-x}\,\mathrm d x.
+\end{equation*}
+#+END_definition
+
+On montre facilement que $\Gamma(1) = 1$,
+\(\Gamma\left(\frac{1}{2}\right) = \sqrt{\pi}\) et
+$\Gamma(n) = (n-1)\Gamma(n-1)$ pour tout $n > 1$.
+
+#+NAME: def-gamma
+#+BEGIN_definition
+Une variable aléatoire réelle positive suit une loi gamma de paramètres
+$\alpha > 0$ (forme) et $\beta > 0$ (échelle) si et seulement si sa densité
+est
+\begin{equation*}
+f(x) = \mathcal C(\alpha,\beta)^{-1}\, x^{\alpha-1}e^{-\frac{x}{\beta}},
+\end{equation*}
+où \(\mathcal C(\alpha, \beta) = \Gamma(\alpha)\beta^{\alpha}\) est la constante
+d'intégration.
+#+END_definition
+
+On note $X\sim G(\alpha, \beta)$. Dans Dynare, cette loi se déclare avec le
+mot-clé =GAMMA_PDF=, par son espérance et son écart type.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-gamma" data-loi="gamma"><noscript>Ce graphique interactif a besoin de JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-gamma-moments
+#+BEGIN_proposition
+Si $X\sim G(\alpha, \beta)$, son espérance et sa variance sont
+\begin{equation*}
+\mu = \alpha\beta
+\quad\text{et}\quad
+\sigma^2 = \alpha\beta^2.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Par définition, l'espérance est
+\begin{equation*}
+\begin{aligned}
+\mu &= \mathcal C(\alpha,\beta)^{-1}\int_{0}^{\infty}x^{\alpha}e^{-\frac{x}{\beta}}\,\mathrm d x
+= \mathcal C(\alpha,\beta)^{-1}\,\mathcal C(1+\alpha,\beta) \\
+&= \frac{\Gamma(1+\alpha)\beta^{1+\alpha}}{\Gamma(\alpha)\beta^{\alpha}}
+= \frac{\alpha\Gamma(\alpha)\beta^{1+\alpha}}{\Gamma(\alpha)\beta^{\alpha}}
+= \alpha\beta.
+\end{aligned}
+\end{equation*}
+Le moment d'ordre deux est
+\begin{equation*}
+\begin{aligned}
+\mathbb E [X^2] &= \mathcal C(\alpha,\beta)^{-1}\int_{0}^{\infty}x^{\alpha+1}e^{-\frac{x}{\beta}}\,\mathrm d x
+= \mathcal C(\alpha,\beta)^{-1}\,\mathcal C(2+\alpha,\beta) \\
+&= \frac{(\alpha+1)\alpha\Gamma(\alpha)\beta^{2+\alpha}}{\Gamma(\alpha)\beta^{\alpha}}
+= \alpha(\alpha+1)\beta^2,
+\end{aligned}
+\end{equation*}
+d'où la variance
+\(\mathbb V[X] = \alpha(\alpha+1)\beta^2 - \alpha^2\beta^2 = \alpha\beta^2\).
+#+END_details
+
+#+BEGIN_remarque
+Dynare calcule les hyperparamètres $\alpha$ et $\beta$ en inversant les
+formules de la [[prop-gamma-moments][proposition 1]]\nbsp{}:
+\begin{equation*}
+\alpha = \frac{\mu^2}{\sigma^2}
+\quad\text{et}\quad
+\beta = \frac{\sigma^2}{\mu}.
+\end{equation*}
+#+END_remarque
+
+#+NAME: prop-gamma-mode
+#+BEGIN_proposition
+Le mode de $X\sim G(\alpha, \beta)$ est
+\begin{equation*}
+m =
+\begin{cases}
+0 &\text{si } \alpha\leq 1, \\
+(\alpha-1)\beta &\text{sinon.}
+\end{cases}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+La dérivée de la densité est
+\begin{equation*}
+f'(x) = \mathcal{C}(\alpha,\beta)^{-1}\, x^{\alpha-1}e^{-\frac{x}{\beta}}
+\left(\frac{\alpha-1}{x}-\frac{1}{\beta}\right).
+\end{equation*}
+Si $\alpha\leq 1$, elle est négative pour tout \(x > 0\)\nbsp{}: la densité est
+décroissante et le mode est nul. La densité a une asymptote verticale en
+zéro si \(\alpha < 1\)\nbsp{}; si $\alpha = 1$, la densité et sa pente y sont
+finies, respectivement égales à $1/\beta$ et $-1/\beta^2$. Si
+$\alpha > 1$, la dérivée est positive ou nulle si et seulement si
+\(x \leq (\alpha-1)\beta\), qui est donc le mode.
+#+END_details
+
+** Lois gamma de types I et II
+:PROPERTIES:
+:CUSTOM_ID: gamma-types
+:END:
+
+#+BEGIN_definition
+Soit $X > 0$ une variable aléatoire gamma de forme $\frac{\nu}{2} > 0$ et
+d'échelle $\frac{2}{s} > 0$. On dit que $X$ suit une loi gamma de type II, et
+l'on note
+\begin{equation*}
+X\sim G_2(\nu, s) \equiv G\left(\frac{\nu}{2}, \frac{2}{s}\right).
+\end{equation*}
+#+END_definition
+
+#+BEGIN_definition
+Soit $Y = \sqrt{X}$ avec \(X\sim G_2(\nu, s)\). On dit que $Y$ suit une loi
+gamma de type I, et l'on note \(Y\sim G_1(\nu, s)\).
+#+END_definition
+
+Ces lois ne sont pas proposées par Dynare, mais elles servent à construire
+les lois gamma inverses de la [[#gamma-inverse][section suivante]].
+
+#+NAME: prop-gamma12-densites
+#+BEGIN_proposition
+Les densités des lois gamma de types II et I sont respectivement
+\begin{equation*}
+f_X(x) = \mathcal C\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}x^{\frac{\nu}{2}-1}e^{-\frac{sx}{2}}
+\quad\text{et}\quad
+f_Y(y) = \widetilde{\mathcal C}\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}y^{\nu-1}e^{-\frac{s}{2}y^2},
+\end{equation*}
+où \(\widetilde{\mathcal C}(\alpha,\beta) = \frac{1}{2}\,\mathcal C(\alpha,\beta)\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+La densité de la loi de type II est celle de la loi gamma, avec
+\(\alpha = \nu/2\) et \(\beta = 2/s\). Celle de la loi de type I s'obtient par la
+formule de changement de variable, avec \(h(x) = \sqrt{x}\)\nbsp{}:
+\begin{equation*}
+f_Y(y) = f_X\left(h^{-1}(y)\right)\left|\frac{\mathrm d}{\mathrm d y}h^{-1}(y)\right|
+= \mathcal C\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}y^{\nu-2}e^{-\frac{s}{2}y^2}\times 2y,
+\end{equation*}
+et \(2\,\mathcal C\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1} = \widetilde{\mathcal C}\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}\).
+#+END_details
+
+#+NAME: prop-gamma2-moments
+#+BEGIN_proposition
+Si \(X\sim G_2(\nu, s)\), son espérance et sa variance sont
+\begin{equation*}
+\mu = \frac{\nu}{s}
+\quad\text{et}\quad
+\sigma^2 = \frac{2\nu}{s^2}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+On remplace $\alpha$ par $\nu/2$ et $\beta$ par $2/s$ dans la
+[[prop-gamma-moments][proposition 1]].
+#+END_details
+
+#+NAME: prop-gamma1-moments
+#+BEGIN_proposition
+Si \(Y\sim G_1(\nu, s)\), son espérance et sa variance sont
+\begin{equation*}
+\mu = \sqrt{\frac{2}{s}}\,\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}
+\quad\text{et}\quad
+\sigma^2 = \frac{\nu}{s} - \mu^2.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Avec le changement de variable $x = y^2$, l'espérance est
+\begin{equation*}
+\begin{aligned}
+\mu &= \widetilde{\mathcal C}\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}\int_0^{\infty}y^{\nu}e^{-\frac{s}{2}y^2}\,\mathrm dy
+= \mathcal C\left(\frac{\nu}{2},\frac{2}{s}\right)^{-1}\int_{0}^{\infty}x^{\frac{\nu+1}{2}-1}e^{-\frac{s}{2}x}\,\mathrm d x\\
+&= \frac{\Gamma\left(\frac{\nu+1}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu+1}{2}}}{\Gamma\left(\frac{\nu}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}}}
+= \sqrt{\frac{2}{s}}\,\frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}.
+\end{aligned}
+\end{equation*}
+Pour le moment d'ordre deux, \(\mathbb E[Y^2] = \mathbb E[X]\) avec
+\(X\sim G_2(\nu, s)\), soit $\nu/s$ d'après la
+[[prop-gamma2-moments][proposition 4]].
+#+END_details
+
+** Lois du khi-deux et exponentielle
+:PROPERTIES:
+:CUSTOM_ID: khi-deux
+:END:
+
+Plusieurs lois sont des cas particuliers de la loi gamma. La loi du
+khi-deux à $\nu$ degrés de liberté, $\chi^2(\nu)$, est une loi
+\(G\left(\frac{\nu}{2},2\right)\). Elle n'est pas proposée par Dynare, mais on
+l'obtient avec une loi gamma telle que $\mu=\nu$ et
+\(\sigma^2 = 2\nu\)\nbsp{}: dès que la variance est le double de l'espérance, la
+loi a priori est une loi du khi-deux.
+
+La loi exponentielle d'espérance $\lambda^{-1}$ est la loi
+\(G\left(1,\frac{1}{\lambda}\right)\). On l'obtient avec une loi gamma dont
+l'espérance est égale à l'écart type. En déclarant $\mu=\sigma$, on choisit
+donc une loi dont le mode est nul.
+
+** Loi gamma décalée
+:PROPERTIES:
+:CUSTOM_ID: gamma-decalee
+:END:
+
+Par défaut, le support de la loi gamma est l'ensemble des réels positifs.
+Dynare permet de le décaler, avec le troisième paramètre de la loi. C'est
+utile, par exemple, pour estimer l'élasticité de substitution d'une fonction
+de production CES en étant certain a priori que cette élasticité est
+supérieure à un (le cas Cobb-Douglas). La densité a alors trois paramètres,
+$\alpha > 0$ (forme), $\beta > 0$ (échelle) et $\delta\in\mathbb R$ (la borne
+inférieure du support)\nbsp{}: pour tout $x > \delta$,
+\begin{equation*}
+f(x) = \mathcal C(\alpha, \beta)^{-1}(x-\delta)^{\alpha-1}e^{-\frac{x-\delta}{\beta}},
+\end{equation*}
+avec la même constante d'intégration. Le décalage s'ajoute à l'espérance,
+\(\mu=\alpha\beta+\delta\), et au mode, mais ne change pas la variance.
+
+** Choisir deux caractéristiques
+:PROPERTIES:
+:CUSTOM_ID: gamma-paires
+:END:
+
+Les valeurs de $\mu$, de $m$ et des quantiles sont ici mesurées à partir de
+\(\delta\)\nbsp{}: si la loi est décalée, on remplace $\mu$ par $\mu-\delta$, $m$ par
+$m-\delta$ et $q_p$ par $q_p-\delta$. On note \(\hat q_p(\alpha)\) le quantile
+d'ordre $p$ de la loi $G(\alpha, 1)$. Son espérance est $\alpha$, son écart type
+$\sqrt{\alpha}$ et son mode $\alpha-1$ si $\alpha > 1$.
+
+| Données                 | Condition                                                                | Solution                                                                    |
+|-------------------------+--------------------------------------------------------------------------+-----------------------------------------------------------------------------|
+| $\mu$, $\sigma$         | aucune                                                                   | explicite\nbsp{}: \(\alpha = \mu^2/\sigma^2\), \(\beta = \sigma^2/\mu\)     |
+| $m$, $\sigma$           | $m > 0$                                                                  | explicite (équation du second degré)                                        |
+| $\mu$, $m$              | \(0 < m < \mu\)                                                          | explicite\nbsp{}: \(\alpha = \frac{\mu}{\mu-m}\), \(\beta = \mu-m\)         |
+| $q_{p_1}$, $q_{p_2}$    | \(q_{p_1} < q_{p_2}\) si \(p_1 < p_2\)                                   | \(\hat q_{p_2}(\alpha)/\hat q_{p_1}(\alpha) = q_{p_2}/q_{p_1}\)             |
+| $\mu$, $q_p$            | \(q_p < \mu\) si \(p\leq\frac{1}{2}\), \(q_p\leq M_p\,\mu\) sinon        | \(\hat q_p(\alpha)/\alpha = q_p/\mu\)                                       |
+| $m$, $q_p$              | \(q_p > m\) si \(p\geq\frac{1}{2}\), \(q_p\geq c_p\,m\) sinon            | \(\hat q_p(\alpha)/(\alpha-1) = q_p/m\)                                     |
+| $\sigma$, $q_p$ (*)     | aucune                                                                   | \(\hat q_p(\alpha)/\sqrt{\alpha} = q_p/\sigma\)                             |
+
+Dans les quatre derniers cas, il faut résoudre numériquement l'équation en
+$\alpha$, puis calculer $\beta$ avec l'une des deux données, d'après la
+[[prop-echelle][proposition 44]].
+
+#+NAME: prop-gamma-limites
+#+BEGIN_proposition
+Quand $\alpha$ tend vers zéro, \(\hat q_p(\alpha)/\alpha\) et
+\(\hat q_p(\alpha)/\sqrt{\alpha}\) tendent vers zéro, et
+\(\hat q_{p_2}(\alpha)/\hat q_{p_1}(\alpha)\) tend vers l'infini si $p_1 < p_2$.
+Quand $\alpha$ tend vers l'infini,
+\begin{equation*}
+\frac{\hat q_p(\alpha)-\alpha}{\sqrt{\alpha}}\longrightarrow z_p.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit $F_{\alpha}$ la fonction de répartition de la loi $G(\alpha, 1)$. Comme
+$e^{-x}\leq e^{-t}\leq 1$ pour $t\in[0,x]$,
+\begin{equation*}
+\frac{x^{\alpha}e^{-x}}{\Gamma(1+\alpha)}\leq F_{\alpha}(x)\leq\frac{x^{\alpha}}{\Gamma(1+\alpha)}.
+\end{equation*}
+La seconde inégalité donne \(\hat q_p(\alpha)^{\alpha}\geq p\,\Gamma(1+\alpha)\).
+Soit $r\in(p,1)$. Quand $\alpha$ tend vers zéro, $x = r^{1/\alpha}$ tend vers zéro
+et, d'après la première inégalité, \(F_{\alpha}(r^{1/\alpha})\) finit par dépasser
+$p$, puisque son minorant tend vers \(r\)\nbsp{}: \(\hat q_p(\alpha)\leq r^{1/\alpha}\),
+qui tend vers zéro plus vite que toute puissance de $\alpha$. Avec
+$r\in(p_1,p_2)$, on a de plus
+\begin{equation*}
+\frac{\hat q_{p_2}(\alpha)}{\hat q_{p_1}(\alpha)}\geq\left(\frac{p_2\Gamma(1+\alpha)}{r}\right)^{\frac{1}{\alpha}},
+\end{equation*}
+qui tend vers l'infini. Enfin, une variable $G(\alpha,1)$, centrée et réduite,
+converge en loi vers $\mathcal N(0,1)$ quand $\alpha$ tend vers l'infini (théorème
+central limite), et ses quantiles convergent vers ceux de la loi normale.
+#+END_details
+
+On en déduit les conditions du tableau.
+
+- *Mode et écart type.* Si $\alpha > 1$, on a $\alpha = 1+m/\beta$ et
+  $\beta^2+m\beta-\sigma^2 = 0$. Cette équation a deux solutions réelles de signes
+  opposés, et l'on retient la solution positive\nbsp{}:
+  \begin{equation*}
+  \beta = \frac{m}{2}\left(\sqrt{1+4\left(\frac{\sigma}{m}\right)^2}-1\right)
+  \quad\text{et}\quad
+  \alpha = 1 + \frac{2}{\sqrt{1+4\left(\frac{\sigma}{m}\right)^2}-1}.
+  \end{equation*}
+  Si $m=0$, l'écart type ne suffit pas à identifier les deux hyperparamètres\nbsp{}: toutes
+  les valeurs $\alpha\leq 1$ conviennent.
+- *Espérance et mode.* La différence $\mu-m$ est égale à $\beta$, d'où
+  $\alpha=\mu/\beta$.
+- *Deux quantiles.* Le rapport \(\hat q_{p_2}/\hat q_{p_1}\) va de l'infini à 1. Il
+  prend donc toutes les valeurs supérieures à un, et une seule fois d'après la
+  [[prop-croisement][proposition 45]].
+- *Espérance et quantile.* Le rapport \(\hat q_p(\alpha)/\alpha\) va de 0 à 1. Toute
+  valeur entre 0 et 1 convient donc. Si \(p > \frac{1}{2}\), la limite 1 est
+  atteinte par valeurs supérieures, puisque \(z_p > 0\)\nbsp{}: le rapport passe par un
+  maximum $M_p > 1$. Entre 1 et $M_p$, deux lois conviennent et pas davantage, l'une peu
+  dispersée, l'autre très asymétrique\nbsp{}; au-delà, aucune.
+- *Mode et quantile.* Le rapport \(\hat q_p(\alpha)/(\alpha-1)\) va de l'infini, quand
+  $\alpha$ tend vers un, à 1. Si \(p < \frac{1}{2}\), la limite est atteinte par valeurs
+  inférieures\nbsp{}: le rapport passe par un minimum $c_p < 1$, et deux lois
+  conviennent entre $c_p$ et 1.
+- *Écart type et quantile.* Le rapport \(\hat q_p(\alpha)/\sqrt{\alpha}\) va de 0 à
+  l'infini\nbsp{}: il y a toujours une solution. Elle est unique si $p$ est inférieur à
+  $0{,}98$ environ\nbsp{}; au-delà, il peut y en avoir trois.
+
+Pour l'espérance ou le mode et un quantile, le nombre de solutions vient de la
+[[prop-gamma-nombre][proposition 7]].
+
+#+NAME: prop-gamma-nombre
+#+BEGIN_proposition
+Pour la loi gamma, il existe au plus une loi d'espérance $\mu$ et de quantile $q_p$ si
+\(q_p\leq\mu\), et au plus deux si \(q_p > \mu\). Il n'y en a aucune si \(q_p\geq\mu\) et
+\(p\leq\frac{1}{2}\). Il existe au plus une loi de mode $m > 0$ et de quantile $q_p$ si
+\(q_p\geq m\), et au plus deux si \(q_p < m\). Il n'y en a aucune si \(q_p\leq m\) et
+\(p\geq\frac{1}{2}\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+On écrit la densité à une constante près. À espérance fixée, $\beta=\mu/\alpha$ et la densité
+de $U=X/\mu$ est proportionnelle à $u^{\alpha-1}e^{-\alpha u}$. À mode fixé, \(\beta=m/(\alpha-1)\)
+et celle de $U=X/m$ est proportionnelle à \(u^{\alpha-1}e^{-(\alpha-1)u}\). Dans les deux cas, elle
+est proportionnelle à
+\begin{equation*}
+u^{-r}e^{-k\varphi(u)}
+\quad\text{avec}\quad
+\varphi(u) = u-1-\log u,
+\end{equation*}
+avec $r=1$ et $k=\alpha$ dans le premier cas, $r=0$ et $k=\alpha-1$ dans le second. La fonction
+$\varphi$ décroît sur $(0,1)$, croît sur $(1,\infty)$, et \(\varphi(1)=0\). D'après la
+[[prop-nombre][proposition 47]], il suffit de montrer que le rapport
+\begin{equation*}
+\rho_r(t) = \left(\frac{u_-}{u_+}\right)^{1-r}\frac{u_+-1}{1-u_-}
+\end{equation*}
+est croissant si $r=1$ et décroissant si $r=0$, où $u_-(t) < 1 < u_+(t)$ sont les deux solutions de
+$\varphi(u)=t$. Il tend vers 1 quand $t$ tend vers zéro.
+
+Posons $u_+=e^{x}$ et $u_-=e^{-y}$, avec $x > 0$ et $y > 0$. Comme
+\(\varphi(e^{x})-\varphi(e^{-x}) = 2(\sinh x-x) > 0\), on a \(\varphi(e^{-x}) < t\), donc $y > x$. En
+dérivant $\varphi(u_{\pm})=t$, on obtient \(u_{\pm}' = \frac{u_{\pm}}{u_{\pm}-1}\), d'où
+\begin{equation*}
+\frac{\rho_1'}{\rho_1} = \frac{u_+}{(u_+-1)^2}-\frac{u_-}{(1-u_-)^2}
+= \frac{1}{4\sinh^2(x/2)}-\frac{1}{4\sinh^2(y/2)} > 0.
+\end{equation*}
+Le rapport $\rho_1$ est donc croissant, et supérieur à \(1\)\nbsp{}: $u_+-1 > 1-u_-$. On en déduit que
+\begin{equation*}
+\frac{\rho_0'}{\rho_0} = \frac{\rho_1'}{\rho_1}-\frac{1}{1-u_-}-\frac{1}{u_+-1}
+= \frac{1}{(u_+-1)^2}-\frac{1}{(1-u_-)^2} < 0,
+\end{equation*}
+et $\rho_0$ est décroissant.
+#+END_details
+
+Les deux impossibilités s'expliquent simplement. Le mode d'une loi gamma est
+toujours inférieur à son espérance, car la loi est étalée vers la droite. Et un
+quantile élevé ne peut pas être arbitrairement grand par rapport à
+l'espérance\nbsp{}: pour $p=0{,}95$, $M_p\approx 5{,}83$. Une loi gamma d'espérance 1 ne
+peut donc pas placer 5\nbsp{}% de sa masse au-delà de 6\nbsp{}: étirer la queue en gardant
+la même espérance oblige à accumuler de la masse près de zéro, jusqu'à ce que la
+queue elle-même s'allège. De même, pour $p=0{,}05$, \(c_p\approx 0{,}35\)\nbsp{}: 5\nbsp{}% de la
+masse ne peut pas être au-dessous de $0{,}3$ si le mode est égal à 1.
+
+* Lois gamma inverses
+:PROPERTIES:
+:CUSTOM_ID: gamma-inverse
+:END:
+
+#+BEGIN_definition
+Soit $X$ une variable aléatoire gamma de forme $\alpha > 0$ et d'échelle
+$\beta > 0$. La variable $Z = X^{-1}$ suit une loi gamma inverse, notée
+$Z\sim IG(\alpha, \beta)$.
+#+END_definition
+
+#+NAME: prop-ig-densite
+#+BEGIN_proposition
+La densité de $Z\sim IG(\alpha,\beta)$ est
+\begin{equation*}
+f(z) = \mathcal C (\alpha, \beta)^{-1}z^{-\alpha-1}e^{-\frac{1}{\beta z}},
+\end{equation*}
+où \(\mathcal C(\alpha, \beta) = \Gamma(\alpha)\beta^{\alpha}\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit $f_X$ la densité de la loi $G(\alpha,\beta)$ et $h(x) = \frac{1}{x}$.
+Par changement de variable,
+\begin{equation*}
+f(z) = f_X\left(h^{-1}(z)\right)\left|\frac{\mathrm d}{\mathrm dz}h^{-1}(z)\right|
+= \mathcal C(\alpha, \beta)^{-1}\, z^{-\alpha+1}e^{-\frac{1}{\beta z}}\times\frac{1}{z^2}
+= \mathcal C(\alpha, \beta)^{-1} z^{-\alpha-1}e^{-\frac{1}{\beta z}}.
+\end{equation*}
+#+END_details
+
+#+NAME: prop-ig-moments
+#+BEGIN_proposition
+L'espérance et la variance de $Z\sim IG(\alpha,\beta)$ sont
+\begin{equation*}
+\begin{aligned}
+\mu &= \frac{1}{\beta(\alpha-1)} &&\text{pour tout }\alpha > 1,\\
+\sigma^2 &= \frac{1}{\beta^2(\alpha-1)^2(\alpha-2)} &&\text{pour tout }\alpha > 2.
+\end{aligned}
+\end{equation*}
+#+END_proposition
+
+L'espérance est infinie si $\alpha\leq 1$ (la variance n'est alors pas
+définie), et la variance est infinie si \(1 < \alpha\leq 2\).
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Avec le changement de variable $u = 1/z$,
+\begin{equation*}
+\begin{aligned}
+\mu &= \mathcal C(\alpha, \beta)^{-1} \int_0^{\infty}z^{-\alpha}e^{-\frac{1}{\beta z}}\,\mathrm dz
+= \mathcal C(\alpha, \beta)^{-1} \int_0^{\infty}u^{\alpha-2}e^{-\frac{u}{\beta}}\,\mathrm du\\
+&= \mathcal C(\alpha, \beta)^{-1}\, \mathcal C(\alpha-1, \beta)
+= \frac{\Gamma(\alpha-1)\beta^{\alpha-1}}{(\alpha-1)\Gamma(\alpha-1)\beta^{\alpha}}
+= \frac{1}{(\alpha-1)\beta}
+\end{aligned}
+\end{equation*}
+et
+\begin{equation*}
+\begin{aligned}
+\mathbb E[Z^2] &= \mathcal C(\alpha, \beta)^{-1} \int_0^{\infty}z^{-\alpha+1}e^{-\frac{1}{\beta z}}\,\mathrm dz
+= \mathcal C(\alpha, \beta)^{-1} \int_0^{\infty}u^{\alpha-3}e^{-\frac{u}{\beta}}\,\mathrm du\\
+&= \mathcal C(\alpha, \beta)^{-1}\, \mathcal C(\alpha-2, \beta)
+= \frac{1}{(\alpha-2)(\alpha-1)\beta^2},
+\end{aligned}
+\end{equation*}
+de sorte que
+\begin{equation*}
+\sigma^2 = \frac{1}{(\alpha-2)(\alpha-1)\beta^2} - \frac{1}{(\alpha-1)^2\beta^2}
+= \frac{(\alpha-1)-(\alpha-2)}{(\alpha-2)(\alpha-1)^2\beta^2}
+= \frac{1}{\beta^2(\alpha-1)^2(\alpha-2)}.
+\end{equation*}
+#+END_details
+
+On peut résoudre ces deux équations pour les paramètres de forme et
+d'échelle\nbsp{}:
+\begin{equation*}
+\alpha = 2 + \left(\frac{\mu}{\sigma}\right)^2
+\quad\text{et}\quad
+\beta = \frac{1}{\mu \left[1+\left(\frac{\mu}{\sigma}\right)^2\right]}.
+\end{equation*}
+Dynare ne propose pas cette loi, mais les lois gamma inverses de types I et
+II présentées [[#gamma-inverse-types][plus bas]].
+
+#+NAME: prop-ig-mode
+#+BEGIN_proposition
+Le mode de $Z\sim IG(\alpha,\beta)$ est strictement positif et inférieur à
+l'espérance\nbsp{}:
+\begin{equation*}
+m = \frac{1}{\beta(1+\alpha)}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+La dérivée de la densité est
+\begin{equation*}
+f'(z) = \mathcal C(\alpha,\beta)^{-1}z^{-\alpha-2}e^{-\frac{1}{\beta z}}\left\{\frac{1}{\beta z}-(1+\alpha)\right\}.
+\end{equation*}
+Elle ne s'annule, sur les réels positifs, qu'en
+\(z = \frac{1}{\beta(1+\alpha)}\), où elle passe du positif au négatif.
+#+END_details
+
+** Lois gamma inverses de types I et II
+:PROPERTIES:
+:CUSTOM_ID: gamma-inverse-types
+:END:
+
+*** Type II
+:PROPERTIES:
+:CUSTOM_ID: gamma-inverse-2
+:END:
+
+#+BEGIN_definition
+Soit $X > 0$ une variable aléatoire gamma de type II, \(X\sim G_2(\nu,s)\). La
+variable $Y = X^{-1}$ suit une loi gamma inverse de type II, notée
+\(Y\sim IG_2(\nu, s)\).
+#+END_definition
+
+#+NAME: prop-ig2-densite
+#+BEGIN_proposition
+La densité de \(Y\sim IG_2(\nu, s)\) est
+\begin{equation*}
+f(y) = \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\frac{\nu}{2}-1}e^{-\frac{s}{2 y}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+C'est la [[prop-ig-densite][proposition 8]] avec $\alpha=\nu/2$ et $\beta=2/s$.
+#+END_details
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-invgamma2" data-loi="invgamma2"><noscript>Ce graphique interactif a besoin de JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-ig2-moments
+#+BEGIN_proposition
+L'espérance et la variance de \(Y\sim IG_2(\nu, s)\) sont
+\begin{equation*}
+\begin{aligned}
+\mu &= \frac{s}{\nu-2} &&\text{pour tout }\nu > 2,\\
+\sigma^2 &= \frac{2\mu^2}{\nu-4} &&\text{pour tout }\nu > 4.
+\end{aligned}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+C'est la [[prop-ig-moments][proposition 9]] avec $\alpha=\nu/2$ et $\beta=2/s$.
+#+END_details
+
+Dans Dynare, cette loi se déclare avec le mot-clé =INV_GAMMA2_PDF=.
+L'utilisateur donne $\mu$ et $\sigma$, et les hyperparamètres sont la
+solution des deux équations de la [[prop-ig2-moments][proposition 12]]\nbsp{}:
+\begin{equation*}
+s = 2\mu\left(1+\frac{\mu^2}{\sigma^2}\right)
+\quad\text{et}\quad
+\nu = 2\left(2+\frac{\mu^2}{\sigma^2}\right).
+\end{equation*}
+On l'utilise souvent comme loi a priori pour la variance d'un choc
+structurel ou d'une erreur de mesure. Elle ne diffère de la loi gamma
+inverse que par le paramétrage de la forme et de l'échelle\nbsp{}: si la loi est
+définie par ses deux premiers moments, cette différence est sans
+conséquence.
+
+#+NAME: prop-ig2-mode
+#+BEGIN_proposition
+Le mode de \(Y\sim IG_2(\nu, s)\) est
+\begin{equation*}
+m = \frac{s}{\nu+2}.
+\end{equation*}
+Il est strictement positif et inférieur à l'espérance.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+C'est la [[prop-ig-mode][proposition 10]] avec $\alpha=\nu/2$ et $\beta=2/s$.
+#+END_details
+
+*** Type I
+:PROPERTIES:
+:CUSTOM_ID: gamma-inverse-1
+:END:
+
+En pratique, on définit plutôt des lois a priori sur les écarts types,
+c'est-à-dire sur la racine carrée des variances, ce qui motive la définition
+suivante.
+
+#+BEGIN_definition
+Soit $X > 0$ une variable aléatoire gamma de type I, \(X\sim G_1(\nu,s)\). La
+variable $Y = X^{-1}$ suit une loi gamma inverse de type I, notée
+\(Y\sim IG_1(\nu, s)\).
+#+END_definition
+
+#+NAME: prop-ig1-densite
+#+BEGIN_proposition
+La densité de \(Y\sim IG_1(\nu, s)\) est
+\begin{equation*}
+f(y) = \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\nu-1}e^{-\frac{s}{2 y^2}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit $f_X$ la densité de la loi gamma de type I et $h(x) = 1/x$. Par
+changement de variable,
+\begin{equation*}
+\begin{aligned}
+f(y) &= f_X\left(h^{-1}(y)\right)\left|\frac{\mathrm d}{\mathrm dy}h^{-1}(y)\right|\\
+&= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\nu+1}e^{-\frac{s}{2 y^2}}\times\frac{1}{y^2}\\
+&= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}y^{-\nu-1}e^{-\frac{s}{2 y^2}}.
+\end{aligned}
+\end{equation*}
+#+END_details
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-invgamma1" data-loi="invgamma1"><noscript>Ce graphique interactif a besoin de JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-ig1-moments
+#+BEGIN_proposition
+L'espérance et la variance de \(Y\sim IG_1(\nu, s)\) sont
+\begin{equation*}
+\begin{aligned}
+\mu &= \sqrt{\frac{s}{2}}\,\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)} &&\text{pour tout }\nu > 1,\\
+\sigma^2 &= \frac{s}{\nu-2}-\mu^2 &&\text{pour tout }\nu > 2.
+\end{aligned}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Avec le changement de variable $x = 1/y^2$, l'espérance est
+\begin{equation*}
+\begin{aligned}
+\mu &= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}y^{-\nu}e^{-\frac{s}{2y^2}}\,\mathrm dy
+= \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty} x^{\frac{\nu-1}{2}-1}e^{-\frac{s}{2}x}\,\mathrm d x\\
+&= \frac{\Gamma\left(\frac{\nu-1}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu-1}{2}}}{\Gamma\left(\frac{\nu}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}}}
+= \sqrt{\frac{s}{2}}\,\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}
+\end{aligned}
+\end{equation*}
+et le moment d'ordre deux
+\begin{equation*}
+\begin{aligned}
+\mathbb E \left[Y^2\right] &= \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}y^{-\nu+1}e^{-\frac{s}{2y^2}}\,\mathrm dy
+= \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1} \int_0^{\infty}x^{\frac{\nu}{2}-2}e^{-\frac{s}{2}x}\,\mathrm dx\\
+&= \frac{\Gamma\left(\frac{\nu}{2}-1\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}-1}}{\Gamma\left(\frac{\nu}{2}\right)\left(\frac{2}{s}\right)^{\frac{\nu}{2}}}
+= \frac{s}{2}\, \frac{\Gamma\left(\frac{\nu}{2}-1\right)} {\frac{\nu-2}{2}\,\Gamma\left(\frac{\nu}{2}-1\right)}
+= \frac{s}{\nu-2}.
+\end{aligned}
+\end{equation*}
+#+END_details
+
+Dans Dynare, cette loi se déclare avec le mot-clé =INV_GAMMA1_PDF= ou
+=INV_GAMMA_PDF=. L'utilisateur donne $\mu$ et $\sigma$, et Dynare résout les
+équations de la [[prop-ig1-moments][proposition 15]] pour $\nu$ et $s$. Il n'y a pas de
+solution explicite\nbsp{}: la fonction MATLAB =inverse_gamma_specification.m=
+résout d'abord numériquement, pour $\nu$, l'équation
+\begin{equation*}
+2\,\Gamma\left(\frac{\nu}{2}\right)^2\mu^2 = (\sigma^2 + \mu^2)(\nu-2)\,\Gamma\left(\frac{\nu-1}{2}\right)^2,
+\end{equation*}
+puis calcule \(s = (\sigma^2 + \mu^2)(\nu-2)\). Si la variance est infinie, la
+solution est explicite\nbsp{}:
+\begin{equation*}
+\nu = 2
+\quad\text{et}\quad
+s = \frac{2}{\pi}\mu^2.
+\end{equation*}
+
+#+NAME: prop-ig1-mode
+#+BEGIN_proposition
+Le mode de \(Y\sim IG_1(\nu, s)\) est
+\begin{equation*}
+m = \sqrt{\frac{s}{\nu+1}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+La dérivée de la densité,
+\begin{equation*}
+f'(y) \propto y^{-\nu-2}e^{-\frac{s}{2y^2}}\left(\frac{s}{y^2}-(\nu+1)\right),
+\end{equation*}
+est nulle si et seulement si $y = m$, positive avant et négative après.
+#+END_details
+
+On utilise d'ordinaire la loi gamma inverse de type I pour l'écart type
+d'un choc structurel ou d'une erreur de mesure, et celle de type II pour sa
+variance. La raison en est que, dans un modèle linéaire à perturbations
+gaussiennes, la loi a priori normale (pour les paramètres) et gamma inverse
+(pour la variance de l'erreur) est conjuguée. Ce n'est plus le cas dans un
+modèle DSGE\nbsp{}: y choisir une loi gamma inverse n'apporte aucun avantage de
+calcul.
+
+** Lois gamma inverses décalées
+:PROPERTIES:
+:CUSTOM_ID: gamma-inverse-decalee
+:END:
+
+Comme pour la [[#gamma-decalee][loi gamma]], on peut décaler le support des lois gamma
+inverses de types I et II en donnant une borne inférieure
+$\delta\in\mathbb R$, le troisième paramètre de la loi, nul par défaut. La
+loi a priori est alors celle de $X = \delta + Y$, avec \(Y\sim IG_1(\nu,s)\) ou
+\(Y\sim IG_2(\nu,s)\). Sa densité est, pour tout $x > \delta$,
+\begin{equation*}
+f(x) = \widetilde{\mathcal C}\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}(x-\delta)^{-\nu-1}e^{-\frac{s}{2(x-\delta)^2}}
+\end{equation*}
+pour le type I, et
+\begin{equation*}
+f(x) = \mathcal C\left(\frac{\nu}{2}, \frac{2}{s}\right)^{-1}(x-\delta)^{-\frac{\nu}{2}-1}e^{-\frac{s}{2(x-\delta)}}
+\end{equation*}
+pour le type II. L'espérance et le mode sont décalés de $\delta$, la variance
+est inchangée. On obtient les hyperparamètres en remplaçant $\mu$ par
+$\mu-\delta$ (ou $m$ par $m-\delta$) dans les formules précédentes, ce qui
+exige $\mu > \delta$ (ou $m > \delta$). Pour le type II,
+\begin{equation*}
+s = 2(\mu-\delta)\left(1+\frac{(\mu-\delta)^2}{\sigma^2}\right)
+\quad\text{et}\quad
+\nu = 2\left(2+\frac{(\mu-\delta)^2}{\sigma^2}\right).
+\end{equation*}
+Pour le type I, $\nu$ est solution de
+\begin{equation*}
+2\,\Gamma\left(\frac{\nu}{2}\right)^2(\mu-\delta)^2 = \left(\sigma^2 + (\mu-\delta)^2\right)(\nu-2)\,\Gamma\left(\frac{\nu-1}{2}\right)^2
+\end{equation*}
+et \(s = \left(\sigma^2 + (\mu-\delta)^2\right)(\nu-2)\). Si la variance est
+infinie, $\nu=2$ et \(s=\frac{2}{\pi}(\mu-\delta)^2\) pour le type I, $\nu=4$ et
+\(s=2(\mu-\delta)\) pour le type II.
+
+Par exemple, la ligne suivante définit une loi a priori pour l'écart type
+d'un choc, d'espérance $0{,}02$ et de variance infinie, qui exclut les
+valeurs inférieures à \(0{,}005\)\nbsp{}:
+
+#+begin_src dynare :eval never
+  stderr e, INV_GAMMA_PDF, 0.02, inf, 0.005;
+#+end_src
+
+#+BEGIN_remarque
+La densité d'une loi gamma inverse tend vers zéro, comme toutes ses
+dérivées, à la borne inférieure de son support. Même sans décalage, la loi
+a priori donne donc déjà une probabilité négligeable aux valeurs proches de zéro. Un $\delta$ positif
+déplace cette région vers la droite.
+#+END_remarque
+
+#+BEGIN_remarque
+Sans décalage, une loi a priori $IG_1(\nu,s)$ pour un écart type équivaut à
+une loi a priori $IG_2(\nu,s)$ pour la variance. Ce n'est plus vrai avec des
+lois décalées\nbsp{}: si $X=\delta+Y$ avec \(Y\sim IG_1(\nu,s)\), alors
+\(X^2=\delta^2+2\delta Y+Y^2\) ne suit pas une loi gamma inverse de type II
+décalée si $\delta\neq 0$.
+#+END_remarque
+
+** Choisir deux caractéristiques
+:PROPERTIES:
+:CUSTOM_ID: gamma-inverse-paires
+:END:
+
+Les positions ($\mu$, $m$ et $q_p$) sont encore mesurées à partir de $\delta$. Si
+$Y$ suit une loi gamma inverse, $1/Y$ (pour le type II) ou $1/Y^2$ (pour le type
+I) suit la loi \(G\left(\frac{\nu}{2},\frac{2}{s}\right)\). Les quantiles s'en
+déduisent, l'inversion échangeant les ordres $p$ et \(1-p\)\nbsp{}: pour $s=2$,
+\begin{equation*}
+\hat q^{\,\mathrm{II}}_p(\nu) = \frac{1}{\hat q_{1-p}\left(\frac{\nu}{2}\right)}
+\quad\text{et}\quad
+\hat q^{\,\mathrm{I}}_p(\nu) = \frac{1}{\sqrt{\hat q_{1-p}\left(\frac{\nu}{2}\right)}},
+\end{equation*}
+où $\hat q_p$ est le quantile de la loi gamma d'échelle unitaire. Les conditions
+sont les mêmes pour les deux types.
+
+| Données                 | Condition                                                          | Type I                 | Type II                                                                             |
+|-------------------------+--------------------------------------------------------------------+------------------------+-------------------------------------------------------------------------------------|
+| $\mu$, $\sigma$         | aucune                                                             | numérique              | explicite                                                                           |
+| $m$, $\sigma$           | $m > 0$                                                            | numérique              | équation \eqref{eq:cubique}                                                         |
+| $\mu$, $m$              | \(0 < m < \mu\)                                                    | numérique              | explicite\nbsp{}: \(\nu = \frac{2(\mu+m)}{\mu-m}\), \(s = \frac{4\mu m}{\mu-m}\)    |
+| $q_{p_1}$, $q_{p_2}$    | \(q_{p_1} < q_{p_2}\) si \(p_1 < p_2\)                             | numérique              | numérique                                                                           |
+| $\mu$, $q_p$            | \(q_p < \mu\) si \(p\leq\frac{1}{2}\), \(q_p\leq M_p\,\mu\) sinon  | numérique (*)          | numérique                                                                           |
+| $m$, $q_p$              | \(q_p > m\) si \(p\geq\frac{1}{2}\), \(q_p\geq c_p\,m\) sinon      | numérique              | numérique                                                                           |
+| $\sigma$, $q_p$ (*)     | aucune                                                             | numérique              | numérique                                                                           |
+
+- *Espérance et écart type.* Pour le type I, l'équation que résout Dynare a une
+  solution et une seule (proposition [[prop-ig1-unique][17]]). Si l'écart type est infini, toutes les
+  valeurs de $\nu$ entre 1 et 2 (ou entre 2 et 4 pour le type II) conviennent\nbsp{}:
+  Dynare retient la plus grande, $\nu=2$ (ou $\nu=4$).
+- *Espérance et mode.* Le mode doit être inférieur à l'espérance. Pour le type II,
+  \(m/\mu = \frac{\nu-2}{\nu+2}\), d'où la solution du tableau, et la variance de la loi obtenue est finie si et seulement si $\nu > 4$,
+  c'est-à-dire si \(m > \mu/3\). Sinon, on ne peut pas déclarer cette loi dans Dynare,
+  sauf dans le cas limite \(m=\mu/3\).
+- *Deux quantiles.* Les quantiles de $1/Y$ ou de $1/Y^2$ sont ceux d'une loi gamma\nbsp{}:
+  on est ramené au [[#gamma-paires][cas précédent]].
+- *Espérance et quantile.* Le rapport $q_p/\mu$ va de 0, quand l'espérance devient
+  infinie ($\nu$ tend vers 1 ou vers 2), à 1 quand $\nu$ tend vers l'infini. Comme
+  pour la loi gamma, il dépasse 1 si \(p > \frac{1}{2}\), jusqu'à un maximum $M_p$.
+  Pour $p=0{,}95$, il est égal à $2{,}63$ pour le type I et à $2{,}89$ pour le type II.
+- *Mode et quantile.* Le rapport $q_p/m$ va de l'infini, quand $\nu$ tend vers zéro,
+  à 1. Il passe par un minimum $c_p < 1$ si \(p < \frac{1}{2}\)\nbsp{}: $0{,}71$ pour le type I
+  et $0{,}63$ pour le type II si $p=0{,}05$. Une loi gamma inverse a une queue gauche
+  très légère, et ne peut donc pas placer beaucoup de masse loin au-dessous de
+  son mode.
+- *Écart type et quantile.* Le rapport $q_p/\sigma$ va de 0, quand la variance
+  devient infinie, à l'infini\nbsp{}: il y a toujours une solution, unique si $p$ est
+  inférieur à $0{,}996$ environ.
+
+#+NAME: prop-ig1-unique
+#+BEGIN_proposition
+Pour la loi gamma inverse de type I, l'espérance et l'écart type définissent une
+loi et une seule, pour tout $\mu > 0$ et tout $\sigma > 0$ fini\nbsp{}; l'espérance et le
+mode aussi, si et seulement si \(0 < m < \mu\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit $a = \nu/2$. D'après la [[prop-ig1-moments][proposition 15]],
+\begin{equation*}
+1+\frac{\sigma^2}{\mu^2} = \frac{\Gamma(a-1)\Gamma(a)}{\Gamma\left(a-\frac{1}{2}\right)^2}.
+\end{equation*}
+La dérivée du logarithme du membre de droite est
+\(\psi(a-1)+\psi(a)-2\psi\left(a-\frac{1}{2}\right)\), où $\psi$, la dérivée de
+$\log\Gamma$, est strictement concave\nbsp{}: cette dérivée est négative. Le membre de
+droite décroît donc de l'infini, quand $a$ tend vers 1, à 1, quand $a$ tend vers
+l'infini, et prend une seule fois chaque valeur supérieure à un. De même,
+\begin{equation*}
+\frac{m}{\mu} = \frac{\Gamma(a)}{\Gamma\left(a-\frac{1}{2}\right)\sqrt{a+\frac{1}{2}}},
+\end{equation*}
+et la dérivée de son logarithme est
+\begin{equation*}
+\psi(a)-\psi\left(a-\tfrac{1}{2}\right)-\frac{1}{2a+1} > \frac{\psi'(a)}{2}-\frac{1}{2a+1} > \frac{1}{2a}-\frac{1}{2a+1} > 0,
+\end{equation*}
+puisque $\psi'$ est décroissante et que $\psi'(a) > 1/a$. Le rapport $m/\mu$ croît
+donc de 0, quand $a$ tend vers $\frac{1}{2}$, à 1.
+#+END_details
+
+Pour l'espérance ou le mode et un quantile, on a un résultat analogue à celui de la loi
+gamma. Il ne couvre pas l'espérance et un quantile pour le type I\nbsp{}: l'espérance fait
+alors intervenir un rapport de deux fonctions gamma, et l'argument ne s'applique plus.
+
+#+NAME: prop-ig-nombre
+#+BEGIN_proposition
+Pour la loi gamma inverse de type II, il existe au plus une loi d'espérance $\mu$ et de
+quantile $q_p$ si \(q_p\leq\mu\), et au plus deux si \(q_p > \mu\). Il n'y en a aucune si
+\(q_p\geq\mu\) et \(p\leq\frac{1}{2}\). Pour les deux types, il existe au plus une loi de
+mode $m$ et de quantile $q_p$ si \(q_p\geq m\), et au plus deux si \(q_p < m\). Il n'y en a
+aucune si \(q_p\leq m\) et \(p\geq\frac{1}{2}\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Pour le type II, on pose $U=\mu/Y$ à espérance fixée, avec $s=\mu(\nu-2)$, et $U=m/Y$ à mode
+fixé, avec $s=m(\nu+2)$. Pour le type I, on pose $U=(m/Y)^2$ à mode fixé, avec
+$s=m^2(\nu+1)$. Par changement de variable, la densité de $U$ est proportionnelle à
+$u^{-r}e^{-k\varphi(u)}$, où $\varphi(u)=u-1-\log u$, comme pour la [[prop-gamma-nombre][proposition 7]], avec
+
+- $r=0$ et $k=\frac{\nu}{2}-1$ pour l'espérance et le type II\nbsp{};
+- $r=2$ et $k=\frac{\nu}{2}+1$ pour le mode et le type II\nbsp{};
+- $r=\frac{3}{2}$ et $k=\frac{\nu+1}{2}$ pour le mode et le type I.
+
+Le rapport \(\rho_r = \rho_1\left(\frac{u_+}{u_-}\right)^{r-1}\) est décroissant si $r=0$. Il est
+croissant si $r\geq 1$, comme produit de deux fonctions croissantes. La
+[[prop-nombre][proposition 47]] s'applique donc à $U$. Comme $U$ est une fonction décroissante de $Y$,
+l'événement $Y\leq q_p$ s'écrit $U\geq x$, où $x=\mu/q_p$, $m/q_p$ ou \((m/q_p)^2\)\nbsp{}: $x$ est le
+quantile d'ordre $1-p$ de $U$, et il est supérieur à 1 si et seulement si $q_p$ est inférieur à
+$\mu$ ou à $m$.
+#+END_details
+
+*Mode et écart type, type II.* En substituant l'expression du mode dans celle de
+$\sigma^2$, on obtient une équation cubique en \(\nu\)\nbsp{}:
+\begin{equation}
+\label{eq:cubique}
+\varphi_{\kappa}(\nu) \equiv \nu^3 - (8+\kappa)\nu^2 + (20-4\kappa)\nu - 16 -4\kappa = 0,
+\end{equation}
+avec \(\kappa = 2\left(\frac{m}{\sigma}\right)^2\).
+
+#+NAME: prop-ig2-cubique
+#+BEGIN_proposition
+Pour tout $\kappa > 0$, l'équation \eqref{eq:cubique} a une unique solution
+réelle supérieure à quatre.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Les racines du polynôme du second degré $\varphi_{\kappa}'$ sont
+\begin{equation*}
+\bar\nu_1(\kappa) = \frac{8+\kappa-\sqrt{\kappa^2+28\kappa+4}}{3}\leq 2
+\quad\text{et}\quad
+\bar\nu_2(\kappa) = \frac{8+\kappa+\sqrt{\kappa^2+28\kappa+4}}{3}\geq \frac{10}{3}
+\end{equation*}
+pour tout $\kappa\geq 0$. Le coefficient de $\nu^2$ dans $\varphi_{\kappa}'$ est
+égal à 3\nbsp{}: $\varphi_{\kappa}'(\nu)$ est négatif si et seulement si $\nu$ est
+entre ces deux racines. Comme \(\bar\nu_1(\kappa)\leq 2\), la fonction
+$\varphi_{\kappa}$ est, sur $[4,\infty)$, soit croissante, soit décroissante
+puis croissante, selon que $\bar\nu_2(\kappa)$ est inférieur ou supérieur à
+quatre. Or \(\varphi_{\kappa}(4) = -36\kappa < 0\), et $\varphi_{\kappa}(\nu)$ tend vers
+l'infini avec \(\nu\)\nbsp{}: dans les deux cas, $\varphi_{\kappa}$ s'annule une fois et
+une seule au-delà de quatre. Dans le cas limite $\kappa=0$ (variance
+infinie), la racine est égale à quatre.
+#+END_details
+
+Soit \(\nu^{\star}(\kappa)\) cette racine. L'autre hyperparamètre est
+\(s^{\star} = m\left(\nu^{\star}(\kappa)+2\right)\), en inversant la formule du mode
+(proposition [[prop-ig2-mode][13]]).
+
+*Mode et écart type, type I.* La même substitution donne
+\begin{equation*}
+\frac{\sigma^2}{m^2} = \frac{\nu+1}{\nu-2} - \frac{\nu+1}{2} \left(\frac{\Gamma\left(\frac{\nu-1}{2}\right)}{\Gamma\left(\frac{\nu}{2}\right)}\right)^2.
+\end{equation*}
+Ce rapport va de l'infini, quand $\nu$ tend vers 2, à 0. Il est strictement
+décroissant, car $\frac{\sigma}{m} = \frac{\sigma}{\mu}\times\frac{\mu}{m}$ est le produit de deux
+fonctions positives et décroissantes de $\nu$, d'après la démonstration de la
+[[prop-ig1-unique][proposition 17]]. Il existe donc toujours une solution et une seule, que l'on calcule
+numériquement, et \(s = (\nu+1)m^2\). Si la variance est
+infinie, Dynare retient $\nu = 2$, d'où $s = 3m^2$.
+
+* Lois bêta
+:PROPERTIES:
+:CUSTOM_ID: beta
+:END:
+
+#+BEGIN_definition
+La fonction bêta est définie, pour $\alpha > 0$ et $\beta > 0$, par
+\begin{equation*}
+B(\alpha, \beta) = \int_0^1 x^{\alpha-1}(1-x)^{\beta-1}\,\mathrm dx.
+\end{equation*}
+#+END_definition
+
+#+NAME: prop-beta-gamma
+#+BEGIN_proposition
+La fonction bêta s'écrit à l'aide de la fonction gamma\nbsp{}:
+\begin{equation*}
+B(\alpha,\beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha+\beta)}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+D'après la définition de la fonction gamma,
+\begin{equation*}
+\Gamma(\alpha)\Gamma(\beta) = \int_{0}^{\infty}\!\!\int_{0}^{\infty} e^{-x-y} x^{\alpha-1}y^{\beta-1}\,\mathrm dx\,\mathrm dy.
+\end{equation*}
+Considérons le changement de variables $x = zt$, $y = z(1-t)$, avec
+$z > 0$ et $t\in[0,1]$. Sa matrice jacobienne est
+\begin{equation*}
+J(z,t) =
+\begin{pmatrix}
+t & z \\
+1-t & -z
+\end{pmatrix},
+\qquad
+\det J(z,t) = -tz-z(1-t) = -z.
+\end{equation*}
+On a donc
+\begin{equation*}
+\begin{aligned}
+\Gamma(\alpha)\Gamma(\beta) &= \int_{0}^{\infty}\!\!\int_{0}^{1} e^{-z} (tz)^{\alpha-1}\left((1-t)z\right)^{\beta-1}z\,\mathrm dt\,\mathrm dz \\
+&= \int_{0}^{\infty} e^{-z} z^{\alpha+\beta-1}\,\mathrm dz \int_{0}^{1} t^{\alpha-1}(1-t)^{\beta-1}\,\mathrm dt
+= \Gamma(\alpha+\beta)\,B(\alpha,\beta).
+\end{aligned}
+\end{equation*}
+#+END_details
+
+#+NAME: prop-beta-densite
+#+BEGIN_proposition
+Soit $X\sim G(\alpha, \gamma)$ et $Y\sim G(\beta, \gamma)$ deux variables
+aléatoires indépendantes. La variable \(Z = \frac{X}{X+Y}\) suit une loi bêta,
+notée \(Z\sim \mathcal B(\alpha,\beta)\), dont la densité est, sur $[0,1]$,
+\begin{equation*}
+f(z)=B(\alpha,\beta)^{-1}z^{\alpha-1}(1-z)^{\beta-1}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit $S = X+Y$. On caractérise la loi jointe de $(S,Z)$ et l'on montre que ces
+deux variables sont indépendantes. Comme $X$ et $Y$ sont indépendantes, et
+d'après la [[prop-beta-gamma][proposition 20]],
+\begin{equation*}
+\begin{aligned}
+f_{X,Y}(x,y) &= \frac{1}{\Gamma(\alpha)\gamma^{\alpha}}x^{\alpha-1}e^{-\frac{x}{\gamma}} \times \frac{1}{\Gamma(\beta)\gamma^{\beta}}y^{\beta-1}e^{-\frac{y}{\gamma}}\\
+&= \frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}\,e^{-\frac{x+y}{\gamma}}\,B(\alpha,\beta)^{-1}x^{\alpha-1}y^{\beta-1}.
+\end{aligned}
+\end{equation*}
+La variable $S$ prend ses valeurs dans $[0,\infty)$ et $Z$ dans $[0,1]$. On
+inverse le changement de variables par $x = sz$ et $y = s(1-z)$, de matrice
+jacobienne
+\begin{equation*}
+J(s,z) =
+\begin{pmatrix}
+z & s \\
+1-z & -s
+\end{pmatrix},
+\qquad
+\det J(s,z) = -zs-s(1-z) = -s.
+\end{equation*}
+La densité jointe de $(S,Z)$ est donc
+\begin{equation*}
+\begin{aligned}
+f_{S,Z}(s,z) &= \frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}\,e^{-\frac{s}{\gamma}}\,B(\alpha,\beta)^{-1}(sz)^{\alpha-1}\left(s(1-z)\right)^{\beta-1}s\\
+&= \underbrace{\frac{1}{\Gamma(\alpha+\beta)\gamma^{\alpha+\beta}}\,s^{\alpha+\beta-1}e^{-\frac{s}{\gamma}}}_{f_S(s)}
+\times\underbrace{B(\alpha,\beta)^{-1}z^{\alpha-1}(1-z)^{\beta-1}}_{f_Z(z)}.
+\end{aligned}
+\end{equation*}
+Elle est séparable en $s$ et \(z\)\nbsp{}: les deux variables sont indépendantes. On
+reconnaît dans $f_S$ la densité d'une loi $G(\alpha+\beta,\gamma)$, et $f_Z$ est
+la densité annoncée.
+#+END_details
+
+Dans Dynare, cette loi se déclare avec le mot-clé =BETA_PDF=, par son
+espérance et son écart type.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-beta" data-loi="beta"><noscript>Ce graphique interactif a besoin de JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-beta-moments
+#+BEGIN_proposition
+L'espérance et la variance de \(Z\sim \mathcal B(\alpha, \beta)\) sont
+\begin{equation*}
+\mu = \frac{\alpha}{\alpha+\beta}
+\quad\text{et}\quad
+\sigma^2 = \frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+L'espérance est
+\begin{equation*}
+\begin{aligned}
+\mu &= B(\alpha,\beta)^{-1}\int_0^1 z^{\alpha}(1-z)^{\beta-1}\,\mathrm dz
+= \frac{B(\alpha+1,\beta)}{B(\alpha,\beta)}\\
+&= \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}\,\frac{\alpha\Gamma(\alpha)\Gamma(\beta)}{(\alpha+\beta)\Gamma(\alpha+\beta)}
+= \frac{\alpha}{\alpha+\beta}.
+\end{aligned}
+\end{equation*}
+De même, le moment d'ordre deux est
+\begin{equation*}
+\mathbb E[Z^2] = \frac{B(\alpha+2,\beta)}{B(\alpha,\beta)}
+= \frac{(\alpha+1)\alpha}{(\alpha+\beta+1)(\alpha+\beta)},
+\end{equation*}
+de sorte que la variance est
+\begin{equation*}
+\begin{aligned}
+\sigma^2 &= \frac{(\alpha+1)\alpha}{(\alpha+\beta+1)(\alpha+\beta)}-\frac{\alpha^2}{(\alpha+\beta)^2}\\
+&= \frac{(\alpha+1)(\alpha+\beta)\alpha-\alpha^2(\alpha+\beta+1)}{(\alpha+\beta+1)(\alpha+\beta)^2}
+= \frac{\alpha\beta}{(\alpha+\beta+1)(\alpha+\beta)^2}.
+\end{aligned}
+\end{equation*}
+#+END_details
+
+On déduit de ces deux moments les hyperparamètres
+\begin{equation*}
+\alpha = \mu\left(\frac{\mu(1-\mu)}{\sigma^2}-1\right)
+\quad\text{et}\quad
+\beta = (1-\mu)\left(\frac{\mu(1-\mu)}{\sigma^2}-1\right),
+\end{equation*}
+qui sont positifs si et seulement si \(\sigma^2 < \mu(1-\mu)\).
+
+#+NAME: prop-beta-mode
+#+BEGIN_proposition
+Si $\alpha > 1$ et $\beta > 1$, le mode de la loi bêta est unique et égal à
+\begin{equation*}
+m = \frac{\alpha-1}{\alpha+\beta-2}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+La dérivée de la densité,
+\begin{equation*}
+f'(z) \propto z^{\alpha-1}(1-z)^{\beta-1}\left[\frac{\alpha-1}{z}-\frac{\beta-1}{1-z}\right],
+\end{equation*}
+s'annule dans $(0,1)$ si et seulement si le terme entre crochets est nul,
+c'est-à-dire si
+\begin{equation*}
+\frac{z}{\alpha-1} = \frac{1-z}{\beta-1}
+\quad\Leftrightarrow\quad
+z = \frac{\alpha-1}{\alpha+\beta-2}.
+\end{equation*}
+Ce terme est décroissant en \(z\)\nbsp{}: la densité est croissante avant ce point
+et décroissante après.
+#+END_details
+
+Dans les autres cas, le mode est au bord du support\nbsp{}:
+- si $\alpha=\beta=1$, la loi bêta est la loi uniforme, et tout point est un
+  mode\nbsp{};
+- si $\alpha < 1$, la densité n'est pas finie en 0, qui est un mode\nbsp{}; si
+  $\beta < 1$, elle n'est pas finie en 1, qui est un mode\nbsp{}; si les deux
+  hyperparamètres sont inférieurs à un, la loi a donc deux modes, 0 et 1\nbsp{};
+- si $\alpha=1$ et $\beta > 1$, la densité est décroissante et le mode est 0,
+  où la densité est finie\nbsp{};
+- si $\beta=1$ et $\alpha > 1$, la densité est croissante et le mode est 1,
+  où la densité est finie.
+
+** Loi bêta généralisée
+:PROPERTIES:
+:CUSTOM_ID: beta-generalisee
+:END:
+
+Par défaut, le support de la loi bêta est l'intervalle $[0,1]$. Dans Dynare,
+on peut choisir un autre intervalle $[a,b]$, avec
+\(-\infty < a < b < \infty\), en donnant ses deux bornes (les troisième et
+quatrième paramètres de la loi).
+
+#+BEGIN_definition
+Soit \(Z\sim\mathcal B(\alpha,\beta)\). La variable $X = a+(b-a)Z$ suit une loi
+bêta généralisée sur $[a,b]$, notée \(\mathcal B_{[a,b]}(\alpha,\beta)\).
+#+END_definition
+
+#+NAME: prop-betag-densite
+#+BEGIN_proposition
+La densité de \(X\sim\mathcal B_{[a,b]}(\alpha,\beta)\) est, pour tout
+$x\in[a,b]$,
+\begin{equation*}
+f(x) = \frac{(x-a)^{\alpha-1}(b-x)^{\beta-1}}{B(\alpha,\beta)(b-a)^{\alpha+\beta-1}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit $f_Z$ la densité de \(Z\sim\mathcal B(\alpha,\beta)\). Par changement de
+variable, avec \(z = \frac{x-a}{b-a}\) et \(1-z = \frac{b-x}{b-a}\),
+\begin{equation*}
+f(x) = f_Z\left(\frac{x-a}{b-a}\right)\frac{1}{b-a}
+= B(\alpha,\beta)^{-1}\left(\frac{x-a}{b-a}\right)^{\alpha-1}\left(\frac{b-x}{b-a}\right)^{\beta-1}\frac{1}{b-a},
+\end{equation*}
+et l'on regroupe les puissances de $b-a$.
+#+END_details
+
+#+NAME: prop-betag-moments
+#+BEGIN_proposition
+L'espérance et la variance de \(X\sim\mathcal B_{[a,b]}(\alpha,\beta)\) sont
+\begin{equation*}
+\mu = a+(b-a)\frac{\alpha}{\alpha+\beta}
+\quad\text{et}\quad
+\sigma^2 = (b-a)^2\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}
+\end{equation*}
+et, si $\alpha > 1$ et $\beta > 1$, son mode est
+\begin{equation*}
+m = a+(b-a)\frac{\alpha-1}{\alpha+\beta-2}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Conséquence directe des propositions [[prop-beta-moments][22]] et [[prop-beta-mode][23]], puisque $X$ est une
+fonction affine croissante de $Z$.
+#+END_details
+
+On obtient les hyperparamètres en appliquant les formules de la loi bêta à
+l'espérance et à la variance de $Z$, \(\frac{\mu-a}{b-a}\) et
+\(\frac{\sigma^2}{(b-a)^2}\)\nbsp{}:
+\begin{equation*}
+\alpha = \frac{\mu-a}{b-a}\left(\frac{(\mu-a)(b-\mu)}{\sigma^2}-1\right)
+\quad\text{et}\quad
+\beta = \frac{b-\mu}{b-a}\left(\frac{(\mu-a)(b-\mu)}{\sigma^2}-1\right),
+\end{equation*}
+qui sont positifs si et seulement si \(a < \mu < b\) et
+\(\sigma^2 < (\mu-a)(b-\mu)\). Ce calcul est fait par la fonction MATLAB
+=beta_specification.m=.
+
+Cette loi est utile, par exemple, comme loi a priori pour une corrélation,
+qui appartient à \([-1,1]\)\nbsp{}:
+
+#+begin_src dynare :eval never
+  corr e, u, BETA_PDF, 0, 0.3, -1, 1;
+#+end_src
+
+Avec une espérance nulle sur cet intervalle,
+\(\alpha=\beta=\frac{1}{2}\left(\frac{1}{\sigma^2}-1\right)\), soit
+\(\alpha=\beta\approx 5{,}06\) dans cet exemple. La densité est symétrique
+autour de zéro, et elle a un mode unique, en zéro, si et seulement si
+\(\sigma < 1/\sqrt{3}\). Si \(\sigma=1/\sqrt{3}\), on obtient la loi uniforme sur
+$[-1,1]$, et si $\sigma$ est plus grand, la densité n'est finie ni en $-1$ ni
+en $1$. On peut le vérifier sur le @@html:<a href="#loi-beta">graphique</a>@@, en fixant $a=-1$, $b=1$ et
+$\mu = 0$ puis en augmentant $\sigma$.
+
+#+BEGIN_remarque
+Les bornes de la loi bêta généralisée changent l'échelle de la loi, elles ne
+la tronquent pas\nbsp{}: contrairement au cas de la [[#normale-tronquee][loi normale tronquée]],
+l'espérance et l'écart type déclarés par l'utilisateur sont bien les moments
+de la loi a priori.
+#+END_remarque
+
+** Choisir deux caractéristiques
+:PROPERTIES:
+:CUSTOM_ID: beta-paires
+:END:
+
+La loi bêta n'a pas de paramètre d'échelle, puisque ses bornes sont données\nbsp{}: la
+[[prop-echelle][proposition 44]] ne s'applique pas. On se ramène à l'intervalle $[0,1]$ en
+remplaçant $\mu$, $m$ et $q_p$ par \(\frac{\mu-a}{b-a}\), \(\frac{m-a}{b-a}\) et
+\(\frac{q_p-a}{b-a}\), et $\sigma$ par \(\frac{\sigma}{b-a}\). Le mode doit être
+strictement à l'intérieur du support, ce qui suppose $\alpha > 1$ et \(\beta > 1\)\nbsp{}: s'il
+est au bord, une infinité de lois ont le même mode, et il n'apporte pas
+l'information nécessaire.
+
+| Données                 | Condition                                                                                       | Solution                                                                                                 |
+|-------------------------+-------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------|
+| $\mu$, $\sigma$         | \(\sigma^2 < \mu(1-\mu)\)                                                                       | explicite                                                                                                |
+| $m$, $\sigma$           | \(\sigma < \frac{1}{\sqrt{12}}\)                                                                | équation cubique \eqref{eq:beta-cubique}                                                                 |
+| $\mu$, $m$              | \(\frac{1}{2} < \mu < m\) ou \(m < \mu < \frac{1}{2}\)                                          | explicite\nbsp{}: \(\alpha = 1+mk\), \(\beta = 1+(1-m)k\), \(k = \frac{2\mu-1}{m-\mu}\)                  |
+| $q_{p_1}$, $q_{p_2}$    | \(q_{p_1} < q_{p_2}\) si \(p_1 < p_2\)                                                          | numérique                                                                                                |
+| $\mu$, $q_p$            | suffisante\nbsp{}: $q_p-\mu$ et $p-(1-\mu)$ de même signe                                       | numérique                                                                                                |
+| $m$, $q_p$              | suffisante\nbsp{}: $q_p-m$ et $p-q_p$ de même signe                                             | numérique                                                                                                |
+| $\sigma$, $q_p$ (*)     | suffisante\nbsp{}: \(\mu_- < p < 1-\mu_-\), \(\mu_- = \frac{1-\sqrt{1-4\sigma^2}}{2}\)          | numérique                                                                                                |
+
+#+NAME: prop-beta-mode-variance
+#+BEGIN_proposition
+Pour tout $m\in(0,1)$, il existe une loi bêta de mode $m$ et d'écart type
+$\sigma$, avec $\alpha > 1$ et $\beta > 1$, si et seulement si \(\sigma < 1/\sqrt{12}\),
+l'écart type de la loi uniforme. Elle est unique, avec \(\alpha=1+mk\) et
+\(\beta=1+(1-m)k\), où $k > 0$ est solution de
+\begin{equation}
+\label{eq:beta-cubique}
+(1+mk)\left(1+(1-m)k\right) = \sigma^2(k+2)^2(k+3).
+\end{equation}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Les lois bêta de mode $m$ sont celles pour lesquelles \(\alpha-1 = mk\) et
+\(\beta-1 = (1-m)k\), avec $k=\alpha+\beta-2 > 0$ (proposition [[prop-beta-mode][23]]). L'équation
+\eqref{eq:beta-cubique} s'obtient en substituant ces expressions dans celle de
+la variance. La dérivée du logarithme de la variance par rapport à $k$ est
+\begin{equation*}
+\frac{m}{1+mk}+\frac{1-m}{1+(1-m)k}-\frac{2}{k+2}-\frac{1}{k+3}.
+\end{equation*}
+Puisque \(x\mapsto\frac{x}{1+xk}\) est concave, la somme des deux premiers termes
+est inférieure à sa valeur en \(m=\frac{1}{2}\), \(\frac{2}{k+2}\)\nbsp{}: la dérivée est
+négative. La variance décroît donc de $1/12$ (pour $k=0$) à zéro.
+#+END_details
+
+*Espérance et mode.* L'égalité \(\mu = \frac{1+mk}{k+2}\) donne
+\(k(m-\mu) = 2\mu-1\). Il faut \(k > 0\)\nbsp{}: l'espérance doit être entre le milieu du
+support et le mode, car une loi bêta unimodale est étalée du côté du bord le plus
+éloigné de son mode. Si \(\mu=m=\frac{1}{2}\), toutes les lois symétriques
+conviennent, et les deux données n'en font qu'une.
+
+#+NAME: prop-beta-quantiles
+#+BEGIN_proposition
+Pour tous \(0 < p_1 < p_2 < 1\) et \(0 < q_1 < q_2 < 1\), il existe une loi bêta et une
+seule dont $q_1$ et $q_2$ sont les quantiles d'ordres $p_1$ et $p_2$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+L'unicité vient de la [[prop-croisement][proposition 45]]. Pour l'existence, fixons $\alpha$. Quand
+$\beta$ augmente de zéro à l'infini, $F(q_1)$ croît continûment de 0 à 1\nbsp{}: il
+existe un unique $\beta(\alpha)$ tel que $F(q_1)=p_1$. Quand $\alpha$ tend vers zéro,
+$\beta(\alpha)$ aussi, sinon la masse se concentrerait en zéro et $F(q_1)$ tendrait
+vers 1. Toute la masse va alors aux deux bords du support, et $F(q_2)$ tend vers
+$F(q_1) = p_1$. Quand $\alpha$ tend vers l'infini, la variance tend vers zéro, et la
+loi se concentre nécessairement en $q_1$, puisque \(F(q_1)=p_1\in(0,1)\)\nbsp{}: $F(q_2)$ tend
+vers 1. Par continuité, $F(q_2)$ prend donc la valeur $p_2\in(p_1,1)$.
+#+END_details
+
+Pour les paires formées d'un quantile et d'une autre caractéristique, on fixe
+cette dernière\nbsp{}: il reste un degré de liberté, et l'on regarde quelles valeurs
+prend $F(q_p)$.
+
+- *Espérance et quantile.* On pose $\alpha=\mu k$ et $\beta=(1-\mu)k$. Quand $k$ tend
+  vers zéro, la masse va aux bords du support, avec une probabilité $1-\mu$ en zéro,
+  et $F(q_p)$ tend vers $1-\mu$. Quand $k$ tend vers l'infini, la loi se concentre
+  en $\mu$, et $F(q_p)$ tend vers 0 si \(q_p < \mu\), vers 1 si \(q_p > \mu\). Toutes les
+  valeurs intermédiaires de $p$ conviennent.
+- *Mode et quantile.* Avec \(\alpha = 1+mk\) et \(\beta=1+(1-m)k\), $F(q_p)$ va de $q_p$
+  (la loi uniforme, $k=0$) à 0 ou 1 selon que $q_p$ est inférieur ou supérieur à $m$.
+- *Écart type et quantile.* L'espérance peut varier entre $\mu_-$ et $1-\mu_-$, les deux
+  valeurs pour lesquelles \(\mu(1-\mu)=\sigma^2\). À ces deux extrémités, la masse va aux
+  bords du support, et $F(q_p)$ tend vers $1-\mu_-$ et $\mu_-$. Il faut bien sûr
+  \(\sigma < \frac{1}{2}\).
+
+Quand ces conditions suffisantes ne sont pas satisfaites, il n'y a en général pas
+de solution, et parfois deux. Quand elles le sont, la solution est unique, sauf dans de
+rares cas pour l'écart type et un quantile, où il y en a trois. La proposition suivante
+le démontre pour l'espérance et pour le mode.
+
+#+NAME: prop-beta-nombre
+#+BEGIN_proposition
+Pour la loi bêta sur $[0,1]$, si l'espérance (ou le mode) et un quantile satisfont la
+condition suffisante du tableau, il existe une loi et une seule. Il n'existe jamais plus de
+deux lois, sauf si l'espérance (ou le mode) et la médiane sont donnés et égaux à \(\frac{1}{2}\)\nbsp{}: toutes les lois
+symétriques conviennent alors.
+
+Si la condition suffisante n'est pas satisfaite, et si $p\neq 1-\mu$ (ou $p\neq q_p$), il ne peut y avoir de solution que dans un cas.
+Avec \(\mu < \frac{1}{2}\), il faut \(q_p\geq\mu\) et \(\frac{1}{2} < p < 1-\mu\). Avec
+\(m < \frac{1}{2}\), il faut \(q_p\leq m\) et \(q_p < p < \frac{1}{2}\). Les cas \(\mu > \frac{1}{2}\) et
+\(m > \frac{1}{2}\) s'en déduisent en remplaçant $X$ par $1-X$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Notons $c$ l'espérance ou le mode, selon la donnée. Avec
+\begin{equation*}
+\varphi(u) = c\log\frac{c}{u}+(1-c)\log\frac{1-c}{1-u},
+\end{equation*}
+la densité est proportionnelle à \(\frac{e^{-k\varphi(u)}}{u(1-u)}\) si $c=\mu$, avec
+$\alpha=\mu k$ et $\beta=(1-\mu)k$, et à $e^{-k\varphi(u)}$ si $c=m$, avec $\alpha=1+mk$ et
+$\beta=1+(1-m)k$, où $k > 0$. Comme \(\varphi'(u)=\frac{u-c}{u(1-u)}\), la fonction $\varphi$ décroît sur
+$(0,c)$, croît sur $(c,1)$, et tend vers l'infini aux deux bords. Soit
+$u_-(t) < c < u_+(t)$ les solutions de $\varphi(u)=t$, $d_+=u_+-c$ et $d_-=c-u_-$. Le rapport
+$\rho$ de la [[prop-nombre][proposition 47]] est
+\begin{equation*}
+\rho = \frac{d_+}{d_-}\ \text{si } c=\mu,
+\quad
+\rho = \frac{u_-(1-u_-)}{u_+(1-u_+)}\,\frac{d_+}{d_-}\ \text{si } c=m.
+\end{equation*}
+
+Si $c=\frac{1}{2}$, $\varphi$ est symétrique et $\rho=1$. Supposons $c < \frac{1}{2}$, et posons
+$A=c(1-c)$ et $B=1-2c > 0$, de sorte que \(u(1-u) = A+B(u-c)-(u-c)^2\). La dérivée de
+\(\varphi(c+d)-\varphi(c-d)\) par rapport à $d$ est
+\begin{equation*}
+\frac{d}{A+Bd-d^2}-\frac{d}{A-Bd-d^2} < 0,
+\end{equation*}
+donc \(\varphi(c+d) < \varphi(c-d)\) pour \(0 < d < c\), et $d_+ > d_-$. Par ailleurs,
+$d_{\pm}' = \frac{u_{\pm}(1-u_{\pm})}{d_{\pm}}$.
+
+/Mode./ Un calcul direct donne
+\begin{equation*}
+\left(\log\frac{u_{\pm}(1-u_{\pm})}{d_{\pm}}\right)' = -1-\frac{A}{d_{\pm}^2},
+\quad\text{d'où}\quad
+\frac{\rho'}{\rho} = \frac{A}{d_+^2}-\frac{A}{d_-^2} < 0.
+\end{equation*}
+Le rapport $\rho$ est décroissant.
+
+/Espérance./ On a \((\log d_{\pm})' = \frac{A}{d_{\pm}^2}\pm\frac{B}{d_{\pm}}-1\), d'où
+\begin{equation*}
+\frac{\rho'}{\rho} = \left(\frac{1}{d_+}+\frac{1}{d_-}\right)\left(B-A\left(\frac{1}{d_-}-\frac{1}{d_+}\right)\right).
+\end{equation*}
+Ce rapport est croissant si le second facteur est positif, c'est-à-dire si $d_- > D(d_+)$, avec
+\(D(d)=\frac{Ad}{A+Bd}\). Or
+\begin{equation*}
+\frac{\mathrm d}{\mathrm dd}\Big(\varphi(c+d)-\varphi(c-D(d))\Big)
+= \frac{d}{A+Bd-d^2}\left(1-\frac{A}{A+Bd}\right) > 0.
+\end{equation*}
+Cette différence, nulle en $d=0$, est donc positive\nbsp{}: \(\varphi(c-D(d_+)) < \varphi(c+d_+) = t\),
+et $D(d_+) < d_-$.
+
+La [[prop-nombre][proposition 47]] donne alors le nombre maximal de solutions, comptées avec leur
+multiplicité. On connaît par ailleurs les limites de $F(q_p)$ quand $k$ tend vers zéro et
+vers l'infini (cette dernière est $\frac{1}{2}$ si $q_p=c$, où la loi se concentre). Si la condition suffisante est satisfaite, $p$ est strictement entre ces deux
+limites, et le nombre de solutions est impair\nbsp{}: il y en a une. Sinon, $p$ n'est pas entre
+elles si $q_p\neq c$, et ce nombre est pair\nbsp{}: il n'y en a pas quand le maximum est un. Il ne
+reste que les cas de l'énoncé, où le maximum est deux, et ceux où $q_p=c$ et où $p$ est entre les
+deux limites.
+#+END_details
+
+Par exemple, une loi bêta d'espérance \(\frac{1}{2}\) est
+symétrique\nbsp{}: sa médiane est aussi \(\frac{1}{2}\), et aucune ne peut avoir une médiane de
+$0{,}6$.
+
+* Lois de Weibull
+:PROPERTIES:
+:CUSTOM_ID: weibull
+:END:
+
+#+BEGIN_definition
+Une variable aléatoire réelle positive suit une loi de Weibull de paramètres
+$\alpha > 0$ (forme) et $\beta > 0$ (échelle) si et seulement si sa densité
+est
+\begin{equation*}
+f(x) = \frac{\alpha}{\beta}\left(\frac{x}{\beta}\right)^{\alpha-1}e^{-\left(\frac{x}{\beta}\right)^{\alpha}}.
+\end{equation*}
+#+END_definition
+
+On note \(X\sim \mathcal W(\alpha, \beta)\). Dans Dynare, cette loi se déclare
+avec le mot-clé =WEIBULL_PDF=, par son espérance et son écart type.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-weibull" data-loi="weibull"><noscript>Ce graphique interactif a besoin de JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+NAME: prop-weibull-exp
+#+BEGIN_proposition
+\(X\sim \mathcal W(\alpha, \beta)\) si et seulement si
+\(U = \left(\frac{X}{\beta}\right)^{\alpha}\) suit une loi exponentielle
+d'espérance unitaire, $U\sim G(1,1)$. La fonction de répartition de $X$ est
+\begin{equation*}
+F(x) = 1-e^{-\left(\frac{x}{\beta}\right)^{\alpha}}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit \(h(x)=\left(\frac{x}{\beta}\right)^{\alpha}\), qui est croissante sur les
+réels positifs. Si $U\sim G(1,1)$, de densité $f_U(u) = e^{-u}$, la densité de
+\(X = h^{-1}(U)\) est
+\begin{equation*}
+f(x) = f_U\left(h(x)\right) h'(x)
+= e^{-\left(\frac{x}{\beta}\right)^{\alpha}}\,\frac{\alpha}{\beta}\left(\frac{x}{\beta}\right)^{\alpha-1},
+\end{equation*}
+qui est la densité de la loi de Weibull. La réciproque s'obtient par le
+changement de variable inverse. Enfin,
+\begin{equation*}
+F(x) = \mathbb P\left[U\leq h(x)\right] = \int_0^{h(x)}e^{-u}\,\mathrm du = 1-e^{-h(x)}.
+\end{equation*}
+#+END_details
+
+Si $\alpha=1$, la loi de Weibull est donc la loi exponentielle d'espérance
+$\beta$, $G(1,\beta)$. Si $\alpha=2$, la comparaison des densités montre que
+c'est une loi gamma de type I, \(G_1\left(2, \frac{2}{\beta^2}\right)\), aussi
+appelée loi de Rayleigh.
+
+#+NAME: prop-weibull-moments
+#+BEGIN_proposition
+L'espérance et la variance de \(X\sim \mathcal W(\alpha, \beta)\) sont
+\begin{equation*}
+\mu = \beta\,\Gamma\left(1+\frac{1}{\alpha}\right)
+\quad\text{et}\quad
+\sigma^2 = \beta^2\left[\Gamma\left(1+\frac{2}{\alpha}\right)-\Gamma\left(1+\frac{1}{\alpha}\right)^2\right].
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+D'après la [[prop-weibull-exp][proposition 29]], \(X = \beta U^{\frac{1}{\alpha}}\) avec
+$U\sim G(1,1)$. Pour tout $r > 0$, le moment d'ordre $r$ est donc
+\begin{equation*}
+\mathbb E\left[X^r\right] = \beta^r\int_0^{\infty}u^{\frac{r}{\alpha}}e^{-u}\,\mathrm du
+= \beta^r\,\Gamma\left(1+\frac{r}{\alpha}\right).
+\end{equation*}
+On obtient l'espérance avec $r=1$, et la variance en soustrayant le carré de
+l'espérance au moment d'ordre deux ($r=2$).
+#+END_details
+
+Contrairement aux lois gamma inverses, tous les moments sont finis quelles
+que soient les valeurs de $\alpha$ et $\beta$. La variance a priori doit donc
+être finie.
+
+Le rapport entre la variance et le carré de l'espérance ne dépend pas du
+paramètre d'échelle\nbsp{}: le paramètre de forme est solution de
+\begin{equation}
+\label{eq:weibull-forme}
+\frac{\Gamma\left(1+\frac{2}{\alpha}\right)}{\Gamma\left(1+\frac{1}{\alpha}\right)^2} = 1+\frac{\sigma^2}{\mu^2}.
+\end{equation}
+
+#+NAME: prop-weibull-unique
+#+BEGIN_proposition
+Pour tout $\mu > 0$ et tout $\sigma > 0$, l'équation
+\eqref{eq:weibull-forme} a une unique solution $\alpha > 0$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit $u = 1/\alpha$ et $\varphi$ le logarithme du membre de gauche\nbsp{}:
+\begin{equation*}
+\varphi(u) = \log\Gamma(1+2u)-2\log\Gamma(1+u).
+\end{equation*}
+Sa dérivée est
+\begin{equation*}
+\varphi'(u) = 2\left[\psi(1+2u)-\psi(1+u)\right],
+\end{equation*}
+où $\psi$, la dérivée de $\log\Gamma$, est croissante sur les réels positifs
+puisque $\log\Gamma$ est strictement convexe. Donc $\varphi'(u) > 0$ pour tout
+$u > 0$. On a $\varphi(0)=0$ et, puisque $\psi(x)-\log x$ tend vers zéro quand
+$x$ tend vers l'infini, $\varphi'(u)$ tend vers $2\log 2 > 0$, de sorte que
+$\varphi(u)$ tend vers l'infini avec $u$. La fonction $\varphi$ est donc une
+bijection continue et croissante de $(0,\infty)$ dans $(0,\infty)$, et prend
+une fois et une seule la valeur
+\(\log\left(1+\frac{\sigma^2}{\mu^2}\right) > 0\).
+#+END_details
+
+Il n'y a pas de solution explicite pour $\alpha$. La fonction MATLAB
+=weibull_specification.m= de Dynare résout numériquement le logarithme de
+l'équation \eqref{eq:weibull-forme}, puis calcule le paramètre d'échelle à
+partir de l'espérance\nbsp{}:
+\begin{equation*}
+\beta = \frac{\mu}{\Gamma\left(1+\frac{1}{\alpha}\right)}.
+\end{equation*}
+La démonstration de la [[prop-weibull-unique][proposition 31]] montre que le paramètre de forme est
+une fonction décroissante de $\sigma/\mu$. Puisque $\alpha=1$ si $\mu=\sigma$, il
+est supérieur à un si et seulement si \(\sigma < \mu\).
+
+#+NAME: prop-weibull-mode
+#+BEGIN_proposition
+Le mode de \(X\sim \mathcal W(\alpha, \beta)\) est
+\begin{equation*}
+m =
+\begin{cases}
+0 &\text{si } \alpha\leq 1, \\
+\beta\left(\frac{\alpha-1}{\alpha}\right)^{\frac{1}{\alpha}} &\text{sinon.}
+\end{cases}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+La dérivée de la densité est
+\begin{equation*}
+f'(x) = \frac{f(x)}{x}\left\{(\alpha-1)-\alpha\left(\frac{x}{\beta}\right)^{\alpha}\right\}.
+\end{equation*}
+Si $\alpha\leq 1$, elle est négative pour tout \(x > 0\)\nbsp{}: la densité est
+décroissante et le mode est nul (avec une asymptote verticale si
+$\alpha < 1$, alors que la densité vaut $1/\beta$ en zéro si $\alpha=1$). Si
+$\alpha > 1$, elle est positive ou nulle si et seulement si
+\(\left(\frac{x}{\beta}\right)^{\alpha} \leq \frac{\alpha-1}{\alpha}\), ou encore
+$x\leq m$.
+#+END_details
+
+Comme pour la [[#gamma-decalee][loi gamma]], on peut décaler le support de la loi. Avec une
+borne inférieure $\delta\in\mathbb R$, la densité est, pour tout $x > \delta$,
+\begin{equation*}
+f(x) = \frac{\alpha}{\beta}\left(\frac{x-\delta}{\beta}\right)^{\alpha-1}e^{-\left(\frac{x-\delta}{\beta}\right)^{\alpha}}.
+\end{equation*}
+L'espérance et le mode sont décalés de $\delta$, la variance est inchangée, et
+l'on obtient les hyperparamètres en remplaçant $\mu$ par $\mu-\delta$ dans les
+formules précédentes.
+
+** Choisir deux caractéristiques
+:PROPERTIES:
+:CUSTOM_ID: weibull-paires
+:END:
+
+Les positions ($\mu$, $m$ et $q_p$) sont mesurées à partir de $\delta$. La fonction de
+répartition s'inverse explicitement\nbsp{}: le quantile d'ordre $p$ est
+\begin{equation*}
+q_p = \beta L_p^{\frac{1}{\alpha}}
+\quad\text{avec}\quad
+L_p = -\log(1-p).
+\end{equation*}
+C'est ce qui rend cette loi plus simple que les précédentes\nbsp{}: on connaît
+explicitement le rapport $R$ de l'équation \eqref{eq:rapport}, que l'on écrit en
+fonction de $u=1/\alpha$. On note $\gamma\approx 0{,}577$ la constante d'Euler.
+
+| Données                 | Condition                                                                                                   | Solution                                                                                                                      |
+|-------------------------+-------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------|
+| $\mu$, $\sigma$         | aucune                                                                                                      | équation \eqref{eq:weibull-forme}                                                                                             |
+| $m$, $\sigma$           | $m > 0$                                                                                                     | numérique                                                                                                                     |
+| $\mu$, $m$              | \(0 < m\leq 1{,}046\,\mu\)                                                                                  | \((1-u)^u/\Gamma(1+u) = m/\mu\)                                                                                               |
+| $q_{p_1}$, $q_{p_2}$    | \(q_{p_1} < q_{p_2}\) si \(p_1 < p_2\)                                                                      | explicite\nbsp{}: \(\alpha = \frac{\log(L_{p_2}/L_{p_1})}{\log(q_{p_2}/q_{p_1})}\), \(\beta = q_{p_1}L_{p_1}^{-1/\alpha}\)    |
+| $\mu$, $q_p$            | \(q_p < \mu\) si \(L_p\leq e^{-\gamma}\) ($p\leq 0{,}43$), \(q_p\leq M_p\,\mu\) sinon                       | \(L_p^u/\Gamma(1+u) = q_p/\mu\)                                                                                               |
+| $m$, $q_p$              | \(q_p > m\) si $L_p\geq 1$ ($p\geq 0{,}63$), \(q_p\geq c_p\,m\) sinon                                       | \(\left(\frac{L_p}{1-u}\right)^u = q_p/m\)                                                                                    |
+| $\sigma$, $q_p$ (*)     | aucune                                                                                                      | numérique                                                                                                                     |
+
+#+NAME: prop-weibull-paires
+#+BEGIN_proposition
+Pour la loi de Weibull, les équations du tableau qui relient $\mu$ et $m$, $\mu$ et
+$q_p$, ou $m$ et $q_p$ ont une solution si et seulement si la condition indiquée est
+satisfaite. Elle est unique, sauf si \(1 < m/\mu < 1{,}046\), si \(1 < q_p/\mu < M_p\) ou si
+\(c_p < q_p/m < 1\)\nbsp{}: il y en a alors deux.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Les logarithmes des trois rapports sont
+\begin{equation*}
+\begin{aligned}
+\log\frac{q_p}{\mu} &= u\log L_p-\log\Gamma(1+u), && u > 0,\\
+\log\frac{m}{\mu} &= u\log(1-u)-\log\Gamma(1+u), && u\in(0,1),\\
+\log\frac{q_p}{m} &= u\log L_p-u\log(1-u), && u\in(0,1).
+\end{aligned}
+\end{equation*}
+Ils sont nuls en $u=0$. Comme $\log\Gamma$ est strictement convexe et que
+\(u\log(1-u)\) est strictement concave, les deux premiers sont strictement concaves
+et le troisième strictement convexe.
+
+Le premier a pour dérivée \(\log L_p+\gamma\) en zéro, et tend vers $-\infty$ avec $u$. Si
+\(\log L_p\leq-\gamma\), il décroît donc de 0 à $-\infty$, et prend une fois chaque valeur
+négative. Sinon, il croît jusqu'à un maximum \(\log M_p > 0\), atteint quand
+\(\psi(1+u) = \log L_p\), puis décroît vers \(-\infty\)\nbsp{}: il prend deux fois les valeurs
+comprises entre 0 et ce maximum, une fois les valeurs négatives ou nulles.
+
+Le deuxième se comporte de la même façon, sa dérivée en zéro étant $\gamma > 0$ et sa
+limite en $u=1$ étant $-\infty$. Son maximum, calculé numériquement, est
+\(\log 1{,}046\), pour $\alpha\approx 6{,}5$.
+
+Le troisième a pour dérivée \(\log L_p\) en zéro et tend vers l'infini quand $u$ tend
+vers 1. Si $L_p\geq 1$, il croît de 0 à l'infini. Sinon, il décroît jusqu'à un
+minimum \(\log c_p < 0\), puis croît vers l'infini.
+#+END_details
+
+Pour le mode et l'écart type, l'équation à résoudre est
+\begin{equation*}
+\frac{\sigma^2}{m^2} = \frac{\Gamma(1+2u)-\Gamma(1+u)^2}{(1-u)^{2u}},
+\end{equation*}
+puis \(\beta = m(1-u)^{-u}\). Le rapport $\sigma/m$ va de 0 (quand $u$ tend vers zéro) à
+l'infini (quand $u$ tend vers 1 et le mode vers zéro). Il y a donc toujours une solution, et la
+proposition suivante montre qu'elle est unique. Pour l'écart type et un quantile, $q_p/\sigma$ va
+de l'infini à \(0\)\nbsp{}: il y a aussi toujours une solution, unique si $p$ est inférieur à
+$0{,}98$ environ.
+
+#+NAME: prop-weibull-mode-sigma
+#+BEGIN_proposition
+Pour la loi de Weibull, le rapport $\sigma/m$ est une fonction strictement croissante de
+\(u=1/\alpha\in(0,1)\)\nbsp{}: pour tous $m > 0$ et $\sigma > 0$, il existe une loi et une seule de mode
+$m$ et d'écart type $\sigma$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit \(V(u)=\Gamma(1+2u)-\Gamma(1+u)^2\). On a \(\log\frac{\sigma^2}{m^2} = \log V(u)-2u\log(1-u)\),
+et le second terme est strictement croissant. Il suffit donc que $V$ le soit. Soit
+$u_0\approx 0{,}231$ la solution de $\psi(1+2u_0)=0$.
+
+Si $u\geq u_0$, \(\psi(1+2u)\geq 0\) et \(\psi(1+2u) > \psi(1+u)\), d'où
+\begin{equation*}
+V'(u) = 2\left(\psi(1+2u)\Gamma(1+2u)-\psi(1+u)\Gamma(1+u)^2\right) > 2\psi(1+2u)V(u)\geq 0.
+\end{equation*}
+
+Si $u < u_0$, on écrit \(V=\Gamma(1+u)^2(e^h-1)\), avec
+\(h(u)=\log\Gamma(1+2u)-2\log\Gamma(1+u)\). On a $h(0)=0$ et
+\(h'(u)=2\left(\psi(1+2u)-\psi(1+u)\right) > 0\). De plus, puisque $\psi'$ est décroissante,
+\begin{equation*}
+h''(u) = 4\psi'(1+2u)-2\psi'(1+u) > 4\psi'\left(\tfrac{3}{2}\right)-2\psi'(1) = \frac{5\pi^2}{3}-16 > 0.
+\end{equation*}
+La fonction $h'$ est donc croissante, d'où $h(u)\leq u\,h'(u)$. Comme \(\frac{e^h}{e^h-1} > \frac{1}{h}\),
+\begin{equation*}
+\frac{V'(u)}{V(u)} = 2\psi(1+u)+\frac{h'(u)e^{h(u)}}{e^{h(u)}-1} > 2\psi(1)+\frac{h'(u)}{h(u)}\geq -2\gamma+\frac{1}{u} > 0,
+\end{equation*}
+puisque $1/u > 4$ et \(2\gamma < 1{,}2\).
+#+END_details
+
+Contrairement à celui des lois gamma et gamma inverses, le mode d'une loi de Weibull
+peut être supérieur à son espérance, mais à peine, car la loi n'est que légèrement
+étalée vers la gauche quand $\alpha$ est grand. Pour les quantiles, $M_p\approx 4{,}67$ si
+$p=0{,}95$, et $c_p\approx 0{,}29$ si $p=0{,}05$.
+
+* Lois normales
+:PROPERTIES:
+:CUSTOM_ID: normale
+:END:
+
+#+BEGIN_definition
+Une variable aléatoire réelle suit une loi normale de paramètres
+$\mu\in\mathbb R$ et $\sigma > 0$ si et seulement si sa densité est
+\begin{equation*}
+f(x) = \frac{1}{\sigma}\,\phi\left(\frac{x-\mu}{\sigma}\right)
+\quad\text{avec}\quad
+\phi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-\frac{z^2}{2}}.
+\end{equation*}
+#+END_definition
+
+On note \(X\sim \mathcal N(\mu, \sigma^2)\), et
+\(\Phi(z) = \int_{-\infty}^z\phi(u)\,\mathrm du\) la fonction de répartition de la loi
+normale centrée réduite, $\mathcal N(0,1)$. Dans Dynare, cette loi se déclare
+avec le mot-clé =NORMAL_PDF=.
+
+La constante d'intégration est liée à la fonction gamma. Avec le changement
+de variable $u=z^2$,
+\begin{equation*}
+\int_{-\infty}^{\infty}e^{-\frac{z^2}{2}}\,\mathrm dz
+= 2\int_{0}^{\infty}e^{-\frac{z^2}{2}}\,\mathrm dz
+= \int_{0}^{\infty}u^{\frac{1}{2}-1}e^{-\frac{u}{2}}\,\mathrm du
+= \mathcal C\left(\frac{1}{2},2\right) = \sqrt{2\pi}.
+\end{equation*}
+Le même changement de variable montre que si \(Z\sim\mathcal N(0,1)\), alors
+\(Z^2\sim G\left(\frac{1}{2},2\right)\), une loi du khi-deux à un degré de
+liberté.
+
+#+NAME: prop-normale-moments
+#+BEGIN_proposition
+Si \(X\sim \mathcal N(\mu, \sigma^2)\), son espérance, sa médiane et son mode sont
+égaux à $\mu$, et sa variance est $\sigma^2$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit \(Z=\frac{X-\mu}{\sigma}\sim\mathcal N(0,1)\). La densité $\phi$ est symétrique
+autour de zéro, de sorte que $\mathbb E[Z]=0$ et que la médiane de $Z$ est
+nulle, et son maximum unique est en zéro. D'après les moments de la loi du
+khi-deux à un degré de liberté, \(\mathbb V[Z]=\mathbb E[Z^2]=1\). Les résultats
+découlent de $X=\mu+\sigma Z$.
+#+END_details
+
+Les hyperparamètres sont donc l'espérance et l'écart type donnés par
+l'utilisateur\nbsp{}: il n'y a pas de système d'équations à résoudre.
+
+** Loi normale tronquée
+:PROPERTIES:
+:CUSTOM_ID: normale-tronquee
+:END:
+
+Le support de la loi normale est l'ensemble des réels. Dynare permet de le
+tronquer, avec une borne inférieure $a$ et une borne supérieure $b$ (les
+troisième et quatrième paramètres de la loi, qui valent par défaut $-\infty$
+et $\infty$). Par exemple, la ligne suivante restreint le paramètre à
+l'intervalle \([0,1]\)\nbsp{}:
+
+#+begin_src dynare :eval never
+  rho, NORMAL_PDF, 0.8, 0.2, 0, 1;
+#+end_src
+
+À la différence des lois gamma, gamma inverses et de Weibull, les bornes ne
+décalent pas la loi\nbsp{}: une partie du support est retirée, et la forme de la
+densité est inchangée sur la partie restante.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-normale" data-loi="normale"><noscript>Ce graphique interactif a besoin de JavaScript.</noscript></div>
+#+END_EXPORT
+
+#+BEGIN_remarque
+Cette section n'est valable que pour la version de développement de Dynare (la branche
+=master=, voir le [[#declarer][début de la note]]). Jusqu'à la version 7.2 (septembre 2026), les bornes sont
+bien respectées, mais la densité a priori est celle de la loi non tronquée\nbsp{}: son
+intégrale sur $[a,b]$ est inférieure à un. Les moments affichés sont aussi ceux de la loi
+non tronquée, et les fonctions MATLAB dont le nom commence par =truncated_normal=
+n'existent pas.
+#+END_remarque
+
+Dans ce graphique, les hyperparamètres $\mu$ et $\sigma$ sont les valeurs
+déclarées dans Dynare, et les moments $\mu_\star$ et $\sigma_\star$ ceux de la
+loi tronquée. À leurs positions extrêmes, les curseurs de $a$ et $b$
+suppriment la troncature.
+
+#+BEGIN_definition
+Soit \(X\sim\mathcal N(\mu,\sigma^2)\) et \(-\infty\leq a < b\leq\infty\). La loi de
+$X$ sachant \(a\leq X\leq b\) est une loi normale tronquée, notée
+\(\mathcal N_{[a,b]}(\mu,\sigma^2)\).
+#+END_definition
+
+Dans la suite, on note
+\begin{equation*}
+z_a = \frac{a-\mu}{\sigma},\quad z_b = \frac{b-\mu}{\sigma}
+\quad\text{et}\quad
+P = \Phi(z_b)-\Phi(z_a),
+\end{equation*}
+où $P > 0$ est la probabilité de l'intervalle $[a,b]$ sous la loi non tronquée.
+
+#+NAME: prop-tn-densite
+#+BEGIN_proposition
+Soit \(Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\). La densité et la fonction de
+répartition de $Y$ sont, pour tout $y\in[a,b]$,
+\begin{equation*}
+f(y) = \frac{1}{\sigma P}\,\phi\left(\frac{y-\mu}{\sigma}\right)
+\quad\text{et}\quad
+F(y) = \frac{\Phi\left(\frac{y-\mu}{\sigma}\right)-\Phi(z_a)}{P}.
+\end{equation*}
+La densité est nulle en dehors de $[a,b]$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Par définition d'une probabilité conditionnelle, pour tout $y\in[a,b]$,
+\begin{equation*}
+F(y) = \mathbb P\left[X\leq y \mid a\leq X\leq b\right] = \frac{\mathbb P\left[a\leq X\leq y\right]}{\mathbb P\left[a\leq X\leq b\right]},
+\end{equation*}
+qui donne la fonction de répartition et, en dérivant, la densité.
+#+END_details
+
+#+BEGIN_remarque
+La constante $P$ ne dépend pas du paramètre estimé. L'omettre ne changerait
+ni le mode ni la loi a posteriori, mais l'intégrale de la densité a priori
+serait $P < 1$, et le logarithme de la densité marginale des données serait
+sous-estimé de $-\log P$. La normalisation est donc nécessaire pour comparer
+des modèles.
+#+END_remarque
+
+#+NAME: prop-tn-moments
+#+BEGIN_proposition
+L'espérance et la variance de \(Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\) sont
+\begin{equation*}
+\begin{aligned}
+\mu_{\star} &= \mu + \sigma\,\frac{\phi(z_a)-\phi(z_b)}{P},\\
+\sigma_{\star}^2 &= \sigma^2\left[1+\frac{z_a\phi(z_a)-z_b\phi(z_b)}{P}-\left(\frac{\phi(z_a)-\phi(z_b)}{P}\right)^2\right],
+\end{aligned}
+\end{equation*}
+où $\phi(z)$ et $z\phi(z)$ sont nuls si $z=\pm\infty$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit \(Z=\frac{Y-\mu}{\sigma}\), dont la densité est $\phi(z)/P$ sur $[z_a,z_b]$.
+Puisque $\phi'(z)=-z\phi(z)$,
+\begin{equation*}
+\mathbb E[Z] = \frac{1}{P}\int_{z_a}^{z_b}z\phi(z)\,\mathrm dz = \frac{\phi(z_a)-\phi(z_b)}{P}
+\end{equation*}
+et, en intégrant par parties,
+\begin{equation*}
+\begin{aligned}
+\mathbb E\left[Z^2\right] &= -\frac{1}{P}\int_{z_a}^{z_b}z\phi'(z)\,\mathrm dz
+= \frac{1}{P}\left(z_a\phi(z_a)-z_b\phi(z_b)+\int_{z_a}^{z_b}\phi(z)\,\mathrm dz\right)\\
+&= 1+\frac{z_a\phi(z_a)-z_b\phi(z_b)}{P}.
+\end{aligned}
+\end{equation*}
+Les résultats découlent de \(\mu_{\star}=\mu+\sigma\,\mathbb E[Z]\) et de
+\(\sigma_{\star}^2=\sigma^2\left(\mathbb E[Z^2]-\mathbb E[Z]^2\right)\).
+#+END_details
+
+L'espérance est supérieure à $\mu$ si la borne la plus proche de $\mu$ est la
+borne inférieure, inférieure à $\mu$ si c'est la borne supérieure, et égale à
+$\mu$ si la troncature est symétrique autour de $\mu$.
+
+#+NAME: prop-tn-variance
+#+BEGIN_proposition
+Si au moins une des bornes est finie, \(\sigma_{\star} < \sigma\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit \(e = \mathbb E[Z] = \frac{\phi(z_a)-\phi(z_b)}{P}\). La variance de la
+[[prop-tn-moments][proposition 37]] s'écrit
+\begin{equation*}
+\frac{\sigma_{\star}^2}{\sigma^2} = 1 - \frac{(e-z_a)\phi(z_a)+(z_b-e)\phi(z_b)}{P}.
+\end{equation*}
+Comme $Z$ prend ses valeurs dans $[z_a,z_b]$, on a \(z_a < e < z_b\). Les deux
+termes du numérateur sont donc positifs ou nuls, et celui qui est associé à
+une borne finie est strictement positif.
+#+END_details
+
+#+BEGIN_remarque
+Dans Dynare, l'espérance et l'écart type déclarés par l'utilisateur sont les
+hyperparamètres $\mu$ et $\sigma$, c'est-à-dire les moments de la loi /non
+tronquée/, et non ceux de la loi a priori. C'est une différence avec les
+autres lois, pour lesquelles les moments déclarés sont ceux de la loi a
+priori. Les moments a priori affichés par Dynare sont $\mu_{\star}$ et
+$\sigma_{\star}$, que l'on peut comparer aux moments a posteriori. Ils sont
+calculés par la fonction MATLAB =truncated_normal_moments.m=.
+#+END_remarque
+
+Dans l'exemple précédent, on déclare une espérance de $0{,}8$ et un écart type
+de $0{,}2$, mais ceux de la loi a priori sont \(\mu_\star\approx 0{,}743\) et
+\(\sigma_\star\approx 0{,}159\).
+
+Si la loi n'est tronquée que par le bas ($b=\infty$),
+\begin{equation*}
+\begin{aligned}
+\mu_{\star} &= \mu + \sigma\lambda,\\
+\sigma_{\star}^2 &= \sigma^2\left[1-\lambda(\lambda-z_a)\right],
+\end{aligned}
+\quad\text{avec}\quad
+\lambda = \frac{\phi(z_a)}{1-\Phi(z_a)}.
+\end{equation*}
+Si de plus $a=\mu$, on obtient la loi demi-normale, pour laquelle
+\(\lambda=\sqrt{2/\pi}\)\nbsp{}:
+\begin{equation*}
+\begin{aligned}
+\mu_{\star} &= \mu + \sigma\sqrt{\frac{2}{\pi}} \approx \mu + 0{,}798\,\sigma,\\
+\sigma_{\star} &= \sigma\sqrt{1-\frac{2}{\pi}} \approx 0{,}603\,\sigma.
+\end{aligned}
+\end{equation*}
+Les moments de la loi a priori peuvent donc être assez différents des moments
+déclarés. Si les deux bornes sont finies, la loi normale tronquée converge
+vers la loi uniforme sur $[a,b]$ quand $\sigma$ tend vers l'infini.
+
+#+NAME: prop-tn-mode
+#+BEGIN_proposition
+Le mode de \(Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\) est
+\begin{equation*}
+m =
+\begin{cases}
+a &\text{si } \mu < a, \\
+\mu &\text{si } a\leq\mu\leq b, \\
+b &\text{si } \mu > b.
+\end{cases}
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Sur $[a,b]$, la densité est proportionnelle à celle de la loi normale, qui est
+croissante avant $\mu$ et décroissante après.
+#+END_details
+
+#+NAME: prop-tn-quantile
+#+BEGIN_proposition
+Pour tout $p\in(0,1)$, le quantile d'ordre $p$ de
+\(Y\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\) est
+\begin{equation*}
+F^{-1}(p) = \mu + \sigma\,\Phi^{-1}\left(\Phi(z_a)+pP\right).
+\end{equation*}
+Si $U$ suit une loi uniforme sur $(0,1)$, alors
+\(F^{-1}(U)\sim\mathcal N_{[a,b]}(\mu,\sigma^2)\).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+On obtient le quantile en inversant la fonction de répartition de la
+[[prop-tn-densite][proposition 36]]. Pour la seconde partie,
+\begin{equation*}
+\mathbb P\left[F^{-1}(U)\leq y\right]=\mathbb P\left[U\leq F(y)\right]=F(y).
+\end{equation*}
+#+END_details
+
+La médiane s'obtient avec $p=1/2$. Dynare utilise la seconde partie de la
+proposition pour tirer dans la loi a priori. Contrairement à une méthode de
+rejet, où l'on tire dans $\mathcal N(\mu,\sigma^2)$ jusqu'à obtenir une valeur
+dans $[a,b]$, le coût ne dépend pas de $P$.
+
+#+BEGIN_remarque
+Ces formules sont imprécises si l'intervalle est loin dans la queue
+supérieure de la loi non tronquée, car $\Phi(z_a)$ et $\Phi(z_b)$ sont alors
+toutes deux arrondies à un. Dans ce cas (si $z_a > 0$), Dynare utilise la
+symétrie de la loi normale, \(P = \Phi(-z_a)-\Phi(-z_b)\), pour se ramener à la
+queue inférieure, où les probabilités sont calculées avec précision.
+#+END_remarque
+
+*** Déclarer les moments de la loi tronquée
+:PROPERTIES:
+:CUSTOM_ID: normale-tronquee-moments
+:END:
+
+On peut préférer définir la loi a priori par ses propres moments, $\mu_{\star}$
+et $\sigma_{\star}$. Il faut alors résoudre numériquement, pour $\mu$ et $\sigma$,
+les deux équations de la [[prop-tn-moments][proposition 37]]. Dynare ne fournit pas de fonction pour cela,
+mais on peut utiliser [[#prior-specification][=prior_specification.m=]]. Par exemple, pour une loi a priori sur
+$[0,1]$, d'espérance $0{,}8$ et d'écart type $0{,}1$, on écrit\nbsp{}:
+
+#+begin_src matlab :eval never
+[m, s] = prior_specification(distribution='normal', mean=0.8, std=0.1, ...
+                             lower_bound=0, upper_bound=1);
+#+end_src
+
+La fonction renvoie les hyperparamètres, \(\mu\approx 0{,}810\) et
+\(\sigma\approx 0{,}110\), et non les moments donnés\nbsp{}: ce sont bien eux qu'il faut
+déclarer.
+
+#+begin_src dynare :eval never
+  rho, NORMAL_PDF, 0.8103, 0.1098, 0, 1;
+#+end_src
+
+Il n'existe pas toujours de solution\nbsp{}: la proposition [[prop-tn-frontiere][41]] donne la condition que
+doivent satisfaire les deux moments.
+
+** Choisir deux caractéristiques
+:PROPERTIES:
+:CUSTOM_ID: normale-paires
+:END:
+
+*** Sans troncature
+:PROPERTIES:
+:CUSTOM_ID: normale-paires-simple
+:END:
+
+Le quantile d'ordre $p$ est \(q_p=\mu+z_p\sigma\), et toutes les solutions sont
+explicites.
+
+| Données                 | Condition                                     | Solution                                                                                                                                             |
+|-------------------------+-----------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------|
+| $\mu$ ou $m$, $\sigma$  | aucune                                        | immédiate                                                                                                                                            |
+| $q_{p_1}$, $q_{p_2}$    | \(q_{p_1} < q_{p_2}\) si \(p_1 < p_2\)        | \(\sigma = \frac{q_{p_2}-q_{p_1}}{z_{p_2}-z_{p_1}}\), \(\mu = q_{p_1}-z_{p_1}\sigma\)                                                                |
+| $\mu$ ou $m$, $q_p$     | $q_p-\mu$ et $z_p$ non nuls et de même signe  | \(\sigma = \frac{q_p-\mu}{z_p}\)                                                                                                                     |
+| $\sigma$, $q_p$         | aucune                                        | \(\mu = q_p-z_p\sigma\)                                                                                                                              |
+| $\mu$, $m$              | impossible                                    |                                                                                                                                                      |
+
+L'espérance et le mode sont égaux\nbsp{}: les donner tous les deux, c'est ne donner
+qu'une information, ou se contredire. Pour la même raison, la médiane
+(\(p=\frac{1}{2}\), $z_p=0$) ne complète ni l'une ni l'autre.
+
+*** Avec troncature
+:PROPERTIES:
+:CUSTOM_ID: normale-paires-tronquee
+:END:
+
+On cherche les paramètres $\mu$ et $\sigma$ à déclarer à partir de caractéristiques de la
+loi tronquée\nbsp{}: $\mu_{\star}$, $\sigma_{\star}$, $m$ et $q_p$. La troncature limite la
+dispersion possible. Quand $\sigma$ tend vers l'infini avec $\mu/\sigma^2$ constant, la loi
+normale tronquée converge vers une loi exponentielle tronquée à $[a,b]$, de densité
+proportionnelle à $e^{\theta x}$, avec $\theta\in\mathbb R$ (la loi uniforme si $\theta=0$)\nbsp{}: ces
+lois sont la frontière de la famille.
+
+#+NAME: prop-tn-frontiere
+#+BEGIN_proposition
+Soit $\mu_{\star}\in(a,b)$, et \(\sigma_E(\mu_{\star})\) l'écart type de la loi
+exponentielle tronquée à $[a,b]$ d'espérance $\mu_{\star}$. Il existe une loi normale
+tronquée à $[a,b]$ d'espérance $\mu_{\star}$ et d'écart type $\sigma_{\star}$ si et seulement
+si \(\sigma_{\star} < \sigma_E(\mu_{\star})\), et elle est unique. Si $b=\infty$, la loi limite est la loi exponentielle décalée, et \(\sigma_E(\mu_{\star}) = \mu_{\star}-a\).
+
+De même, soit \(a < q_1 < q_2 < b\) et $F_E$ la fonction de répartition de la loi
+exponentielle tronquée telle que \(F_E(q_1)=p_1\). Il existe une loi normale tronquée
+dont $q_1$ et $q_2$ sont les quantiles d'ordres $p_1$ et $p_2$ si et seulement si
+\(p_2 > F_E(q_2)\), et elle est unique. Si $b=\infty$, cette condition s'écrit
+\begin{equation*}
+\frac{\log(1-p_2)}{\log(1-p_1)} > \frac{q_2-a}{q_1-a}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+La densité est proportionnelle à \(e^{\theta_1x+\theta_2x^2}\), avec \(\theta_1=\mu/\sigma^2\) et
+\(\theta_2=-\frac{1}{2\sigma^2} < 0\). Dans cette famille exponentielle, la dérivée de
+\(\mathbb E[g(X)]\) par rapport à $\theta_1$ est la covariance de $g(X)$ et $X$, et par
+rapport à $\theta_2$ celle de $g(X)$ et $X^2$. À $\theta_2$ donné, l'espérance est donc
+croissante en $\theta_1$, et va de $a$ à \(b\)\nbsp{}: une valeur \(\theta_1(\theta_2)\) et une seule donne
+l'espérance $\mu_{\star}$. Quand on fait varier $\theta_2$ en maintenant cette espérance, la
+dérivée du moment d'ordre deux est
+\begin{equation*}
+\mathbb V[X^2]-\frac{\mathrm{Cov}(X,X^2)^2}{\mathbb V[X]} > 0,
+\end{equation*}
+d'après l'inégalité de Cauchy-Schwarz. La variance est donc strictement croissante en
+$\theta_2$. Elle tend vers zéro quand $\theta_2$ tend vers $-\infty$, puisque
+\(\sigma_{\star}\leq\sigma\), et vers celle de la loi exponentielle quand $\theta_2$ tend vers zéro.
+Si $b=\infty$, c'est la loi exponentielle décalée, dont l'écart type est $\mu_{\star}-a$.
+
+Pour les quantiles, à $\theta_2$ donné, $F(q_1)$ est décroissante en $\theta_1$ et va de 1 à 0\nbsp{}:
+une seule valeur de $\theta_1$ donne $F(q_1)=p_1$. Quand on fait varier $\theta_2$ en maintenant
+cette égalité, $F(q_2)$ est continue et ne prend jamais deux fois la même valeur,
+d'après la [[prop-croisement][proposition 45]]\nbsp{}: elle est monotone. Elle tend vers 1 quand $\theta_2$ tend
+vers $-\infty$, la loi se concentrant en $q_1$, et vers $F_E(q_2)$ quand $\theta_2$ tend vers
+zéro. Si $b=\infty$, \(1-F_E(x) = (1-p_1)^{\frac{x-a}{q_1-a}}\).
+#+END_details
+
+La seconde partie signifie que l'on ne peut pas écarter deux quantiles autant que
+l'on veut. Sur $[0,\infty)$, par exemple, si 5\nbsp{}% de la masse est au-dessous de $0{,}1$, le
+quantile à 95\nbsp{}% doit être inférieur à \(0{,}1\times\frac{\log 0{,}05}{\log 0{,}95}\approx 5{,}84\).
+
+| Données                                 | Condition                                                                                                                                       |
+|-----------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------|
+| $\mu_{\star}$, $\sigma_{\star}$         | \(\sigma_{\star} < \sigma_E(\mu_{\star})\)                                                                                                      |
+| $q_{p_1}$, $q_{p_2}$                    | \(p_2 > F_E(q_{p_2})\), où \(F_E(q_{p_1})=p_1\)                                                                                                 |
+| $m$, $\sigma_{\star}$                   | \(\sigma_{\star} < \frac{b-a}{\sqrt{12}}\) (aucune si une seule borne est finie)                                                                |
+| $\mu_{\star}$, $m$                      | $\mu_{\star}$ strictement entre $m$ et \(\frac{a+b}{2}\) (\(\mu_{\star} > m\) si $b=\infty$)                                                    |
+| $\mu_{\star}$, $q_p$ (*)                | suffisante\nbsp{}: $q_p-\mu_{\star}$ et \(p-F_E(q_p)\) de même signe, $F_E$ étant d'espérance $\mu_{\star}$                                     |
+| $m$, $q_p$                              | suffisante\nbsp{}: $q_p-m$ et \(p-\frac{q_p-a}{b-a}\) de même signe (\(q_p > m\) si $b=\infty$)                                                 |
+| $\sigma_{\star}$, $q_p$ (*)             | suffisante\nbsp{}: $p$ entre $F_E(q_p)$ et $F_E'(q_p)$, les deux lois d'écart type $\sigma_{\star}$ (\(p < 1-e^{-(q_p-a)/\sigma_{\star}}\) si $b=\infty$)    |
+
+On suppose ici que $a$ est finie\nbsp{}; le cas $a=-\infty$ s'en déduit par symétrie. Aucune
+solution n'est explicite. Le mode doit être strictement entre $a$ et \(b\)\nbsp{}: on a
+alors $\mu=m$, et il ne reste que $\sigma$ à trouver. S'il est au bord, toutes les valeurs
+de $\mu$ au-delà de ce bord donnent le même mode. Dans les trois lignes où il intervient,
+les conditions s'obtiennent en faisant varier $\sigma$ de zéro, où la loi se concentre en
+$m$, à l'infini, où elle devient uniforme sur $[a,b]$ (ou s'étale à l'infini si une borne
+est infinie). Ainsi, si le mode est au milieu de l'intervalle, l'espérance y est aussi,
+quel que soit \(\sigma\)\nbsp{}: les deux données sont redondantes.
+
+#+NAME: prop-tn-mode-fixe
+#+BEGIN_proposition
+Fixons le mode $m\in(a,b)$ d'une loi normale tronquée à $[a,b]$, de sorte que $\mu=m$. Quand
+$\sigma$ augmente, $\sigma_{\star}$ est strictement croissant. L'écart $|\mu_{\star}-m|$ l'est aussi, sauf si
+$m$ est au milieu de $[a,b]$, où \(\mu_{\star}=m\) pour tout $\sigma$.
+
+Si le mode et un quantile satisfont la condition suffisante du tableau, il existe une loi et
+une seule. Si $m$ est plus proche de $a$ que de $b$, il existe d'autres solutions, au plus
+deux, seulement si \(q_p\leq m\) et \(\frac{q_p-a}{b-a}\leq p < \frac{1}{2}\) (le minorant est nul si $b=\infty$).
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit \(Y=X-m\) et \(\theta=\frac{1}{2\sigma^2}\)\nbsp{}: la densité de $Y$ est proportionnelle à
+$e^{-\theta y^2}$ sur \([a-m, b-m]\). La dérivée de \(\mathbb E[g(Y)]\) par rapport à $\theta$ est
+\(-\mathrm{Cov}(g(Y),Y^2)\). Par symétrie, on peut supposer $m-a\leq b-m$. On note
+$E=\mathbb E[Y]$, $Z=Y-E$, $V=\mathbb V[Y]=\sigma_{\star}^2$ et $\kappa=\mathbb E[Z^3]$. Comme
+$Y^2=Z^2+2EZ+E^2$,
+\begin{equation*}
+\frac{\mathrm dE}{\mathrm d\theta} = -(\kappa+2EV)
+\quad\text{et}\quad
+\frac{\mathrm dV}{\mathrm d\theta} = -\left(\mathbb V[Z^2]+2E\kappa\right).
+\end{equation*}
+
+Si $m$ est au milieu, la densité est paire\nbsp{}: $E=0$, et $V$ est strictement décroissante en
+$\theta$. Sinon, $E > 0$, puisque la densité est paire et que l'intervalle s'étend plus loin à
+droite de zéro. De plus, si $b$ est finie, $E$ est inférieure au milieu $e > 0$ de l'intervalle, car la densité
+est plus élevée en $e-z$ qu'en $e+z$ pour $z > 0$. Montrons que $\kappa > 0$. Soit $f$ la densité de
+$Y$ et \(\delta(z)=f(E+z)-f(E-z)\) pour $z > 0$. Tant que $E-z$ appartient à l'intervalle, $E+z$
+aussi, et \(|E+z| > |E-z|\), donc \(\delta(z) < 0\). Au-delà, $f(E-z)=0$ et
+\(\delta(z)\geq 0\). La fonction $\delta$ change donc de signe une seule fois, en $z_0$. Or
+\(\int_0^{\infty}z\,\delta(z)\,\mathrm dz = \mathbb E[Z] = 0\), d'où
+\begin{equation*}
+\kappa = \int_0^{\infty}z^3\delta(z)\,\mathrm dz = \int_0^{\infty}z(z^2-z_0^2)\,\delta(z)\,\mathrm dz > 0.
+\end{equation*}
+Les deux dérivées sont donc strictement négatives, et $E$ et $V$ sont strictement croissants en
+$\sigma$.
+
+Pour le mode et un quantile, on applique la [[prop-nombre][proposition 47]] à $X$, avec
+\(\varphi(u)=(u-m)^2\) et $k=\theta$. Le rapport $\rho$ est égal à 1 tant que les deux solutions de
+$\varphi(u)=t$ appartiennent à $[a,b]$, puis à 0 si $m$ est plus proche de \(a\)\nbsp{}: il est
+décroissant. Si \(q_p\geq m\), ou si \(p\geq\frac{1}{2}\), il y a donc au plus une solution, et
+sinon au plus deux. Quand $\sigma$ tend vers l'infini, $F(q_p)$ tend vers
+\(\frac{q_p-a}{b-a}\) (zéro si $b=\infty$)\nbsp{}; quand $\sigma$ tend vers zéro, vers 0 si \(q_p < m\) et
+vers 1 si \(q_p > m\). On conclut comme pour la loi bêta, en comptant aussi le zéro en
+$\theta=0$ si \(p=\frac{q_p-a}{b-a}\) (proposition [[prop-beta-nombre][28]]).
+#+END_details
+
+Quand la troncature est négligeable, ou quand la loi est centrée au milieu de $[a,b]$,
+l'espérance, le mode et la médiane sont égaux, ou presque, quel que soit $\sigma$. Deux
+d'entre eux ne suffisent alors pas à définir la loi\nbsp{}: il faut donner l'écart type ou un
+autre quantile.
+
+Dans les lignes où figurent un quantile et $\mu_{\star}$ ou $\sigma_{\star}$, on fixe ce moment
+et l'on suit la valeur de $F(q_p)$. Si $\mu_{\star}$ est fixé, on va d'une loi concentrée
+en $\mu_{\star}$ à la loi exponentielle de même espérance. Si $\sigma_{\star}$ est fixé, avec
+\(\sigma_{\star} < \frac{b-a}{\sqrt{12}}\), on va d'une loi exponentielle croissante à une loi
+exponentielle décroissante, symétriques l'une de l'autre, de fonctions de répartition
+$F_E$ et $F_E'$. Toutes les valeurs intermédiaires de $p$ sont atteintes. Comme pour la
+loi bêta, quand une condition suffisante n'est pas satisfaite, il n'y a en général pas de
+solution, et parfois deux.
+
+* Lois uniformes
+:PROPERTIES:
+:CUSTOM_ID: uniforme
+:END:
+
+#+BEGIN_definition
+Une variable aléatoire réelle suit une loi uniforme sur l'intervalle $[a,b]$,
+avec \(-\infty < a < b < \infty\), si et seulement si sa densité est
+\begin{equation*}
+f(x) =
+\begin{cases}
+\frac{1}{b-a} &\text{si } a\leq x\leq b, \\
+0 &\text{sinon.}
+\end{cases}
+\end{equation*}
+#+END_definition
+
+On note \(X\sim \mathcal U(a, b)\). La fonction de répartition est
+\(F(x) = \frac{x-a}{b-a}\) pour tout $x\in[a,b]$. Dans Dynare, cette loi se
+déclare avec le mot-clé =UNIFORM_PDF=.
+
+#+BEGIN_EXPORT html
+<div class="loi" id="loi-uniforme" data-loi="uniforme"><noscript>Ce graphique interactif a besoin de JavaScript.</noscript></div>
+#+END_EXPORT
+
+Si \(U\sim\mathcal U(0,1)\), alors \(a+(b-a)U\sim\mathcal U(a,b)\). La loi uniforme
+sur $[0,1]$ est la [[#beta][loi bêta]] $\mathcal B(1,1)$, et la loi uniforme sur $[a,b]$
+est la limite de la [[#normale-tronquee][loi normale tronquée]] au même intervalle quand $\sigma$ tend
+vers l'infini.
+
+#+NAME: prop-uniforme-moments
+#+BEGIN_proposition
+L'espérance et la variance de \(X\sim \mathcal U(a, b)\) sont
+\begin{equation*}
+\mu = \frac{a+b}{2}
+\quad\text{et}\quad
+\sigma^2 = \frac{(b-a)^2}{12}.
+\end{equation*}
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit \(U\sim\mathcal U(0,1)\). On a
+\begin{equation*}
+\mathbb E[U] = \int_0^1u\,\mathrm du = \frac{1}{2}
+\quad\text{et}\quad
+\mathbb E\left[U^2\right] = \int_0^1u^2\,\mathrm du = \frac{1}{3},
+\end{equation*}
+de sorte que \(\mathbb V[U] = \frac{1}{3}-\frac{1}{4} = \frac{1}{12}\). Les résultats
+découlent de $X = a+(b-a)U$.
+#+END_details
+
+On peut résoudre ces deux équations pour les bornes\nbsp{}:
+\begin{equation}
+\label{eq:uniforme-bornes}
+a = \mu - \sqrt{3}\,\sigma
+\quad\text{et}\quad
+b = \mu + \sqrt{3}\,\sigma.
+\end{equation}
+
+L'utilisateur peut déclarer cette loi de deux façons\nbsp{}: soit donner les
+bornes, comme troisième et quatrième paramètres, en laissant vides
+l'espérance et l'écart type\nbsp{}; soit donner l'espérance et l'écart type,
+auquel cas Dynare calcule les bornes avec l'équation
+\eqref{eq:uniforme-bornes}, dans la fonction MATLAB
+=uniform_specification.m=. Les deux lignes suivantes définissent ainsi, à
+l'arrondi de l'écart type près, la même loi uniforme sur \([0,1]\)\nbsp{}:
+
+#+begin_src dynare :eval never
+  rho, UNIFORM_PDF, , , 0, 1;
+  rho, UNIFORM_PDF, 0.5, 0.288675;
+#+end_src
+
+Dynare renvoie une erreur si l'espérance ou l'écart type est donné avec les
+deux bornes. Avec la seconde approche, il faut vérifier que les bornes
+obtenues sont admissibles. Par exemple, la borne inférieure est négative si
+\(\mu < \sqrt{3}\,\sigma\), ce qui n'a pas de sens si le paramètre est un écart
+type.
+
+La densité est constante\nbsp{}: toute valeur de $[a,b]$ est un mode.
+
+#+BEGIN_remarque
+Si toutes les lois a priori sont uniformes, la densité a posteriori est
+proportionnelle à la vraisemblance sur le support de la loi a priori. Le
+mode a posteriori est alors l'estimateur du maximum de vraisemblance sous la
+contrainte que les paramètres appartiennent à ce support. Les bornes
+comptent\nbsp{}: la densité a posteriori est nulle en dehors de $[a,b]$, quelle que
+soit l'information apportée par les données. Et, tant que la vraisemblance
+est négligeable en dehors de $[a,b]$, élargir l'intervalle réduit la densité
+marginale des données, qui est proportionnelle à $\frac{1}{b-a}$, sans
+changer la loi a posteriori.
+#+END_remarque
+
+#+BEGIN_remarque
+Une loi a priori uniforme est informative. D'abord, elle permet de comparer
+les probabilités de deux intervalles quelconques $[a_1,b_1]$ et $[a_2,b_2]$
+inclus dans \([a,b]\)\nbsp{}:
+\begin{equation*}
+\frac{\mathbb P\left[X\in[a_1,b_1]\right]}{\mathbb P\left[X\in[a_2,b_2]\right]} = \frac{b_1-a_1}{b_2-a_2}.
+\end{equation*}
+Avec cette loi, on affirme, avant d'avoir observé les données, que le
+paramètre a deux fois plus de chances d'être dans un intervalle deux fois
+plus long, et que deux intervalles de même longueur sont équiprobables où
+qu'ils soient dans $[a,b]$. Quelqu'un qui ne saurait rien du paramètre, si ce
+n'est qu'il appartient à $[a,b]$, ne pourrait pas l'affirmer. Ensuite, une loi
+uniforme n'est pas invariante à un changement de paramétrage. Par exemple, si
+la loi a priori d'un écart type $X$ est $\mathcal U(0,b)$, la densité de la loi
+a priori qu'elle implique pour la variance, $V=X^2$, est
+\begin{equation*}
+f_V(v) = \frac{1}{b}\left|\frac{\mathrm d}{\mathrm dv}\sqrt{v}\right| = \frac{1}{2b\sqrt{v}}
+\end{equation*}
+pour tout $v\in(0,b^2]$, qui est décroissante, avec une asymptote verticale en
+zéro.
+#+END_remarque
+
+** Choisir deux caractéristiques
+:PROPERTIES:
+:CUSTOM_ID: uniforme-paires
+:END:
+
+Les inconnues sont ici les bornes. Le quantile d'ordre $p$ est \(q_p = a+p(b-a)\)\nbsp{}: tout
+est linéaire, et il suffit de trouver la longueur $w=b-a$.
+
+| Données                 | Condition                                                     | Solution                                                                                             |
+|-------------------------+---------------------------------------------------------------+------------------------------------------------------------------------------------------------------|
+| $\mu$, $\sigma$         | aucune                                                        | \(w = \sqrt{12}\,\sigma\), \(a = \mu-\frac{w}{2}\)                                                   |
+| $q_{p_1}$, $q_{p_2}$    | \(q_{p_1} < q_{p_2}\) si \(p_1 < p_2\)                        | \(w = \frac{q_{p_2}-q_{p_1}}{p_2-p_1}\), \(a = q_{p_1}-p_1w\)                                        |
+| $\mu$, $q_p$            | $q_p-\mu$ et \(p-\frac{1}{2}\) non nuls et de même signe      | \(w = \frac{q_p-\mu}{p-\frac{1}{2}}\), \(a = \mu-\frac{w}{2}\)                                       |
+| $\sigma$, $q_p$         | aucune                                                        | \(w = \sqrt{12}\,\sigma\), \(a = q_p-pw\)                                                            |
+| $m$ et une autre        | impossible                                                    |                                                                                                      |
+
+La médiane est égale à l'espérance\nbsp{}: comme pour la loi normale, ces deux données n'en
+font qu'une. Et le mode n'apporte aucune information, puisque toute valeur du support en
+est un.
+
+* Annexe\nbsp{}: résultats généraux
+:PROPERTIES:
+:CUSTOM_ID: annexe
+:END:
+
+Ces résultats servent à étudier les paires de caractéristiques dans les sections
+précédentes.
+
+Le premier résultat concerne les lois gamma, gamma inverses et de Weibull. Leur
+second hyperparamètre règle seulement l'échelle\nbsp{}: $X = \delta + \lambda Y$, où
+$\lambda > 0$ et où la loi de $Y$ ne dépend que d'un paramètre de forme
+$\alpha$. (L'échelle $\lambda$ est $\beta$ pour les lois gamma et de Weibull,
+$s$ pour la loi gamma inverse de type II, $\sqrt{s}$ pour celle de type I.)
+
+#+NAME: prop-echelle
+#+BEGIN_proposition
+Soit $u > 0$ et $v > 0$ les valeurs voulues de deux caractéristiques de
+$X-\delta$, et \(\hat u(\alpha)\) et \(\hat v(\alpha)\) ces caractéristiques pour
+$Y$. Les lois qui conviennent sont celles pour lesquelles
+\begin{equation}
+\label{eq:rapport}
+R(\alpha) \equiv \frac{\hat v(\alpha)}{\hat u(\alpha)} = \frac{v}{u}
+\quad\text{et}\quad
+\lambda = \frac{u}{\hat u(\alpha)}.
+\end{equation}
+Il en existe donc une si et seulement si $v/u$ appartient à l'image de $R$, qui
+est un intervalle, et elle est unique si $R$ est strictement monotone.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+L'espérance, l'écart type, le mode et les quantiles de $X-\delta=\lambda Y$ sont
+ceux de $Y$ multipliés par $\lambda$. Le système s'écrit donc
+\(\lambda\hat u(\alpha) = u\) et \(\lambda\hat v(\alpha) = v\). On élimine $\lambda$ en
+divisant la seconde équation par la première. L'image de $R$ est un intervalle
+parce que $R$ est continue.
+#+END_details
+
+On passe ainsi de deux équations à une seule, que l'on résout par dichotomie
+quand il n'y a pas de solution explicite. Il suffit d'étudier la fonction $R$
+pour savoir ce qui est possible\nbsp{}: ses limites donnent l'existence, par le
+théorème des valeurs intermédiaires, et ses variations l'unicité.
+
+Le deuxième résultat montre que deux quantiles déterminent la loi.
+
+#+NAME: prop-croisement
+#+BEGIN_proposition
+Dans chacune des familles gamma, gamma inverse de type I, gamma inverse de type
+II, bêta et normale (tronquée ou non), et pour un support donné, deux lois
+différentes ne peuvent pas avoir les mêmes quantiles d'ordres $p_1$ et $p_2$,
+avec $p_1\neq p_2$.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Soit $f$ et $g$ les densités de deux lois différentes de la même famille, et
+$F$ et $G$ leurs fonctions de répartition. Si elles ont les deux mêmes
+quantiles, $F-G$ s'annule en ces deux points, et aussi aux deux extrémités du
+support. D'après le théorème de Rolle, sa dérivée $f-g$ s'annule donc au moins
+trois fois à l'intérieur du support. Or, à une constante près, \(\log(f/g)\) est
+de la forme $c_1\log y + c_2y$ pour les lois gamma, $c_1\log y + c_2y^{-1}$ ou
+$c_1\log y + c_2y^{-2}$ pour les lois gamma inverses (où $y = x-\delta$), et
+$c_1\log(x-a) + c_2\log(b-x)$ pour les lois bêta. La dérivée de chacune de ces
+fonctions s'annule au plus une fois\nbsp{}: \(\log(f/g)\) s'annule au plus deux
+fois, d'où une contradiction. Pour les lois normales, \(\log(f/g)\) est un
+polynôme du second degré, qui a au plus deux racines.
+#+END_details
+
+La loi de Weibull n'est pas dans cette liste, mais ses hyperparamètres
+s'expriment explicitement en fonction de deux quantiles.
+
+Les deux derniers résultats servent quand l'une des données est l'espérance ou le mode, et
+l'autre un quantile. Le premier est classique\nbsp{}: c'est la règle des signes de Descartes, étendue
+des polynômes aux transformées de Laplace.
+
+#+NAME: prop-laplace
+#+BEGIN_proposition
+Soit $h$ une fonction continue par morceaux sur $(0,\infty)$, qui n'est pas nulle partout et
+qui change $n$ fois de signe, et $I$ un intervalle ouvert sur lequel l'intégrale
+\begin{equation*}
+H(k) = \int_0^{\infty}h(t)e^{-kt}\,\mathrm dt
+\end{equation*}
+converge absolument. Alors $H$ a au plus $n$ zéros dans $I$, comptés avec leur multiplicité.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+Par récurrence sur $n$. Si $n=0$, $h$ garde le même signe et $H$ ne s'annule pas. Sinon, soit
+$t_1$ le premier point où $h$ change de signe. Les zéros de $H$ sont ceux de
+\begin{equation*}
+G(k) = e^{kt_1}H(k),
+\quad\text{et}\quad
+G'(k) = e^{kt_1}\int_0^{\infty}(t_1-t)h(t)e^{-kt}\,\mathrm dt.
+\end{equation*}
+(On peut dériver sous le signe intégral, puisque $I$ est ouvert.) La fonction \((t_1-t)h(t)\)
+change $n-1$ fois de signe, donc $G'$ a au plus $n-1$ zéros. D'après le théorème de Rolle, $G$ en a
+au plus $n$, toujours en comptant les multiplicités.
+#+END_details
+
+On considère maintenant une famille de lois indexée par $k$, dont la densité est
+proportionnelle à \(w(u)e^{-k\varphi(u)}\) sur un intervalle, avec $w > 0$. La fonction $\varphi$ est
+strictement décroissante, puis strictement croissante, avec un minimum égal à zéro en $c$. Pour $t > 0$, on
+note $u_-(t) < c < u_+(t)$ les solutions de $\varphi(u)=t$, et
+\begin{equation*}
+W_{\pm}(t) = \frac{w(u_{\pm}(t))}{|\varphi'(u_{\pm}(t))|},
+\quad
+\rho(t) = \frac{W_-(t)}{W_+(t)},
+\end{equation*}
+avec $W_-(t)=0$ ou $W_+(t)=0$ si la solution correspondante n'existe pas. On suppose que
+$\rho(t)$ tend vers 1 quand $t$ tend vers zéro.
+
+#+NAME: prop-nombre
+#+BEGIN_proposition
+Soit $F_k$ la fonction de répartition de la loi d'indice $k$, $x$ un point intérieur du support et
+$p\in(0,1)$. On compte les valeurs de $k$ telles que \(F_k(x)=p\), avec leur multiplicité.
+
+Si $\rho$ est croissante, il y en a au plus une si \(x\leq c\), et au plus deux si \(x > c\). Il
+n'y en a aucune si \(x\geq c\) et \(p\leq\frac{1}{2}\).
+
+Si $\rho$ est décroissante, il y en a au plus une si \(x\geq c\), et au plus deux si \(x < c\). Il
+n'y en a aucune si \(x\leq c\) et \(p\geq\frac{1}{2}\).
+
+Une seule exception\nbsp{}: si $\rho$ est constante, $x=c$ et $p=\frac{1}{2}$, toutes les valeurs de $k$
+conviennent.
+#+END_proposition
+
+#+ATTR_HTML: :class corrige preuve :open open
+#+BEGIN_details
+#+BEGIN_summary
+Démonstration
+#+END_summary
+L'équation $F_k(x)=p$ s'écrit
+\begin{equation*}
+(1-p)\int_{u < x}w(u)e^{-k\varphi(u)}\,\mathrm du-p\int_{u > x}w(u)e^{-k\varphi(u)}\,\mathrm du = 0.
+\end{equation*}
+Avec le changement de variable $t=\varphi(u)$ de chaque côté de $c$, le membre de gauche devient
+\(\int_0^{\infty}h(t)e^{-kt}\,\mathrm dt\). D'après la [[prop-laplace][proposition 46]], il suffit de
+compter les changements de signe de $h$.
+
+Si $t > \varphi(x)$, $u_-(t) < x < u_+(t)$ et
+\begin{equation*}
+h(t) = (1-p)W_-(t)-pW_+(t),
+\end{equation*}
+qui est du signe de \(\rho(t)-\frac{p}{1-p}\). Si $t < \varphi(x)$, $u_-(t)$ et $u_+(t)$ sont du même côté
+de \(x\)\nbsp{}: $h=(1-p)(W_-+W_+)$ est positive si $x > c$, et $h=-p(W_-+W_+)$ est négative si $x < c$.
+
+Supposons $\rho$ croissante, donc supérieure ou égale à 1. Au-delà de $\varphi(x)$, $h$ est négative puis
+positive, ou garde le même signe. Si $x\leq c$, $h$ change donc au plus une fois de signe. Si $x > c$, elle
+est d'abord positive, et change au plus deux fois de signe. Si $x\geq c$ et $p\leq\frac{1}{2}$,
+\(\frac{p}{1-p}\leq 1\leq\rho\) et $h$ n'est jamais négative. Le cas où $\rho$ est décroissante s'en déduit
+en remplaçant $u$ par $-u$ et $p$ par $1-p$. Enfin, $h$ n'est nulle partout que dans l'exception
+de l'énoncé.
+#+END_details
+
+
+* Références
+:PROPERTIES:
+:CUSTOM_ID: references
+:END:
+
+La syntaxe du bloc =estimated_params= est décrite dans le manuel de Dynare\nbsp{}: Adjemian,
+S., Juillard, M., Karamé, F., Mutschler, W., Pfeifer, J., Ratto, M., Rion, N. et
+Villemot, S. (2026), /Dynare: Reference Manual, Version 7/, Dynare Working Papers 87,
+CEPREMAP.
+
+Sur les propriétés des lois, la référence classique est Johnson, N. L., Kotz, S. et
+Balakrishnan, N., /Continuous Univariate Distributions/, deuxième édition, Wiley, en deux
+volumes (1994 et 1995). Pour les moments de la loi normale tronquée, voir Barr, D. R. et
+Sherrill, E. T. (1999), «\nbsp{}Mean and Variance of Truncated Normal Distributions\nbsp{}»,
+/The American Statistician/, 53(4), p. 357-361, [[https://doi.org/10.1080/00031305.1999.10474490][doi:10.1080/00031305.1999.10474490]].
+
+Sur l'approche bayésienne en économétrie, voir Bauwens, L., Lubrano, M. et Richard,
+J.-F. (2000), /Bayesian Inference in Dynamic Econometric Models/, Oxford University
+Press, [[https://doi.org/10.1093/acprof:oso/9780198773122.001.0001][doi:10.1093/acprof:oso/9780198773122.001.0001]]. Son application aux modèles DSGE est
+présentée par An, S. et Schorfheide, F. (2007), «\nbsp{}Bayesian Analysis of DSGE
+Models\nbsp{}», /Econometric Reviews/, 26(2-4), p. 113-172, [[https://doi.org/10.1080/07474930701220071][doi:10.1080/07474930701220071]].
+Le choix des lois a priori dans ces modèles est l'objet de Del Negro, M. et Schorfheide,
+F. (2008), «\nbsp{}Forming Priors for DSGE Models (and How It Affects the Assessment of
+Nominal Rigidities)\nbsp{}», /Journal of Monetary Economics/, 55(7), p. 1191-1208,
+[[https://doi.org/10.1016/j.jmoneco.2008.09.006][doi:10.1016/j.jmoneco.2008.09.006]].

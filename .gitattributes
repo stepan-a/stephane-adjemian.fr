@@ -6,3 +6,5 @@
 *.woff filter=lfs diff=lfs merge=lfs -text
 *.woff2 filter=lfs diff=lfs merge=lfs -text
 *.ico filter=lfs diff=lfs merge=lfs -text
+*.wasm filter=lfs diff=lfs merge=lfs -text
+assets/pyodide/python_stdlib.zip filter=lfs diff=lfs merge=lfs -text

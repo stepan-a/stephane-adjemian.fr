@@ -184,7 +184,7 @@ itself would need display: block, which loses its table layout."
 (defun sa/blog-copy-code (output _backend info)
   "Final-output filter: a button copying each code block to the clipboard.
 The markup is added client side, to the <pre> elements that hold a <code>,
-which are exactly the source blocks rewritten by `sa/html-python-code'."
+which are exactly the source blocks rewritten by `sa/html-src-code'."
   (pcase (sa/blog-note info)
     (`(,lang ,_ ,_)
      (let* ((copier (if (equal lang "fr") "copier" "copy"))
@@ -231,14 +231,26 @@ document.addEventListener('DOMContentLoaded', function () {
        (replace-regexp-in-string "</body>" (concat script "</body>") output t t)))
     (_ output)))
 
-(defun sa/html-python-code (text _backend _info)
-  "Src-block filter: Python blocks as <pre><code class=\"language-python\">.
+(defun sa/html-src-code (text _backend _info)
+  "Src-block filter: Python, MATLAB and Dynare blocks as <pre><code class=\"language-…\">.
 This is the markup that highlight.js colours; the code itself is escaped, so
 the only </pre> in TEXT closes the block."
-  (when (string-search "<pre class=\"src src-python\">" text)
-    (string-replace "</pre>" "</code></pre>"
-                    (string-replace "<pre class=\"src src-python\">"
-                                    "<pre><code class=\"language-python\">" text))))
+  (when (string-match "<pre class=\"src src-\\(python\\|matlab\\|dynare\\)\">" text)
+    (let ((lang (match-string 1 text)))
+      (string-replace "</pre>" "</code></pre>"
+                      (replace-match (format "<pre><code class=\"language-%s\">" lang)
+                                     t t text)))))
+
+(defun sa/html-dynare-grammar (output _backend _info)
+  "Final-output filter: load the Dynare grammar in the pages that need it.
+highlight.js has none; ours is highlight/languages/dynare.js, loaded right
+after highlight.js, from the same directory."
+  (if (and (string-search "class=\"language-dynare\"" output)
+           (string-match "<script src=\"\\([^\"]*highlight/\\)highlight\\.min\\.js\"></script>" output))
+      (replace-match (concat (match-string 0 output) "\n<script src=\""
+                             (match-string 1 output) "languages/dynare.js\"></script>")
+                     t t output)
+    output))
 
 (defun sa/htaccess-text (from to rules)
   "Text of the .htaccess for the FROM language directory redirecting to TO."
@@ -383,8 +395,8 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
            :html-postamble sa/site-footer
-           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math sa/html-css-version)
-           :filter-src-block (sa/html-python-code)
+           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math sa/html-dynare-grammar sa/html-css-version)
+           :filter-src-block (sa/html-src-code)
            :filter-table (sa/html-table-wrap)
            )
           ;; English edition of the notes: same options, published under /en/posts/.
@@ -401,8 +413,8 @@ Header always merge Vary Accept-Language
            :html-head-include-scripts nil
            :html-preamble sa/blog-preamble
            :html-postamble sa/site-footer
-           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math sa/html-css-version)
-           :filter-src-block (sa/html-python-code)
+           :filter-final-output (sa/blog-head-alternates sa/blog-copy-code sa/blog-wide-math sa/html-dynare-grammar sa/html-css-version)
+           :filter-src-block (sa/html-src-code)
            :filter-table (sa/html-table-wrap)
            )
           ;; For static files (untouched by emacs)

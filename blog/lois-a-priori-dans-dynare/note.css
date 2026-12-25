@@ -1,0 +1,51 @@
+/* MathJax donne aux équations numérotées une largeur minimale, qui fait
+   déborder la page sur un téléphone ; sans elle, l'équation défile. */
+mjx-container[display="true"] {
+    min-width: 0 !important;
+    max-width: 100%;
+}
+
+/* Carré de fin de démonstration, comme pour les blocs proof des autres notes
+   (theorems-fr.css). */
+details.preuve { display: flow-root; }
+details.preuve > :last-child:not(summary, mjx-container)::after {
+    content: "\A0\A0\25FC\FE0E";
+    float: right;
+    color: #000;
+}
+/* Si la démonstration finit par une équation, le carré est en dessous. */
+details.preuve[open]:has(> mjx-container:last-child)::after {
+    content: "\25FC\FE0E";
+    display: block;
+    margin-top: -0.6rem;
+    text-align: right;
+    line-height: 1;
+    color: #000;
+}
+
+/* Les DOI, insécables, étirent les lignes justifiées. */
+#text-references, #text-references p { text-align: left; }
+
+/* Bouton des démonstrations (preuves.js). */
+button.preuves {
+    margin: 0.5rem 0 1rem;
+    padding: 0.35rem 0.9rem;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    cursor: pointer;
+}
+button.preuves:hover {
+    color: #fff;
+    background: var(--accent);
+}
+button.preuves:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+@media print {
+    button.preuves { display: none; }
+}

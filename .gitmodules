@@ -1,3 +1,6 @@
 [submodule "assets/fontawesome"]
 	path = assets/fontawesome
 	url = https://github.com/FortAwesome/Font-Awesome.git
+[submodule "assets/priors"]
+	path = assets/priors
+	url = https://github.com/stepan-a/dynare-priors.git
