@@ -144,6 +144,8 @@
    avec lui, grandissent avec la largeur de la fenêtre. */
 html {
     font-size: max(100%, 100vw / 100);
+    /* la cible d'un lien interne s'arrête sous l'en-tête, pas derrière */
+    scroll-padding-top: 5rem;
     background-color: var(--fond);
     color: var(--encre);
     font-family: var(--serif);
@@ -159,8 +161,18 @@ body {
     text-rendering: optimizeLegibility;
 }
 
-/* En-tête : le nom, les sections, la langue. */
+/* En-tête : le nom, les sections, la langue. Il reste en haut de la fenêtre
+   quand la page défile. Un élément « sticky » ne sort pas de son parent :
+   sans display: contents, il disparaîtrait avec la boîte #preamble, qui ne
+   contient que lui (et le titre, dans les notes). */
+#preamble {
+    display: contents;
+}
 .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;             /* au-dessus des tableaux et des boutons de copie */
+    background-color: var(--fond);
     border-bottom: 1px solid var(--filet);
 }
 .site-header-inner {
@@ -551,6 +563,15 @@ details.corrige[open] > summary {
 
 /* Téléphones */
 @media (max-width: 640px) {
+    html {
+        scroll-padding-top: 6rem;
+    }
+    /* l'en-tête, sur deux lignes, prend moins de hauteur */
+    .site-header-inner {
+        padding-top: 0.6rem;
+        padding-bottom: 0.6rem;
+        row-gap: 0.2rem;
+    }
     body {
         font-size: 1.0625rem;
     }
@@ -575,5 +596,16 @@ details.corrige[open] > summary {
     }
     h2 {
         font-size: 1.4rem;
+    }
+}
+
+/* L'en-tête défile avec la page quand il prendrait trop de place (téléphone
+   en mode paysage) et à l'impression, où il serait répété. */
+@media (max-height: 480px), print {
+    html {
+        scroll-padding-top: 0;
+    }
+    .site-header {
+        position: static;
     }
 }

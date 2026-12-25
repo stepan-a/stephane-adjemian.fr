@@ -160,7 +160,7 @@ LANG is \"fr\" or \"en\", SECTION one of teaching, research, notes or nil (home)
        "</head>" "<script src=\"/js/formules-larges.js\" defer></script>\n</head>" output t t)
     output))
 
-(defconst sa/css-version "2"
+(defconst sa/css-version "3"
   "Version appended to the stylesheet addresses (style.css?v=N).
 Increase it when a stylesheet change must reach the visitors who still hold
 the old file in their cache: a new address is fetched again.  Keep it in step
